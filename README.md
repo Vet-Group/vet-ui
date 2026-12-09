@@ -20,6 +20,14 @@ Each release is a tarball attached to an immutable GitHub release of this reposi
 
 `npm install` records `resolved` and `integrity` in `package-lock.json`; a release asset never changes under a pin.
 
+npm 12 refuses a dependency fetched from a URL unless the project allows it (`EALLOWREMOTE`). Commit an `.npmrc` next to
+the consumer's `package.json` with the line below; it allows only the URLs the project itself declares. npm 11 (the one
+that ships with Node 24 images) needs nothing.
+
+```ini
+allow-remote=root
+```
+
 The package declares its runtime libraries as peer dependencies (React, React Router, nuqs, SWR, the Frappe SDK, Radix,
 TanStack Table, lucide-react, class-variance-authority, clsx, tailwind-merge, Tailwind). Install them in the app; the
 library always runs on the app's copy, so there is one React. `vitest` and `@testing-library/react` are optional peers,
