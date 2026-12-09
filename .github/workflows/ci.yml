@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Required status check of main: the name must stay `ci`.
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      # Includes the guards of the library: the role-gate scan, the display words, the design tokens and the colour rule.
+      - run: npm test
+      - name: Check the tarball
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e "
+            const out = JSON.parse(require('fs').readFileSync('pack.json', 'utf8'))
+            const files = (Array.isArray(out) ? out[0] : Object.values(out)[0]).files.map((f) => f.path)
+            for (const required of ['package.json', 'src/index.ts', 'src/test-support/index.ts', 'src/styles/theme.css', 'src/styles/tokens.css', 'eslint-rules/no-hardcoded-colors.js']) {
+              if (!files.includes(required)) throw new Error('missing from the tarball: ' + required)
+            }
+            const stray = files.filter((f) => /\.test\./.test(f) || !/^(package\.json|README\.md|src\/|eslint-rules\/)/.test(f))
+            if (stray.length > 0) throw new Error('should not be in the tarball: ' + stray.join(', '))
+            console.log(files.length + ' files in the tarball')
+          "

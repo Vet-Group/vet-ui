@@ -1,0 +1,49 @@
+name: release
+
+# A tag vX.Y.Z on main publishes the `npm pack` tarball as an asset of an immutable GitHub release. Consumers install it
+# by URL: https://github.com/Vet-Group/vet-ui/releases/download/vX.Y.Z/vet-ui-X.Y.Z.tgz (README).
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+      - name: The tag is on main
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # The tag names package.json's version; a patch keeps the peer set and removes no export (scripts/release-checks.mjs).
+      - run: node scripts/release-checks.mjs "$GITHUB_REF_NAME"
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Pack
+        run: |
+          npm pack
+          ls -l vet-ui-*.tgz
+          test -f "vet-ui-${GITHUB_REF_NAME#v}.tgz"
+          sha256sum "vet-ui-${GITHUB_REF_NAME#v}.tgz"
+      # Assets go on while the release is a draft: a published immutable release accepts no more.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          asset="vet-ui-${GITHUB_REF_NAME#v}.tgz"
+          sum="$(sha256sum "$asset" | cut -d' ' -f1)"
+          gh release create "$GITHUB_REF_NAME" "$asset" --draft --verify-tag --generate-notes \
+            --title "$GITHUB_REF_NAME" --notes "SHA-256 of $asset: $sum"
+          gh release edit "$GITHUB_REF_NAME" --draft=false

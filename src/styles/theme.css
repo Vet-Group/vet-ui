@@ -1,0 +1,178 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+/* Tailwind skips installed packages when it scans for classes: scan this package's sources (src/) explicitly. */
+@source '../';
+
+/* Tailwind names for the tokens. No colour value appears here: only var(--vet-*). */
+@theme inline {
+  /* Drop Tailwind's own palette: a palette class then produces nothing instead of a colour off the tokens. */
+  --color-*: initial;
+
+  --color-app: var(--vet-bg-app);
+  --color-surface: var(--vet-bg-surface);
+  --color-line: var(--vet-border);
+  --color-line-strong: var(--vet-border-strong);
+  --color-divider: var(--vet-divider);
+  --color-selected: var(--vet-bg-selected);
+
+  --color-fg: var(--vet-text);
+  --color-fg-2: var(--vet-text-secondary);
+  --color-muted: var(--vet-text-muted);
+  --color-faint: var(--vet-text-faint);
+  --color-icon: var(--vet-icon);
+
+  --color-ink: var(--vet-ink);
+  --color-ink-hover: var(--vet-ink-hover);
+  --color-on-ink: var(--vet-on-ink);
+  --color-brand: var(--vet-brand);
+  --color-brand-hover: var(--vet-brand-hover);
+  --color-accent: var(--vet-accent);
+  --color-accent-hover: var(--vet-accent-hover);
+  --color-accent-soft: var(--vet-accent-soft);
+  --color-accent-text: var(--vet-accent-text);
+  --color-on-accent: var(--vet-on-accent);
+
+  --color-critical: var(--vet-critical);
+  --color-critical-bg: var(--vet-critical-bg);
+  --color-critical-dot: var(--vet-critical-dot);
+  --color-critical-line: var(--vet-critical-border);
+  --color-blocked: var(--vet-blocked);
+  --color-blocked-bg: var(--vet-blocked-bg);
+  --color-blocked-dot: var(--vet-blocked-dot);
+  --color-blocked-line: var(--vet-blocked-border);
+  --color-attention: var(--vet-attention);
+  --color-attention-bg: var(--vet-attention-bg);
+  --color-attention-dot: var(--vet-attention-dot);
+
+  --color-danger: var(--vet-danger);
+  --color-danger-bg: var(--vet-danger-bg);
+  --color-danger-strong: var(--vet-danger-strong);
+  --color-danger-line: var(--vet-danger-border);
+  --color-warn: var(--vet-warn);
+  --color-warn-bg: var(--vet-warn-bg);
+  --color-warn-line: var(--vet-warn-border);
+  --color-warn-dot: var(--vet-warn-dot);
+  --color-success: var(--vet-success);
+  --color-success-bg: var(--vet-success-bg);
+  --color-success-dot: var(--vet-success-dot);
+  --color-info: var(--vet-info);
+  --color-info-bg: var(--vet-info-bg);
+  --color-review: var(--vet-review);
+  --color-review-bg: var(--vet-review-bg);
+  --color-neutral: var(--vet-neutral);
+  --color-neutral-bg: var(--vet-neutral-bg);
+  --color-series-1: var(--vet-series-1);
+  --color-series-2: var(--vet-series-2);
+  --color-series-3: var(--vet-series-3);
+  --color-overlay: var(--vet-overlay);
+  --color-ring: var(--vet-focus-ring);
+
+  --font-sans: var(--vet-font-sans);
+  --font-mono: var(--vet-font-mono);
+
+  --radius-control: var(--vet-radius-control);
+  --radius-card: var(--vet-radius-card);
+  --radius-dialog: var(--vet-radius-dialog);
+  --radius-pill: var(--vet-radius-pill);
+
+  --shadow-card: var(--vet-shadow-card);
+  --shadow-raised: var(--vet-shadow-raised);
+  --shadow-pop: var(--vet-shadow-pop);
+  --shadow-sheet: var(--vet-shadow-sheet);
+  --shadow-sheet-bottom: var(--vet-shadow-sheet-bottom);
+}
+
+/* Breakpoints of the prototype: mobile at 820px, mid (detail panel becomes a sheet) at 1180px. */
+@custom-variant mobile (@media (max-width: 820px));
+@custom-variant mid (@media (max-width: 1180px));
+@custom-variant wide (@media (min-width: 1181px));
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--vet-bg-app);
+    color: var(--vet-text);
+    font-family: var(--vet-font-sans);
+    font-size: var(--vet-text-body);
+    line-height: var(--vet-leading-body);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    font-family: inherit;
+  }
+
+  a {
+    color: var(--vet-ink);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--vet-ink-hover);
+    text-decoration: underline;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--vet-focus-ring);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--vet-border);
+    border-radius: 8px;
+  }
+}
+
+@keyframes vet-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility animate-fade-in {
+  animation: vet-fade var(--vet-fade-duration) ease;
+}
+
+/* The motion tokens above are 0s under reduced motion; this also stops anything that sets its own duration. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The design board cross-fades between views and filters (`withViewTransition`); the rest of the page keeps still. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

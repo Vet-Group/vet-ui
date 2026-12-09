@@ -1,0 +1,61 @@
+/** Turns what the SDK throws into something a screen can show: status, plain-language title, server detail (UX-06). */
+
+export type UiErrorKind = 'offline' | 'session' | 'permission' | 'server'
+
+export interface UiError {
+  kind: UiErrorKind
+  /** HTTP status; 0 when the request got no response at all. */
+  status: number
+  title: string
+  /** What the server said, without markup; null when it said nothing useful. */
+  detail: string | null
+}
+
+interface SdkError {
+  httpStatus?: number
+  message?: string
+  exc_type?: string
+  _server_messages?: string
+  /** Frappe sets this in the body when a cleared cache dropped the person back to Guest. */
+  session_expired?: unknown
+}
+
+const TAGS = /<[^>]*>/g
+
+/** Frappe packs messages as a JSON list of JSON strings, each with a `message` that may hold HTML. */
+export function serverMessages(raw: string | undefined): string[] {
+  if (!raw) return []
+  try {
+    const outer: unknown = JSON.parse(raw)
+    if (!Array.isArray(outer)) return []
+    return outer.flatMap((item) => {
+      try {
+        const parsed: unknown = typeof item === 'string' ? JSON.parse(item) : item
+        const message = (parsed as { message?: unknown } | null)?.message
+        return typeof message === 'string' ? [message.replace(TAGS, ' ').replace(/\s+/g, ' ').trim()] : []
+      } catch {
+        return []
+      }
+    })
+  } catch {
+    return []
+  }
+}
+
+export function toUiError(error: unknown, online: boolean = navigator.onLine): UiError {
+  const sdk = (typeof error === 'object' && error !== null ? error : {}) as SdkError
+  const status = typeof sdk.httpStatus === 'number' ? sdk.httpStatus : 0
+  const detail = serverMessages(sdk._server_messages).join(' ') || null
+  if (status === 0 || !online) {
+    return { kind: 'offline', status, title: 'Không có kết nối tới máy chủ', detail: null }
+  }
+  // After a cache clear Frappe answers a Guest with 403, not 401; only these two marks tell it from a real refusal.
+  const expired = status === 403 && (Boolean(sdk.session_expired) || (detail?.includes('Login to access') ?? false))
+  if (status === 401 || expired) {
+    return { kind: 'session', status, title: 'Phiên đăng nhập đã hết hạn', detail }
+  }
+  if (status === 403) {
+    return { kind: 'permission', status, title: 'Bạn không có quyền thực hiện việc này', detail }
+  }
+  return { kind: 'server', status, title: 'Máy chủ báo lỗi', detail: detail ?? sdk.message ?? null }
+}

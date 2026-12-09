@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Copied byte for byte from the VET ERP repository, where these two files are committed with CRLF.
+src/lib/view-transition.ts -text
+src/lib/view-transition.test.ts -text

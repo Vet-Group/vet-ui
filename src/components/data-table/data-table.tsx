@@ -1,0 +1,550 @@
+import {
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+  type ColumnDef,
+  type RowSelectionState,
+  type SortingState,
+  type Updater,
+} from '@tanstack/react-table'
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useHref } from 'react-router-dom'
+import { Button } from '../ui/button'
+import { Checkbox } from '../ui/checkbox'
+import { Skeleton } from '../ui/skeleton'
+import { cn } from '../../lib/cn'
+import type { Density } from '../../lib/density'
+import { formatNumber } from '../../lib/format'
+import { MOBILE_QUERY, useMediaQuery } from '../../lib/media-query'
+import { onPlainClick } from '../../lib/plain-click'
+
+declare module '@tanstack/react-table' {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface ColumnMeta<TData, TValue> {
+    /** The column draws the button that opens the row itself (with `table.options.meta`), so the table does not wrap its cell. */
+    selfOpens?: boolean
+    /** The column stays at the start of the table while the table scrolls sideways, e.g. the code a row is about. */
+    sticky?: boolean
+    /** The column sits closer to its neighbours (8px each side, not 14px), for a wide table of short numbers. */
+    tight?: boolean
+    /** The column takes the width the others leave and cuts what does not fit, so the table never scrolls sideways
+     * for it, e.g. the title of a feedback; its cell truncates its own text. */
+    grow?: boolean
+  }
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface TableMeta<TData> {
+    openRow?: string | null
+    onOpenRow?: (id: string) => void
+  }
+}
+
+/** The look of the button that opens a row, for the table's first cell and for a column that draws it itself. */
+export const OPEN_ROW_CLASS = 'text-left font-mono text-[13px] font-semibold text-fg no-underline hover:text-fg hover:no-underline'
+
+export interface DataTableProps<T> {
+  /** Name of the table for assistive technology, e.g. "Đơn hàng". */
+  label: string
+  /** Column ids are the field names the server sorts by; a column it cannot sort by says `enableSorting: false`. */
+  columns: ColumnDef<T>[]
+  /** The current page, as the server returned it. Paging, sorting and filtering are the server's. */
+  rows: T[]
+  /** Rows matching the filters across all pages. */
+  total: number
+  page: number
+  pageSize: number
+  onPageChange: (page: number) => void
+  /** `name` of a row: selection and the open record are kept by it, so they survive a change of page. */
+  getRowId: (row: T) => string
+  density: Density
+  loading?: boolean
+  /** "field asc" or "field desc"; empty for the server's default order. */
+  sort?: string
+  onSortChange?: (sort: string) => void
+  /** Rows chosen, by name, across pages. Omit both to show no checkboxes. */
+  selected?: ReadonlySet<string>
+  onSelectedChange?: (next: Set<string>) => void
+  /** Rows that may be chosen; others show a disabled checkbox and stay out of "choose the page". All by default. */
+  canSelect?: (row: T) => boolean
+  /**
+   * Rows that may not be chosen show no checkbox at all (an empty space the size of one stays, so the columns keep
+   * their place), and the "choose the page" box shows only while the page has a row that may be chosen.
+   */
+  hideUnselectable?: boolean
+  openRow?: string | null
+  onOpenRow?: (name: string) => void
+  /**
+   * The route of a row's record, as a `Link` takes it: Ctrl, Cmd or Shift with the click on the row, or its middle
+   * button, opens it in a new tab.
+   */
+  rowHref?: (name: string) => string
+  /** The whole row opens its record (click, or Enter on the focused row); its checkbox, links and buttons keep their own. */
+  openOnRowClick?: boolean
+  /** Classes of a row's `<tr>` drawn from its data, after the table's own, e.g. a mark at its start. */
+  rowClassName?: (row: T) => string | undefined
+  /** On a phone (820px and below) rows are cards, not table rows (UX-08). Without it the table scrolls sideways. */
+  renderCard?: (row: T) => ReactNode
+  /** On a phone, a card of a table that chooses rows starts with its checkbox; without it the cards choose nothing. */
+  selectCards?: boolean
+  /**
+   * Phone cards load more instead of paging (survey 2.9): the screen appends the next page to `rows` and this shows
+   * "Tải thêm N" while `rows` holds fewer than `total`. Without it the phone gets the same pager as the desktop.
+   */
+  onLoadMore?: () => void
+  /** Shown when no row matches the filters. */
+  empty?: ReactNode
+  /** Beside the pager, e.g. the density toggle of a screen. */
+  footerEnd?: ReactNode
+  /** A CSS height: the table scrolls inside it, under a header that stays. A new page starts from its first row. */
+  maxHeight?: string
+  /** The pager at the end says the same as a `TablePager` in the bar of the screen: the page and the total, not the size of a page. */
+  briefPager?: boolean
+  /** What the brief pager counts the total as, e.g. "đơn" for a table without filters; "khớp bộ lọc" by default. */
+  totalNoun?: string
+  /** False for a table that always holds all its rows on one page: no pager at its end. */
+  pager?: boolean
+}
+
+const briefPageText = (page: number, pages: number, total: number, noun = 'khớp bộ lọc') =>
+  `Trang ${formatNumber(page)}/${formatNumber(pages)} · ${formatNumber(total)} ${noun}`
+
+function PageButtons({
+  page,
+  pages,
+  loading,
+  onPageChange,
+  iconOnly = false,
+}: {
+  page: number
+  pages: number
+  loading: boolean
+  onPageChange: (page: number) => void
+  iconOnly?: boolean
+}) {
+  const words = iconOnly ? 'sr-only' : undefined
+  const size = iconOnly ? 'icon' : 'sm'
+  return (
+    <>
+      <Button variant="secondary" size={size} disabled={page <= 1 || loading} onClick={() => onPageChange(page - 1)}>
+        <ChevronLeft className="size-4" aria-hidden />
+        <span className={words}>Trước</span>
+      </Button>
+      <Button variant="secondary" size={size} disabled={page >= pages || loading} onClick={() => onPageChange(page + 1)}>
+        <span className={words}>Sau</span>
+        <ChevronRight className="size-4" aria-hidden />
+      </Button>
+    </>
+  )
+}
+
+/** The pager for the bar of a screen, so a person need not reach the end of the table to turn the page. */
+export function TablePager({
+  label,
+  page,
+  total,
+  pageSize,
+  onPageChange,
+  loading = false,
+  compact = false,
+}: Pick<DataTableProps<unknown>, 'label' | 'page' | 'total' | 'pageSize' | 'onPageChange' | 'loading'> & {
+  /** For a narrow bar: fewer words, buttons with only their arrow and big enough for a thumb. */
+  compact?: boolean
+}) {
+  const pages = Math.max(1, Math.ceil(total / pageSize))
+  return (
+    <nav aria-label={`Lật trang ${label}`} className="flex items-center gap-2 whitespace-nowrap text-[12.5px] text-muted">
+      <span>{compact ? `${formatNumber(page)}/${formatNumber(pages)} · ${formatNumber(total)} khớp` : briefPageText(page, pages, total)}</span>
+      <PageButtons page={page} pages={pages} loading={loading} onPageChange={onPageChange} iconOnly={compact} />
+    </nav>
+  )
+}
+
+/** A row as a card on a phone: the whole card opens the record. */
+const cardClass = (open: boolean): string =>
+  cn(
+    'block min-h-11 w-full bg-transparent px-3.5 py-3 text-left text-fg no-underline hover:bg-selected hover:text-fg hover:no-underline',
+    open && 'bg-selected shadow-[inset_3px_0_0_var(--vet-accent)]',
+  )
+
+/** A click on a control inside a row (its checkbox, a link, a button) is that control's, not the row's. */
+const ROW_STEP: Record<string, 'nextElementSibling' | 'previousElementSibling'> = {
+  j: 'nextElementSibling',
+  ArrowDown: 'nextElementSibling',
+  k: 'previousElementSibling',
+  ArrowUp: 'previousElementSibling',
+}
+
+const inControl = (node: EventTarget | null): boolean =>
+  node instanceof Element && node.closest('button, a, input, label, select, textarea, [role="checkbox"], [data-control]') !== null
+
+export const parseSort = (sort: string | undefined): SortingState => {
+  const [id, direction] = (sort ?? '').trim().split(/\s+/)
+  return id ? [{ id, desc: direction?.toLowerCase() === 'desc' }] : []
+}
+
+/** Click order of a column: ascending, descending, back to the server's default. */
+export function nextSort(current: string | undefined, id: string): string {
+  const [active] = parseSort(current)
+  if (!active || active.id !== id) return `${id} asc`
+  return active.desc ? '' : `${id} desc`
+}
+
+/**
+ * Server-paged table (FE-07, UX-12). It renders what it is given and never sorts, filters or slices:
+ * TanStack Table runs in manual mode, so `total` is the server's count under permission and store scope.
+ */
+export function DataTable<T>({
+  label,
+  columns,
+  rows,
+  total,
+  page,
+  pageSize,
+  onPageChange,
+  getRowId,
+  density,
+  loading = false,
+  sort,
+  onSortChange,
+  selected,
+  onSelectedChange,
+  canSelect,
+  hideUnselectable = false,
+  openRow,
+  onOpenRow,
+  rowHref,
+  openOnRowClick = false,
+  rowClassName,
+  renderCard,
+  selectCards = false,
+  onLoadMore,
+  empty,
+  footerEnd,
+  maxHeight,
+  briefPager = false,
+  totalNoun,
+  pager = true,
+}: DataTableProps<T>) {
+  const phone = useMediaQuery(MOBILE_QUERY)
+  const scroller = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (scroller.current) scroller.current.scrollTop = 0
+  }, [page])
+  // A new tab and an anchor leave the router, so they take the address with its basename (`/workspace`).
+  const root = useHref('/').replace(/\/$/, '')
+  const selectable = Boolean(selected && onSelectedChange)
+  const pages = Math.max(1, Math.ceil(total / pageSize))
+  const rowSelection = useMemo<RowSelectionState>(
+    () => Object.fromEntries([...(selected ?? [])].map((name) => [name, true])),
+    [selected],
+  )
+
+  // TanStack Table hands back one stable table object; the React Compiler skips memoizing this component, which is expected.
+  // eslint-disable-next-line react-hooks/incompatible-library
+  const table = useReactTable({
+    data: rows,
+    columns,
+    getRowId,
+    getCoreRowModel: getCoreRowModel(),
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    pageCount: pages,
+    meta: { openRow, onOpenRow },
+    enableRowSelection: selectable && canSelect ? (row) => canSelect(row.original) : selectable,
+    enableSortingRemoval: true,
+    state: { rowSelection, sorting: parseSort(sort), pagination: { pageIndex: page - 1, pageSize } },
+    onRowSelectionChange: (updater: Updater<RowSelectionState>) => {
+      if (!onSelectedChange) return
+      const next = typeof updater === 'function' ? updater(rowSelection) : updater
+      onSelectedChange(new Set(Object.keys(next).filter((name) => next[name])))
+    },
+  })
+
+  const rowPadding = density === 'compact' ? 'py-1.5' : 'py-3'
+  // A collapsed border does not travel with a sticky cell, so the line under the header is drawn on the cell.
+  const headStays = maxHeight ? 'sticky top-0 z-[1] bg-selected shadow-[inset_0_-1px_0_var(--color-line)]' : ''
+  // The start of a column that stays put: its cell has a background so the columns scrolling under it do not show through.
+  const stays = 'sticky left-0 z-[2] shadow-[inset_-1px_0_0_var(--color-divider)]'
+  const rowOpens = openOnRowClick && Boolean(onOpenRow)
+  const headerGroups = table.getHeaderGroups()
+  // Under a heading over several columns (`columns` of a ColumnDef), a column outside any group spans every header row
+  // from its first, rather than leaving an empty cell above its heading.
+  const headed = new Set<string>()
+  const shown = table.getRowModel().rows
+  // The row last ticked or unticked on this page. With Shift held, the next tick gives every row from that one to the
+  // clicked one the same tick, so a run of rows is chosen from its first and its last.
+  const anchor = useRef<string | null>(null)
+  const shiftHeld = useRef(false)
+  const pick = (name: string, value: boolean, shift: boolean) => {
+    const from = shift && anchor.current !== null ? shown.findIndex((row) => row.id === anchor.current) : -1
+    const to = shown.findIndex((row) => row.id === name)
+    anchor.current = name
+    if (!onSelectedChange || to < 0) return
+    const next = new Set(selected)
+    const run = shown.slice(from < 0 ? to : Math.min(from, to), Math.max(from, to) + 1)
+    for (const row of run) {
+      if (!row.getCanSelect()) continue
+      if (value) next.add(row.id)
+      else next.delete(row.id)
+    }
+    onSelectedChange(next)
+  }
+  const newTab = (name: string) => window.open(`${root}${rowHref?.(name)}`, '_blank', 'noopener')
+  const loadMore = phone && renderCard && onLoadMore
+  const cardTicks = selectable && selectCards
+  const footer = loadMore ? (
+    <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 text-[12.5px] text-muted">
+      <span aria-live="polite">{`${formatNumber(rows.length)}/${formatNumber(total)} khớp bộ lọc`}</span>
+      {rows.length < total ? (
+        <Button variant="secondary" size="lg" disabled={loading} onClick={onLoadMore}>
+          {`Tải thêm ${formatNumber(pageSize)}`}
+        </Button>
+      ) : null}
+    </div>
+  ) : (
+    <nav aria-label={`Phân trang ${label}`} className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 text-[12.5px] text-muted">
+      <span aria-live="polite">
+        {briefPager
+          ? briefPageText(page, pages, total, totalNoun)
+          : `Trang ${formatNumber(page)}/${formatNumber(pages)} · ${formatNumber(pageSize)} dòng · ${formatNumber(total)} khớp bộ lọc`}
+      </span>
+      <span className="flex flex-wrap items-center gap-2">
+        {footerEnd}
+        <PageButtons page={page} pages={pages} loading={loading} onPageChange={onPageChange} />
+      </span>
+    </nav>
+  )
+
+  const body = loading ? (
+    <div role="status" aria-label="Đang tải" aria-busy="true" className="grid gap-2 p-4">
+      {Array.from({ length: 5 }, (_, index) => (
+        <Skeleton key={index} className="h-8 w-full" />
+      ))}
+    </div>
+  ) : shown.length === 0 ? (
+    <div className="px-3.5 py-10 text-center text-[13.5px] text-muted">{empty ?? 'Không có dòng nào khớp bộ lọc.'}</div>
+  ) : phone && renderCard ? (
+    <ul className="m-0 list-none divide-y divide-divider p-0">
+      {shown.map((row) => (
+        <li key={row.id} className={cardTicks ? 'flex items-stretch' : undefined}>
+          {cardTicks ? (
+            // The strip at the start of the card is the checkbox's, the size of a thumb: a tap there chooses, it does not open.
+            <label data-control="" className="flex w-12 shrink-0 cursor-pointer items-start justify-center pt-3.5">
+              {hideUnselectable && !row.getCanSelect() ? (
+                    <span aria-hidden className="block size-5" />
+                  ) : (
+                <Checkbox aria-label={`Chọn ${row.id}`} disabled={!row.getCanSelect()} checked={row.getIsSelected()} onCheckedChange={(value) => pick(row.id, value === true, false)} />
+              )}
+            </label>
+          ) : null}
+          {rowHref ? (
+            <a
+              href={`${root}${rowHref(row.id)}`}
+              aria-current={openRow === row.id ? 'true' : undefined}
+              onClick={onPlainClick(() => onOpenRow?.(row.id))}
+              className={cn(cardClass(openRow === row.id), cardTicks && 'min-w-0 flex-1 pl-0')}
+            >
+              {renderCard(row.original)}
+            </a>
+          ) : (
+            <button
+              type="button"
+              aria-current={openRow === row.id ? 'true' : undefined}
+              onClick={() => onOpenRow?.(row.id)}
+              className={cn(cardClass(openRow === row.id), cardTicks && 'min-w-0 flex-1 pl-0')}
+            >
+              {renderCard(row.original)}
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <div ref={scroller} className={maxHeight ? 'overflow-auto' : 'overflow-x-auto'} style={maxHeight ? { maxHeight } : undefined}>
+      <table aria-label={label} className="w-full border-collapse text-left" style={{ fontSize: 'var(--vet-text-table)' }}>
+        <thead>
+          {headerGroups.map((group, level) => (
+            <tr key={group.id} className="border-b border-line bg-selected">
+              {selectable && level === 0 ? (
+                <th scope="col" rowSpan={headerGroups.length} className={cn('w-11 px-3.5 py-2', headStays)}>
+                  {hideUnselectable && !shown.some((row) => row.getCanSelect()) ? (
+                    <span aria-hidden className="block size-5" />
+                  ) : (
+                    <Checkbox
+                      aria-label="Chọn các dòng của trang này"
+                      checked={
+                        table.getIsAllPageRowsSelected() ? true : table.getIsSomePageRowsSelected() ? 'indeterminate' : false
+                      }
+                      onCheckedChange={(value) => table.toggleAllPageRowsSelected(value === true)}
+                    />
+                  )}
+                </th>
+              ) : null}
+              {group.headers.map((header) => {
+                if (headed.has(header.column.id)) return null
+                const leaf = header.column.columns.length === 0
+                if (leaf) headed.add(header.column.id)
+                const rowSpan = leaf && header.isPlaceholder ? headerGroups.length - level : undefined
+                const sorted = header.column.getIsSorted()
+                // Not `getCanSort()`: it also asks for an accessor, and the server sorts a column that only draws its cell.
+                const sortable = header.column.columnDef.enableSorting !== false && Boolean(onSortChange)
+                return (
+                  <th
+                    key={header.id}
+                    scope={leaf ? 'col' : 'colgroup'}
+                    colSpan={header.colSpan > 1 ? header.colSpan : undefined}
+                    rowSpan={rowSpan}
+                    aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
+                    className={cn(
+                      'whitespace-nowrap py-2 text-[12px] font-medium text-muted',
+                      header.column.columnDef.meta?.tight ? 'px-2' : 'px-3.5',
+                      header.column.columnDef.meta?.grow && 'w-full',
+                      // A group's heading sits centred over its columns, with a line under it.
+                      !leaf && 'border-b border-line text-center',
+                      rowSpan && 'align-bottom',
+                      headStays,
+                      header.column.columnDef.meta?.sticky && cn(stays, 'bg-selected'),
+                    )}
+                  >
+                    {header.isPlaceholder && !leaf ? null : sortable ? (
+                      <button
+                        type="button"
+                        onClick={() => onSortChange?.(nextSort(sort, header.column.id))}
+                        className="inline-flex items-center gap-1 font-medium hover:text-fg"
+                      >
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        {sorted === 'asc' ? (
+                          <ArrowUp className="size-3.5" aria-hidden />
+                        ) : sorted === 'desc' ? (
+                          <ArrowDown className="size-3.5" aria-hidden />
+                        ) : (
+                          <ArrowUpDown className="size-3.5 opacity-60" aria-hidden />
+                        )}
+                      </button>
+                    ) : (
+                      flexRender(header.column.columnDef.header, header.getContext())
+                    )}
+                  </th>
+                )
+              })}
+            </tr>
+          ))}
+        </thead>
+        <tbody>
+          {shown.map((row) => (
+            <tr
+              key={row.id}
+              aria-selected={row.getIsSelected() || undefined}
+              data-open={openRow === row.id ? 'true' : undefined}
+              tabIndex={rowOpens ? 0 : undefined}
+              onClick={
+                rowOpens
+                  ? (event) => {
+                      if (inControl(event.target)) return
+                      if (rowHref && (event.ctrlKey || event.metaKey || event.shiftKey)) newTab(row.id)
+                      else onOpenRow?.(row.id)
+                    }
+                  : undefined
+              }
+              onAuxClick={
+                rowOpens && rowHref
+                  ? (event) => {
+                      if (event.button !== 1 || inControl(event.target)) return
+                      event.preventDefault()
+                      newTab(row.id)
+                    }
+                  : undefined
+              }
+              onKeyDown={
+                rowOpens
+                  ? (event) => {
+                      if (event.target !== event.currentTarget) return
+                      if (event.key === 'Enter') return onOpenRow?.(row.id)
+                      // j/k or the arrows move to the next or previous row; Enter opens it.
+                      const step = event.ctrlKey || event.metaKey || event.altKey ? undefined : ROW_STEP[event.key]
+                      const next = step ? event.currentTarget[step] : null
+                      if (next instanceof HTMLElement) {
+                        event.preventDefault()
+                        next.focus()
+                      }
+                    }
+                  : undefined
+              }
+              className={cn(
+                'group/row border-b border-divider last:border-b-0',
+                // The order just seen: the row's tone with the accent bar at its start, as is the row the keyboard is on.
+                openRow === row.id ? 'bg-selected [&>td:first-child]:shadow-[inset_3px_0_0_var(--vet-accent)]' : 'hover:bg-selected',
+                rowOpens &&
+                  'cursor-pointer outline-none focus-visible:bg-selected focus-visible:[&>td:first-child]:shadow-[inset_3px_0_0_var(--vet-accent)]',
+                rowClassName?.(row.original),
+              )}
+            >
+              {selectable ? (
+                // The whole cell is the checkbox's: a click beside the box chooses the row, it does not open it.
+                <td
+                  data-control=""
+                  className={cn('px-3.5', rowPadding, rowOpens && 'cursor-default')}
+                  // Shift with a click would also mark the text between the two rows.
+                  onMouseDown={(event) => {
+                    if (event.shiftKey) event.preventDefault()
+                  }}
+                  onClick={(event) => {
+                    if (event.target === event.currentTarget && row.getCanSelect()) pick(row.id, !row.getIsSelected(), event.shiftKey)
+                  }}
+                >
+                  {hideUnselectable && !row.getCanSelect() ? (
+                    <span aria-hidden className="block size-5" />
+                  ) : (
+                    <Checkbox
+                      aria-label={`Chọn ${row.id}`}
+                      disabled={!row.getCanSelect()}
+                      checked={row.getIsSelected()}
+                      onClick={(event) => {
+                        shiftHeld.current = event.shiftKey
+                      }}
+                      onCheckedChange={(value) => pick(row.id, value === true, shiftHeld.current)}
+                    />
+                  )}
+                </td>
+              ) : null}
+              {row.getVisibleCells().map((cell, index) => (
+                <td
+                  key={cell.id}
+                  className={cn(
+                    cell.column.columnDef.meta?.tight ? 'px-2' : 'px-3.5',
+                    rowPadding,
+                    // A cell of no width of its own in a table as wide as its box takes what is left, and no more.
+                    cell.column.columnDef.meta?.grow && 'w-full max-w-0',
+                    cell.column.columnDef.meta?.sticky &&
+                      cn(stays, 'bg-surface group-hover/row:bg-selected group-focus-visible/row:bg-selected group-data-[open=true]/row:bg-selected'),
+                  )}
+                >
+                  {index === 0 && onOpenRow && !cell.column.columnDef.meta?.selfOpens ? (
+                    <button
+                      type="button"
+                      aria-current={openRow === row.id ? 'true' : undefined}
+                      onClick={() => onOpenRow(row.id)}
+                      className={OPEN_ROW_CLASS}
+                    >
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </button>
+                  ) : (
+                    flexRender(cell.column.columnDef.cell, cell.getContext())
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+
+  return (
+    <section className="min-w-0 overflow-hidden rounded-card border border-line bg-surface" aria-label={`Bảng ${label}`}>
+      {body}
+      {pager ? <div className="border-t border-divider">{footer}</div> : null}
+    </section>
+  )
+}
