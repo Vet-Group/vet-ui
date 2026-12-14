@@ -20,6 +20,7 @@ export function RankedBars({
   rows,
   places,
   unit,
+  format = formatNumber,
   lead,
   renderLabel,
 }: {
@@ -29,6 +30,8 @@ export function RankedBars({
   places: number
   /** The unit after each value in the title, "cái". */
   unit: string
+  /** How a value is written, in its title and beside its bar; a plain number by default ("37%" for a share). */
+  format?: (value: number) => string
   lead?: (row: RankedRow) => ReactNode
   renderLabel?: (row: RankedRow) => ReactNode
 }) {
@@ -40,7 +43,7 @@ export function RankedBars({
       {shown.map((row, index) => (
         <li
           key={row.key}
-          title={`${row.label}: ${formatNumber(row.value)} ${unit}`}
+          title={`${row.label}: ${format(row.value)} ${unit}`}
           className="grid h-12 grid-cols-[1.25rem_auto_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-divider last:border-b-0"
         >
           <span className="text-right font-mono text-[12px] text-muted">{index + 1}</span>
@@ -50,7 +53,7 @@ export function RankedBars({
             <span aria-hidden className={cn('block h-1.5 rounded-r', SERIES_FILL[1])} style={{ width: share(row.value, max, 3) }} />
           </span>
           <span className="font-mono text-[13px] font-semibold">
-            {formatNumber(row.value)}
+            {format(row.value)}
             <span className="sr-only"> {unit}</span>
           </span>
         </li>

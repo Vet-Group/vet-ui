@@ -47,6 +47,13 @@ describe('RankedBars', () => {
     expect((first?.querySelector('.bg-series-1') as HTMLElement).style.width).toBe('100%')
     expect((second?.querySelector('.bg-series-1') as HTMLElement).style.width).toBe('50%')
   })
+
+  it('writes each value with the given format', () => {
+    render(<RankedBars label="Top" places={1} unit="trả lại" format={(value) => `${value}%`} rows={[{ key: 'A', label: 'A', value: 50 }]} />)
+    const [item] = within(screen.getByRole('list', { name: 'Top' })).getAllByRole('listitem')
+    expect(item?.getAttribute('title')).toBe('A: 50% trả lại')
+    expect(item?.textContent).toContain('50%')
+  })
 })
 
 describe('StackedBar', () => {
