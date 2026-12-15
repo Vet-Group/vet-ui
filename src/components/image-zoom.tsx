@@ -5,6 +5,10 @@ import { Dialog, DialogBody, DialogContent, DialogFooter } from './ui/dialog'
 import { cn } from '../lib/cn'
 import { CHECKER, FIT_IMAGE, FIT_VIEW, MAX_ZOOM, MIN_ZOOM, panBy, ZOOM_STEP, zoomAt } from '../lib/image-view'
 
+type Size = { width: number; height: number }
+/** The box of a picture of this shape at its largest whole size in a box as wide as its parent and 70vh high. */
+const fitted = ({ width, height }: Size) => ({ aspectRatio: `${width} / ${height}`, width: `min(100%, calc(70vh * ${width} / ${height}))` })
+
 /** A button of the large view of a picture, such as "Duyệt file in" or "Trả lại" of a print file waiting to be taken. */
 export interface ZoomAction {
   label: string
@@ -38,6 +42,9 @@ function ZoomableImage({ url, alt }: { url: string; alt: string }) {
     return () => element.removeEventListener('wheel', onWheel)
   }, [])
   const zoomed = view.scale > MIN_ZOOM
+  // The checks that show what is see-through sit under the picture only, never in the room left beside a narrow one.
+  const [loaded, setLoaded] = useState<{ url: string; size: Size } | null>(null)
+  const size = loaded?.url === url ? loaded.size : null
   return (
     <div className="flex w-full flex-col gap-2">
       <div className="flex items-center gap-1.5">
@@ -57,7 +64,7 @@ function ZoomableImage({ url, alt }: { url: string; alt: string }) {
       <div
         ref={box}
         data-testid="zoom-area"
-        className={cn('relative h-[70vh] w-full touch-none overflow-hidden rounded-control', CHECKER, zoomed && 'cursor-grab active:cursor-grabbing')}
+        className={cn('relative flex h-[70vh] w-full touch-none items-center justify-center overflow-hidden rounded-control', zoomed && 'cursor-grab active:cursor-grabbing')}
         onPointerDown={(event) => {
           if (!zoomed) return
           grabbed.current = { x: event.clientX, y: event.clientY }
@@ -77,14 +84,22 @@ function ZoomableImage({ url, alt }: { url: string; alt: string }) {
           grabbed.current = null
         }}
       >
-        <img
-          src={url}
-          alt={alt}
-          draggable={false}
-          referrerPolicy="no-referrer"
-          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
-          className={cn(FIT_IMAGE, 'select-none')}
-        />
+        <div
+          data-testid="zoom-picture"
+          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`, ...(size ? fitted(size) : {}) }}
+          className={cn('relative', size ? CHECKER : 'size-full')}
+        >
+          <img
+            src={url}
+            alt={alt}
+            draggable={false}
+            referrerPolicy="no-referrer"
+            className={cn(FIT_IMAGE, 'select-none')}
+            onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => {
+              if (naturalWidth && naturalHeight) setLoaded({ url, size: { width: naturalWidth, height: naturalHeight } })
+            }}
+          />
+        </div>
       </div>
     </div>
   )
@@ -152,18 +167,18 @@ function LargeView({
  */
 export function ZoomFrame({ url, alt, title, width, height }: { url: string; alt: string; title: string; width?: number | null; height?: number | null }) {
   const [open, setOpen] = useState(false)
-  const [loaded, setLoaded] = useState<{ url: string; ratio: string } | null>(null)
-  const measured = width && height ? `${width} / ${height}` : null
-  const ratio = measured ?? (loaded?.url === url ? loaded.ratio : '1 / 1')
+  const [loaded, setLoaded] = useState<{ url: string; size: Size } | null>(null)
+  const measured = width && height ? { width, height } : null
+  const size = measured ?? (loaded?.url === url ? loaded.size : { width: 1, height: 1 })
   return (
     <>
       <button
         type="button"
         aria-label={`Xem lớn: ${alt}`}
         title="Bấm để xem lớn"
-        style={{ aspectRatio: ratio }}
+        style={fitted(size)}
         onClick={() => setOpen(true)}
-        className={cn('relative block max-h-[70vh] w-full cursor-zoom-in overflow-hidden rounded-[8px] border border-line p-0 hover:border-line-strong', CHECKER)}
+        className={cn('relative mx-auto block cursor-zoom-in overflow-hidden rounded-[8px] border border-line p-0 hover:border-line-strong', CHECKER)}
       >
         <img
           src={url}
@@ -172,7 +187,7 @@ export function ZoomFrame({ url, alt, title, width, height }: { url: string; alt
           referrerPolicy="no-referrer"
           className={FIT_IMAGE}
           onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => {
-            if (naturalWidth && naturalHeight) setLoaded({ url, ratio: `${naturalWidth} / ${naturalHeight}` })
+            if (naturalWidth && naturalHeight) setLoaded({ url, size: { width: naturalWidth, height: naturalHeight } })
           }}
         />
       </button>

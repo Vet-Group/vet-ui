@@ -122,12 +122,21 @@ describe('the large view', () => {
     const dialog = within(screen.getByRole('dialog'))
     const area = dialog.getByTestId('zoom-area')
     area.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 400 }) as DOMRect
-    return { user, dialog, area, picture: dialog.getByRole('img', { name: 'Print file' }) }
+    // The transform and the squares sit on the box of the picture, which takes the picture's shape once it loads.
+    return { user, dialog, area, picture: dialog.getByTestId('zoom-picture'), image: dialog.getByRole('img', { name: 'Print file' }) }
   }
 
-  it('opens whole on squares that show what is transparent, and zooms with the buttons and back to the fit', async () => {
-    const { user, dialog, area, picture } = await open()
-    expect(area.className).toContain('repeating-conic-gradient')
+  it('opens whole on squares under the picture only, and zooms with the buttons and back to the fit', async () => {
+    const { user, dialog, area, picture, image } = await open()
+    // A picture narrower than the box leaves plain room beside it, not squares that look like part of the file.
+    expect(area.className).not.toContain('repeating-conic-gradient')
+    expect(picture.className).not.toContain('repeating-conic-gradient')
+    Object.defineProperty(image, 'naturalWidth', { value: 300 })
+    Object.defineProperty(image, 'naturalHeight', { value: 500 })
+    fireEvent.load(image)
+    expect(picture.className).toContain('repeating-conic-gradient')
+    expect(picture.style.aspectRatio).toBe('300 / 500')
+    expect(picture.style.width).toBe('min(100%, 42vh)')
     expect(picture.style.transform).toBe('translate(0px, 0px) scale(1)')
     expect((dialog.getByRole('button', { name: 'Thu nhỏ' }) as HTMLButtonElement).disabled).toBe(true)
     await user.click(dialog.getByRole('button', { name: 'Phóng to' }))
