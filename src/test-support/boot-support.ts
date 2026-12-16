@@ -39,7 +39,6 @@ export const WAREHOUSE_DEFAULTS: Record<string, { features: readonly string[]; o
       'stock.counts.read',
       'stock.item_marks',
       'stock.labour.money',
-      'stock.labour.read',
       'stock.make_request.read',
       'stock.material_issue',
       'stock.operations',
@@ -53,7 +52,7 @@ export const WAREHOUSE_DEFAULTS: Record<string, { features: readonly string[]; o
   'VET Coordinator': { features: ['stock.make_request.ask', 'stock.make_request.read', 'stock.packing', 'stock.page'] },
   'VET Catalog': { features: ['stock.packing', 'stock.page'] },
   'VET Finance': {
-    features: ['stock.counts.read', 'stock.labour.money', 'stock.labour.read', 'stock.operations', 'stock.page', 'stock.work_order.read'],
+    features: ['stock.counts.read', 'stock.labour.money', 'stock.operations', 'stock.page', 'stock.work_order.read'],
   },
   'VET Labour Viewer': { features: ['stock.labour.read'] },
   'System Manager': {
