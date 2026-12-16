@@ -21,7 +21,6 @@ export interface PreviewGroup {
 export interface RolePreview {
   group: string | null
   user: Pick<Boot['user'], 'roles' | 'features' | 'may_open_desk' | 'flags'>
-  desk: Boot['desk']
 }
 
 /** The group a person chose to preview in this tab; the menu is asked again from the server on every load. */
@@ -48,15 +47,14 @@ const isFlags = (value: unknown): value is Record<string, boolean> => isRecord(v
 
 /** Narrows the server's answer; anything else leaves the Workspace as it is. */
 export function isPreview(value: unknown): value is RolePreview {
-  if (!isRecord(value) || !isRecord(value.user) || !isRecord(value.desk)) return false
-  const { group, user, desk } = value
+  if (!isRecord(value) || !isRecord(value.user)) return false
+  const { group, user } = value
   return (
     (group === null || typeof group === 'string') &&
     isStrings(user.roles) &&
     isStrings(user.features) &&
     typeof user.may_open_desk === 'boolean' &&
-    isFlags(user.flags) &&
-    [desk.task, desk.project, desk.timesheet].every((open) => typeof open === 'boolean')
+    isFlags(user.flags)
   )
 }
 
@@ -104,6 +102,5 @@ export function previewSession(session: Session, preview: RolePreview | null): S
 export function previewBoot(boot: Boot | null, preview: RolePreview | null): Boot | null {
   if (!boot || !preview) return boot
   const { roles, features, may_open_desk: mayOpenDesk, flags } = preview.user
-  const { task, project, timesheet } = preview.desk
-  return { ...boot, user: { ...boot.user, roles, features, may_open_desk: mayOpenDesk, flags }, desk: { task, project, timesheet } }
+  return { ...boot, user: { ...boot.user, roles, features, may_open_desk: mayOpenDesk, flags } }
 }
