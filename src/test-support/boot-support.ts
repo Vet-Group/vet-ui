@@ -28,6 +28,7 @@ export const WAREHOUSE_DEFAULTS: Record<string, { features: readonly string[]; o
       'stock.make_request.read',
       'stock.operations',
       'stock.packing',
+      'stock.packing.rules.edit',
       'stock.page',
       'stock.to_make',
       'stock.work_order.read',
@@ -49,14 +50,24 @@ export const WAREHOUSE_DEFAULTS: Record<string, { features: readonly string[]; o
   },
   'Stock User': { features: ['stock.counts.read', 'stock.material_issue', 'stock.page', 'stock.work_order.read'] },
   'VET Operations': { features: ['stock.page'] },
-  'VET Coordinator': { features: ['stock.make_request.ask', 'stock.make_request.read', 'stock.packing', 'stock.page'] },
+  'VET Coordinator': {
+    features: ['stock.make_request.ask', 'stock.make_request.read', 'stock.packing', 'stock.packing.rules.edit', 'stock.page'],
+  },
   'VET Catalog': { features: ['stock.packing', 'stock.page'] },
   'VET Finance': {
     features: ['stock.counts.read', 'stock.labour.money', 'stock.operations', 'stock.page', 'stock.work_order.read'],
   },
   'VET Labour Viewer': { features: ['stock.labour.read'] },
   'System Manager': {
-    features: ['stock.counts.read', 'stock.make_request.read', 'stock.operations', 'stock.packing', 'stock.page', 'stock.work_order.read'],
+    features: [
+      'stock.counts.read',
+      'stock.make_request.read',
+      'stock.operations',
+      'stock.packing',
+      'stock.packing.rules.edit',
+      'stock.page',
+      'stock.work_order.read',
+    ],
   },
   'Manufacturing User': { features: ['stock.material_issue', 'stock.to_make', 'stock.work_order.make', 'stock.work_order.read'] },
   // The design board's roles hold no stock key.
