@@ -54,7 +54,6 @@ export interface WorkTask {
   /** The due date has passed; the server sorts these first. */
   overdue: boolean
   priority: 'Low' | 'Medium' | 'High' | null
-  project: string | null
   reference_type: string | null
   reference_name: string | null
   /**
@@ -131,10 +130,7 @@ export interface Boot {
   }
   kpis: {
     overdue: number
-    working: number
     open_tasks: number
-    /** Null when the user may not read Timesheet. */
-    hours_this_week: number | null
   }
   /** `fulfillment` is the orders a blocker stops in the user's stores; null for people outside fulfillment. */
   badges: {
@@ -148,8 +144,6 @@ export interface Boot {
   timezone: string
   /** True when a count stopped at the server's limit, so it is shown as "500+". */
   capped: boolean
-  /** Native Desk lists the user may open (WORK-02). */
-  desk: { task: boolean; project: boolean; timesheet: boolean }
   upcoming: { tasks: WorkTask[] }
   /** Code → the name people know a supplier by (ANTPRINT → AnPrints), only for a supplier whose name is not its code. */
   supplier_labels?: Record<string, string>

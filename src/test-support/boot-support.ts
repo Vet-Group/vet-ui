@@ -91,11 +91,10 @@ export function bootOf(roles: readonly string[] = [], access: Partial<Pick<Boot[
       ...defaultsOf(roles),
       ...access,
     },
-    kpis: { overdue: 0, working: 0, open_tasks: 0, hours_this_week: null },
+    kpis: { overdue: 0, open_tasks: 0 },
     badges: { work: 0, fulfillment: null, notifications: 0, fulfillment_nav: null },
     timezone: 'Asia/Ho_Chi_Minh',
     capped: false,
-    desk: { task: false, project: false, timesheet: false },
     upcoming: { tasks: [] },
   } as Boot
 }
