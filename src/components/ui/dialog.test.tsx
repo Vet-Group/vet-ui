@@ -40,7 +40,7 @@ describe('DialogContent', () => {
     render(<Opened size="wide" />)
     const wide = screen.getByRole('dialog', { name: 'Đặt ở AnPrints' })
     expect(wide.className).toContain('w-[min(880px,calc(100vw-32px))]')
-    expect(wide.className).toContain('max-h-[90vh]')
+    expect(wide.className).toContain('max-h-[90dvh]')
     // Almost the whole screen on a phone.
     expect(wide.className).toContain('mobile:w-[calc(100vw-16px)]')
     expect(wide.className).not.toContain('w-[min(560px')

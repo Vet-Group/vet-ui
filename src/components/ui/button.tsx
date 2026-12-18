@@ -14,7 +14,7 @@ const DANGER = 'border border-line bg-surface text-danger-strong hover:border-da
  * `secondary` the rest; `ghost` a quiet one; `danger` the one that destroys.
  */
 const button = cva(
-  'inline-flex max-w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-control font-medium transition-colors hover:no-underline disabled:cursor-not-allowed disabled:opacity-50',
+  'inline-flex max-w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-control font-medium transition-colors [&_svg]:pointer-events-none [&_svg]:shrink-0 hover:no-underline disabled:cursor-not-allowed disabled:opacity-50',
   {
     variants: {
       variant: {

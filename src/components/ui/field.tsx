@@ -55,7 +55,7 @@ export function Field({
         </label>
         {cloneElement(children, { id, 'aria-describedby': describedBy, 'aria-invalid': children.props['aria-invalid'] ?? (error ? true : undefined) })}
         {error ? (
-          <span id={noteId} className="text-[12.5px] text-danger-strong">
+          <span id={noteId} role="alert" className="text-[12.5px] text-danger-strong">
             {error}
           </span>
         ) : null}
@@ -71,7 +71,7 @@ export function Field({
     <label className={cn('flex min-w-0 flex-col gap-1 text-[13px]', className)}>
       <span className="font-medium">{label}</span>
       {children}
-      {error ? <span className="text-[12.5px] text-danger-strong">{error}</span> : null}
+      {error ? <span role="alert" className="text-[12.5px] text-danger-strong">{error}</span> : null}
       {!error && hint ? <span className="text-[12.5px] text-muted">{hint}</span> : null}
     </label>
   )

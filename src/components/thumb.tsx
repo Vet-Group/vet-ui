@@ -36,7 +36,7 @@ export function Thumb({
             {fileLabel(label).short}
           </span>
           {url ? (
-            <a href={url} download target="_blank" rel="noreferrer" className="shrink-0 text-fg-2" aria-label={`Tải ${label}`} title={`Tải ${label}`}>
+            <a href={url} download target="_blank" rel="noreferrer" className="-m-1.5 inline-grid shrink-0 place-items-center p-1.5 text-fg-2" aria-label={`Tải ${label}`} title={`Tải ${label}`}>
               <Download className="size-3.5" aria-hidden />
             </a>
           ) : null}
@@ -65,7 +65,7 @@ export function Thumb({
           {fileLabel(label).short}
         </span>
         {url ? (
-          <a href={url} download target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-fg-2" aria-label={`Tải ${label}`}>
+          <a href={url} download target="_blank" rel="noreferrer" className="-my-1.5 inline-flex items-center gap-0.5 py-1.5 text-fg-2" aria-label={`Tải ${label}`}>
             <Download className="size-3.5" aria-hidden />
             Tải
           </a>

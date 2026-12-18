@@ -23,15 +23,15 @@ interface ContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
 }
 
 const sizes = {
-  normal: 'max-h-[85vh] w-[min(560px,calc(100vw-32px))]',
-  wide: 'max-h-[90vh] w-[min(880px,calc(100vw-32px))] mobile:max-h-[calc(100dvh-16px)] mobile:w-[calc(100vw-16px)]',
+  normal: 'max-h-[85dvh] w-[min(560px,calc(100vw-32px))]',
+  wide: 'max-h-[90dvh] w-[min(880px,calc(100vw-32px))] mobile:max-h-[calc(100dvh-16px)] mobile:w-[calc(100vw-16px)]',
 } as const
 
 const placements = {
   center: 'left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-dialog shadow-pop',
   right: 'right-0 top-0 h-full w-[min(440px,100vw)] shadow-sheet',
   bottom:
-    'inset-x-0 bottom-0 max-h-[82vh] rounded-t-2xl px-3 pb-[calc(16px+env(safe-area-inset-bottom))] pt-2 shadow-sheet-bottom',
+    'inset-x-0 bottom-0 max-h-[82dvh] rounded-t-2xl px-3 pb-[calc(16px+env(safe-area-inset-bottom))] pt-2 shadow-sheet-bottom',
 } as const
 
 /**
