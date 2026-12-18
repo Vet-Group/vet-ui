@@ -141,13 +141,13 @@
   }
 }
 
-/* A field in error, however it is drawn: a red edge and a red ring. Outside the layers, so it wins over the line colour a
-   component's classes give the field. */
-:is(input, textarea, select)[aria-invalid='true'] {
+/* A field in error (a text field, a select, a combobox button): a red edge and a red ring. Outside the layers, so it wins
+   over the line colour a component's classes give the field; no utility can override it. */
+:is(input, textarea, select, [role='combobox'])[aria-invalid='true'] {
   border-color: var(--vet-danger);
 }
 
-:is(input, textarea, select)[aria-invalid='true']:focus-visible {
+:is(input, textarea, select, [role='combobox'])[aria-invalid='true']:focus-visible {
   outline-color: var(--vet-danger);
 }
 
