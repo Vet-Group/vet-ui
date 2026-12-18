@@ -37,7 +37,8 @@ export function SearchBox({
       value={text}
       onChange={(event) => change(event.target.value)}
       onKeyDown={(event) => {
-        if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+        // keyCode 229: Safari ends an IME composition before the Enter that confirms it.
+        if (event.key !== 'Enter' || event.nativeEvent.isComposing || event.keyCode === 229) return
         if (timer.current) clearTimeout(timer.current)
         timer.current = null
         onSearch(text)

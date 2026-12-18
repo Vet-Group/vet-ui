@@ -17,7 +17,7 @@ export function PopoverContent({ className, align = 'start', sideOffset = 6, ...
         align={align}
         sideOffset={sideOffset}
         collisionPadding={16}
-        className={cn('animate-fade-in z-50 max-h-(--radix-popover-content-available-height) max-w-[calc(100vw-32px)] origin-(--radix-popover-content-transform-origin) overflow-y-auto rounded-card border border-line bg-surface text-fg shadow-pop outline-none', className)}
+        className={cn('animate-fade-in z-50 max-h-(--radix-popover-content-available-height) max-w-[calc(100vw-32px)] origin-(--radix-popover-content-transform-origin) overflow-y-auto overflow-x-hidden rounded-card border border-line bg-surface text-fg shadow-pop outline-none', className)}
         {...props}
       />
     </PopoverPrimitive.Portal>

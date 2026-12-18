@@ -21,7 +21,7 @@ export function DropdownMenuContent({
       <DropdownPrimitive.Content
         sideOffset={sideOffset}
         className={cn(
-          'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[220px] origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto rounded-card border border-line bg-surface p-1 text-[13.5px] text-fg shadow-pop',
+          'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[220px] origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto overflow-x-hidden rounded-card border border-line bg-surface p-1 text-[13.5px] text-fg shadow-pop',
           className,
         )}
         {...props}

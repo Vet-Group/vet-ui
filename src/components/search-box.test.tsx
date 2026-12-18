@@ -42,4 +42,12 @@ describe('SearchBox', () => {
     act(() => vi.advanceTimersByTime(500))
     expect(onSearch).toHaveBeenCalledTimes(1)
   })
+
+  it('does not search on the Enter that confirms an IME composition', () => {
+    const { onSearch, box } = setup()
+    fireEvent.change(box, { target: { value: 'Đồng' } })
+    fireEvent.keyDown(box, { key: 'Enter', isComposing: true })
+    fireEvent.keyDown(box, { key: 'Enter', keyCode: 229 })
+    expect(onSearch).not.toHaveBeenCalled()
+  })
 })
