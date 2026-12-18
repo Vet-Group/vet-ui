@@ -2,24 +2,25 @@ import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react
 import { ErrorNotice } from './error-notice'
 import { Button } from './ui/button'
 import { Dialog, DialogBody, DialogContent, DialogFooter } from './ui/dialog'
+import { Field, Textarea } from './ui/field'
 import type { UiError } from '../lib/errors'
 
-export function ReasonField({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
-  const id = useId()
+/** The reason of a confirmation: a labelled text area; `error` (a reason that is missing, say) turns it red and is announced. */
+export function ReasonField({
+  value,
+  onChange,
+  label,
+  error,
+}: {
+  value: string
+  onChange: (value: string) => void
+  label: string
+  error?: ReactNode
+}) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-[13px] font-medium">
-        {label}
-      </label>
-      <textarea
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        rows={3}
-        maxLength={500}
-        className="w-full resize-y rounded-control border border-line bg-surface px-2.5 py-2 text-[13.5px]"
-      />
-    </div>
+    <Field label={label} error={error}>
+      <Textarea value={value} onChange={(event) => onChange(event.target.value)} rows={3} maxLength={500} />
+    </Field>
   )
 }
 
