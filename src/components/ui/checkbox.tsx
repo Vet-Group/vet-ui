@@ -3,12 +3,12 @@ import { Check, Minus } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn'
 
-/** 20px box inside a 44px hit area so it is usable by touch. */
+/** 20px box; on a touch screen its hit area grows to 44px (not with a mouse, where it would reach the next row of a dense table). */
 export function Checkbox({ className, ...props }: ComponentProps<typeof CheckboxPrimitive.Root>) {
   return (
     <CheckboxPrimitive.Root
       className={cn(
-        'grid size-5 shrink-0 place-items-center rounded-control border border-line-strong bg-surface text-on-ink',
+        "relative grid size-5 shrink-0 place-items-center rounded-control pointer-coarse:after:absolute pointer-coarse:after:-inset-3 border border-line-strong bg-surface text-on-ink",
         'data-[state=checked]:border-ink data-[state=checked]:bg-ink data-[state=indeterminate]:border-ink data-[state=indeterminate]:bg-ink',
         'disabled:cursor-not-allowed disabled:opacity-50',
         className,
