@@ -20,7 +20,7 @@ const KNOWN = new Set([
   "src/lib/density.ts:8: const COMPACT_ROLES = ['VET CS', 'VET Operations']",
   "src/lib/role-preview.ts:6: export const PREVIEW_ROLE = 'System Manager'",
   'src/layout/session-context.tsx:25: const allowed = value.roles.includes(PREVIEW_ROLE)',
-  "src/test-support/boot-support.ts:88: flags: { may_open_outbound: found.some((entry) => entry.outbound === true), edits_feature_matrix: roles.includes('System Manager') },",
+  "src/test-support/boot-support.ts:90: flags: { may_open_outbound: found.some((entry) => entry.outbound === true), edits_feature_matrix: roles.includes('System Manager') },",
 ])
 
 const here = dirname(fileURLToPath(import.meta.url))
