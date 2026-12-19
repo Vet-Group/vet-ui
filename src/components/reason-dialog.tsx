@@ -103,8 +103,16 @@ function ReasonBody({
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<UiError | null>(null)
+  // The field turns red only after confirm is pressed with no reason, never while it is still being filled in.
+  const [tried, setTried] = useState(false)
+  const missing = reason.trim() === ''
 
-  const submit = async () => {
+  const submit = async (button: HTMLElement) => {
+    setTried(true)
+    if (missing) {
+      button.closest('[role="dialog"]')?.querySelector('textarea')?.focus()
+      return
+    }
     setError(null)
     setBusy(true)
     try {
@@ -121,13 +129,13 @@ function ReasonBody({
       <DialogContent title={title} description={description}>
         <DialogBody>
           {error ? <ErrorNotice error={error} /> : null}
-          <ReasonField value={reason} onChange={setReason} label={reasonLabel} />
+          <ReasonField value={reason} onChange={setReason} label={reasonLabel} error={tried && missing ? 'Cần ghi lý do.' : undefined} />
         </DialogBody>
         <DialogFooter>
           <Button onClick={onClose} disabled={busy}>
             Đóng
           </Button>
-          <Button variant="primary" disabled={reason.trim() === '' || busy} onClick={() => void submit()}>
+          <Button variant="primary" disabled={busy} onClick={(event) => void submit(event.currentTarget)}>
             {busy ? 'Đang ghi…' : confirmLabel}
           </Button>
         </DialogFooter>
