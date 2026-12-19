@@ -32,6 +32,8 @@ describe('ReasonDialog', () => {
     const confirm = screen.getByRole('button', { name: 'Đóng việc' }) as HTMLButtonElement
     expect(confirm.disabled).toBe(false)
     expect(screen.queryByRole('alert')).toBeNull()
+    fireEvent.click(confirm)
+    expect(screen.getByRole('alert').textContent).toBe('Cần ghi lý do.')
     fireEvent.change(field, { target: { value: '   ' } })
     fireEvent.click(confirm)
     expect(screen.getByRole('alert').textContent).toBe('Cần ghi lý do.')

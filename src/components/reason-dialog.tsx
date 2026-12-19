@@ -103,7 +103,7 @@ function ReasonBody({
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<UiError | null>(null)
-  // The field turns red only after confirm is pressed with no reason, never while it is still being filled in.
+  // Nothing is red before confirm is first pressed; after that an empty field shows why, as the board's reason steps do.
   const [tried, setTried] = useState(false)
   const missing = reason.trim() === ''
 
