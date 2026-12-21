@@ -65,6 +65,11 @@ const PAIRS: [string, string][] = [
   ['info', 'info-bg'],
   ['review', 'review-bg'],
   ['neutral', 'neutral-bg'],
+  ['sidebar-text', 'sidebar-bg'],
+  ['sidebar-text', 'sidebar-hover'],
+  ['sidebar-muted', 'sidebar-bg'],
+  ['sidebar-muted', 'sidebar-hover'],
+  ['on-sidebar-active', 'sidebar-active'],
   ...Array.from({ length: 12 }, (_, i): [string, string] => [`store-${i + 1}`, `store-${i + 1}-bg`]),
 ]
 
@@ -92,15 +97,21 @@ describe('design tokens (PRD 7.2)', () => {
   const tokens = LIGHT
 
   it('carry the design values', () => {
-    expect(hex('bg-app', tokens)).toBe('#fafafa')
-    expect(hex('bg-selected', tokens)).toBe('#f4f4f5')
-    expect(hex('border', tokens)).toBe('#e4e4e7')
-    expect(hex('ink', tokens)).toBe('#18181b')
+    expect(hex('bg-app', tokens)).toBe('#f3f6fa')
+    expect(hex('bg-surface', tokens)).toBe('#ffffff')
+    expect(hex('bg-selected', tokens)).toBe('#f5f7fa')
+    expect(hex('border', tokens)).toBe('#dfe5ed')
+    expect(hex('divider', tokens)).toBe('#edf0f4')
+    expect(hex('text-secondary', tokens)).toBe('#334155')
+    expect(hex('text-muted', tokens)).toBe('#667085')
+    expect(hex('ink', tokens)).toBe('#20354e')
     expect(hex('critical', tokens)).toBe('#b91c1c')
     expect(hex('critical-bg', tokens)).toBe('#fef2f2')
-    expect(hex('blocked', tokens)).toBe('#b45309')
-    expect(hex('blocked-bg', tokens)).toBe('#fffbeb')
-    expect(hex('attention', tokens)).toBe('#3f3f46')
+    expect(hex('blocked', tokens)).toBe('#8a540b')
+    expect(hex('blocked-bg', tokens)).toBe('#fff4de')
+    expect(hex('success', tokens)).toBe('#116653')
+    expect(hex('success-bg', tokens)).toBe('#e7f5f0')
+    expect(hex('attention', tokens)).toBe('#334155')
     expect(tokens.get('font-sans')).toMatch(/^'Be Vietnam Pro'/)
     expect(tokens.get('font-mono')).toMatch(/^'IBM Plex Mono'/)
     expect(tokens.get('sidebar-w')).toBe('236px')
@@ -111,12 +122,20 @@ describe('design tokens (PRD 7.2)', () => {
     expect(tokens.get('radius-dialog')).toBe('14px')
   })
 
-  it('makes the red of VET the accent and the focus ring, apart from the danger role and the ink', () => {
-    expect(hex('brand', tokens)).toBe('#dc2626')
-    expect(hex('accent', tokens)).toBe('#dc2626')
+  it('makes the red of VET the accent, apart from the danger role, the ink and the blue focus ring', () => {
+    expect(hex('brand', tokens)).toBe('#c91c24')
+    expect(hex('accent', tokens)).toBe('#c91c24')
+    expect(hex('accent-hover', tokens)).toBe('#ae1820')
     expect(hex('danger', tokens)).toBe(hex('critical', tokens))
     expect(hex('ink', tokens)).not.toBe(hex('accent', tokens))
-    expect(hex('focus-ring', tokens)).toBe(hex('accent', tokens))
+    expect(hex('focus-ring', tokens)).toBe('#3978d5')
+  })
+
+  it('draws the menu navy, the item in view a red pill marked in gold', () => {
+    expect(hex('sidebar-bg', tokens)).toBe('#13263b')
+    expect(hex('sidebar-hover', tokens)).toBe('#20354e')
+    expect(hex('sidebar-active', tokens)).toBe(hex('accent', tokens))
+    expect(hex('sidebar-marker', tokens)).toBe('#ffa619')
   })
 
   it('give the text and background pairs the app uses at least 4.5:1 (WCAG 2.1 AA, UX-09)', () => {
@@ -169,16 +188,16 @@ describe('dark tokens', () => {
     expect(DARK_RULE).toMatch(/color-scheme:\s*dark;/)
   })
 
-  it('are zinc with the red of VET as the brand and the accent, kept apart from danger and the ink', () => {
-    expect(hex('bg-app', DARK)).toBe('#09090b')
-    expect(hex('bg-surface', DARK)).toBe('#18181b')
-    expect(hex('border', DARK)).toBe('#3f3f46')
-    expect(hex('brand', DARK)).toBe('#ef4444')
-    expect(hex('accent', DARK)).toBe('#dc2626')
+  it('are navy with the red of VET as the brand and the accent, kept apart from danger, the ink and the focus ring', () => {
+    expect(hex('bg-app', DARK)).toBe('#0b1726')
+    expect(hex('bg-surface', DARK)).toBe('#12233a')
+    expect(hex('border', DARK)).toBe('#2a405c')
+    expect(hex('brand', DARK)).toBe('#f05a60')
+    expect(hex('accent', DARK)).toBe('#c91c24')
     expect(hex('danger', DARK)).toBe(hex('critical', DARK))
     expect(hex('critical', DARK)).not.toBe(hex('brand', DARK))
     expect(hex('ink', DARK)).not.toBe(hex('accent', DARK))
-    expect(hex('focus-ring', DARK)).toBe(hex('accent', DARK))
+    expect(hex('focus-ring', DARK)).not.toBe(hex('accent', DARK))
   })
 
   it('give the same text and background pairs at least 4.5:1', () => {
@@ -195,6 +214,20 @@ describe('dark tokens', () => {
 
   it('keep the twelve store tones apart and away from red and amber', () => {
     expect(storeClashes(DARK)).toEqual([])
+  })
+})
+
+describe('menu (sidebar)', () => {
+  it('keeps the gold mark and the focus ring at 3:1 or more against the menu, in both themes (WCAG 2.1 1.4.11)', () => {
+    for (const tokens of [LIGHT, DARK]) {
+      const menu = hex('sidebar-bg', tokens)
+      expect(contrast(hex('sidebar-marker', tokens), menu)).toBeGreaterThanOrEqual(3)
+      for (const bg of ['sidebar-bg', 'sidebar-hover']) expect(contrast(hex('sidebar-focus-ring', tokens), hex(bg, tokens))).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it('stays a darker frame than the page and its surfaces in dark', () => {
+    for (const bg of ['bg-app', 'bg-surface', 'bg-selected']) expect(luminance(hex('sidebar-bg', DARK))).toBeLessThan(luminance(hex(bg, DARK)))
   })
 })
 
