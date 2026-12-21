@@ -68,6 +68,15 @@
   --color-overlay: var(--vet-overlay);
   --color-ring: var(--vet-focus-ring);
 
+  --color-sidebar: var(--vet-sidebar-bg);
+  --color-sidebar-fg: var(--vet-sidebar-text);
+  --color-sidebar-muted: var(--vet-sidebar-muted);
+  --color-sidebar-hover: var(--vet-sidebar-hover);
+  --color-sidebar-line: var(--vet-sidebar-line);
+  --color-sidebar-active: var(--vet-sidebar-active);
+  --color-on-sidebar-active: var(--vet-on-sidebar-active);
+  --color-sidebar-marker: var(--vet-sidebar-marker);
+
   --font-sans: var(--vet-font-sans);
   --font-mono: var(--vet-font-mono);
 

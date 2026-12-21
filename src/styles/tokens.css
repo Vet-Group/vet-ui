@@ -1,6 +1,7 @@
 /*
- * Design tokens of VET Workspace, PRD 7.2: zinc surfaces, the red of VET as the accent, Be Vietnam Pro and IBM Plex Mono,
- * thin lines and no heavy shadow.
+ * Design tokens of VET Workspace: the look of the HRM mockup V7 approved for every space (2026-12-22): slate surfaces on a
+ * pale blue-grey page, navy text, a dark navy menu, the red of VET as the accent, Be Vietnam Pro and IBM Plex Mono, thin
+ * lines and no heavy shadow.
  *
  * This is the only file that may hold a colour value. Components use the Tailwind names that
  * theme.css maps onto these variables (bg-surface, text-muted, border-line, ...); ESLint and
@@ -25,36 +26,38 @@
   --vet-text-label-small: 10.5px;
   --vet-leading-body: 1.5;
 
-  /* Surfaces (zinc) */
-  --vet-bg-app: #fafafa;
+  /* Surfaces (slate) */
+  --vet-bg-app: #f3f6fa;
   --vet-bg-surface: #ffffff;
-  --vet-bg-selected: #f4f4f5;
-  --vet-border: #e4e4e7;
-  --vet-border-strong: #d4d4d8;
-  --vet-divider: #f4f4f5;
+  --vet-bg-selected: #f5f7fa;
+  --vet-border: #dfe5ed;
+  --vet-border-strong: #c5cfdc;
+  --vet-divider: #edf0f4;
 
   /* Text. `faint` is for decoration only (kbd hints, disabled): it is below AA on white. */
-  --vet-text: #09090b;
-  --vet-text-secondary: #3f3f46;
-  --vet-text-muted: #6e6e78;
-  --vet-text-faint: #a1a1aa;
-  --vet-icon: #52525b;
+  /* A step darker than V7's heading navy (#20354e, kept as `ink`): chart series 1 is this colour and must stay apart from
+     the red and the grey series. */
+  --vet-text: #0f1d2e;
+  --vet-text-secondary: #334155;
+  --vet-text-muted: #667085;
+  --vet-text-faint: #98a2b3;
+  --vet-icon: #536b87;
 
-  /* Ink: strong actions, the chosen filter chip, links, the toast. */
-  --vet-ink: #18181b;
-  --vet-ink-hover: #3f3f46;
-  --vet-on-ink: #fafafa;
+  /* Ink (the navy of V7 headings): strong actions, the chosen filter chip, links, the toast. */
+  --vet-ink: #20354e;
+  --vet-ink-hover: #2c4566;
+  --vet-on-ink: #ffffff;
 
-  /* Brand: the logo and brand moments. */
-  --vet-brand: #dc2626;
-  --vet-brand-hover: #b91c1c;
+  /* Brand: the logo and brand moments. The logo's own #ed2027 stays in the picture: as text it is below 4.5:1 on white. */
+  --vet-brand: #c91c24;
+  --vet-brand-hover: #ae1820;
 
-  /* Accent: the red of VET where a screen points the eye: the one main action, the focus ring, the row in view, the tab in
+  /* Accent: the red of VET where a screen points the eye: the one main action, the row in view, the tab in
      view, a count waiting in the menu. `accent` is a fill under `on-accent`; `accent-text` is the red written on a surface. */
-  --vet-accent: #dc2626;
-  --vet-accent-hover: #b91c1c;
-  --vet-accent-soft: #fef2f2;
-  --vet-accent-text: #b91c1c;
+  --vet-accent: #c91c24;
+  --vet-accent-hover: #ae1820;
+  --vet-accent-soft: #fce8e9;
+  --vet-accent-text: #c91c24;
   --vet-on-accent: #ffffff;
 
   /* Severity tones (fg, bg, dot). Red is for real danger only: past SLA, DSP_UNKNOWN / DSP_NACK,
@@ -63,13 +66,13 @@
   --vet-critical-bg: #fef2f2;
   --vet-critical-dot: #ef4444;
   --vet-critical-border: #fecaca;
-  --vet-blocked: #b45309;
-  --vet-blocked-bg: #fffbeb;
+  --vet-blocked: #8a540b;
+  --vet-blocked-bg: #fff4de;
   --vet-blocked-dot: #f59e0b;
-  --vet-blocked-border: #fde68a;
-  --vet-attention: #3f3f46;
-  --vet-attention-bg: #f4f4f5;
-  --vet-attention-dot: #71717a;
+  --vet-blocked-border: #f5d9a3;
+  --vet-attention: #334155;
+  --vet-attention-bg: #eef2f6;
+  --vet-attention-dot: #667085;
 
   /* Status tones used by badges and banners. danger = critical, warn = blocked, neutral = attention. */
   --vet-danger: var(--vet-critical);
@@ -80,9 +83,9 @@
   --vet-warn-bg: var(--vet-blocked-bg);
   --vet-warn-border: var(--vet-blocked-border);
   --vet-warn-dot: var(--vet-blocked-dot);
-  --vet-success: #15803d;
-  --vet-success-bg: #f0fdf4;
-  --vet-success-dot: #16a34a;
+  --vet-success: #116653;
+  --vet-success-bg: #e7f5f0;
+  --vet-success-dot: #1f9d76;
   --vet-info: #1d4ed8;
   --vet-info-bg: #eff6ff;
   --vet-review: #4338ca;
@@ -95,7 +98,7 @@
      series colour. The grey keeps 3:1 on a card and stays apart from ink and from red in both themes. */
   --vet-series-1: var(--vet-text);
   --vet-series-2: var(--vet-danger);
-  --vet-series-3: #8a8a93;
+  --vet-series-3: #8794a6;
 
   /* People: thirty-six hues, ten degrees apart, picked from the account (src/lib/person-color.ts); each text reads
      on its soft background and on the page. */
@@ -204,12 +207,25 @@
   --vet-radius-dialog: 14px;
   --vet-radius-pill: 999px;
   --vet-shadow-card: 0 0 #0000;
-  --vet-shadow-raised: 0 1px 2px rgba(9, 9, 11, 0.06);
-  --vet-shadow-pop: 0 10px 30px rgba(9, 9, 11, 0.14), 0 2px 6px rgba(9, 9, 11, 0.06);
-  --vet-shadow-sheet: -12px 0 40px rgba(9, 9, 11, 0.14);
-  --vet-shadow-sheet-bottom: 0 -8px 30px rgba(9, 9, 11, 0.12);
-  --vet-overlay: rgba(9, 9, 11, 0.5);
-  --vet-focus-ring: var(--vet-accent);
+  --vet-shadow-raised: 0 1px 2px rgba(19, 38, 59, 0.06);
+  --vet-shadow-pop: 0 10px 30px rgba(19, 38, 59, 0.14), 0 2px 6px rgba(19, 38, 59, 0.06);
+  --vet-shadow-sheet: -12px 0 40px rgba(19, 38, 59, 0.14);
+  --vet-shadow-sheet-bottom: 0 -8px 30px rgba(19, 38, 59, 0.12);
+  --vet-overlay: rgba(19, 38, 59, 0.5);
+  /* The focus ring is the blue of V7, apart from the red of actions and of errors. */
+  --vet-focus-ring: #3978d5;
+
+  /* The menu (sidebar): dark navy in every space and both themes. The item in view is a red pill with a gold mark on
+     its left edge; the mark is a non-text indicator, 3:1 against the menu. */
+  --vet-sidebar-bg: #13263b;
+  --vet-sidebar-text: #dce5ef;
+  --vet-sidebar-muted: #94a3b8;
+  --vet-sidebar-hover: #20354e;
+  --vet-sidebar-line: #24394f;
+  --vet-sidebar-active: #c91c24;
+  --vet-on-sidebar-active: #ffffff;
+  --vet-sidebar-marker: #ffa619;
+  --vet-sidebar-focus-ring: #6ea2ee;
 
   /* Layout */
   --vet-sidebar-w: 236px;
@@ -228,8 +244,8 @@
   --vet-sidebar-duration: 0.18s;
 }
 
-/* Dark (zinc, the red of VET as brand and accent): the same names, colours only. Aliases of :root (danger, warn,
-   neutral, focus-ring) follow the colours they point to. The accent fill stays #dc2626 so white text on it keeps 4.5:1. */
+/* Dark (navy, the red of VET as brand and accent): the same names, colours only. Aliases of :root (danger, warn,
+   neutral) follow the colours they point to. The accent fill stays #c91c24 so white text on it keeps 4.5:1. */
 :root[data-theme='dark'] {
   --vet-person-1: #ed9797;
   --vet-person-1-bg: #452121;
@@ -305,30 +321,30 @@
   --vet-person-36-bg: #452127;
   color-scheme: dark;
 
-  --vet-bg-app: #09090b;
-  --vet-bg-surface: #18181b;
-  --vet-bg-selected: #27272a;
-  --vet-border: #3f3f46;
-  --vet-border-strong: #52525b;
-  --vet-divider: #27272a;
+  --vet-bg-app: #0b1726;
+  --vet-bg-surface: #12233a;
+  --vet-bg-selected: #1a2e48;
+  --vet-border: #2a405c;
+  --vet-border-strong: #3b5475;
+  --vet-divider: #1a2e48;
 
-  --vet-text: #fafafa;
-  --vet-text-secondary: #d4d4d8;
-  --vet-text-muted: #a1a1aa;
-  --vet-text-faint: #71717a;
-  --vet-icon: #a1a1aa;
+  --vet-text: #f8fafc;
+  --vet-text-secondary: #cbd5e1;
+  --vet-text-muted: #9aa8ba;
+  --vet-text-faint: #5f6f86;
+  --vet-icon: #9aa8ba;
 
-  --vet-ink: #fafafa;
-  --vet-ink-hover: #e4e4e7;
-  --vet-on-ink: #18181b;
+  --vet-ink: #f8fafc;
+  --vet-ink-hover: #d5dee9;
+  --vet-on-ink: #12233a;
 
-  --vet-brand: #ef4444;
-  --vet-brand-hover: #f87171;
+  --vet-brand: #f05a60;
+  --vet-brand-hover: #f47c80;
 
-  --vet-accent: #dc2626;
-  --vet-accent-hover: #b91c1c;
-  --vet-accent-soft: #2a1215;
-  --vet-accent-text: #f87171;
+  --vet-accent: #c91c24;
+  --vet-accent-hover: #ae1820;
+  --vet-accent-soft: #3a1a22;
+  --vet-accent-text: #f47c80;
   --vet-on-accent: #ffffff;
 
   --vet-critical: #f87171;
@@ -339,20 +355,33 @@
   --vet-blocked-bg: #2a1d06;
   --vet-blocked-dot: #f59e0b;
   --vet-blocked-border: #78350f;
-  --vet-attention: #d4d4d8;
-  --vet-attention-bg: #27272a;
-  --vet-attention-dot: #a1a1aa;
+  --vet-attention: #cbd5e1;
+  --vet-attention-bg: #1a2e48;
+  --vet-attention-dot: #9aa8ba;
 
-  --vet-success: #4ade80;
-  --vet-success-bg: #052e16;
-  --vet-success-dot: #22c55e;
+  --vet-focus-ring: #6ea2ee;
+
+  /* The menu stays navy, darker than the page and the surfaces so it still reads as the frame. */
+  --vet-sidebar-bg: #08121f;
+  --vet-sidebar-text: #dce5ef;
+  --vet-sidebar-muted: #94a3b8;
+  --vet-sidebar-hover: #1c3049;
+  --vet-sidebar-line: #1f3149;
+  --vet-sidebar-active: #c91c24;
+  --vet-on-sidebar-active: #ffffff;
+  --vet-sidebar-marker: #ffa619;
+  --vet-sidebar-focus-ring: #6ea2ee;
+
+  --vet-success: #5fd3ae;
+  --vet-success-bg: #0b2e26;
+  --vet-success-dot: #2fb58a;
   --vet-info: #60a5fa;
   --vet-info-bg: #0b1a33;
   --vet-review: #a5b4fc;
   --vet-review-bg: #1e1b4b;
 
   /* Series 1 and 2 follow the dark text and danger through their aliases. */
-  --vet-series-3: #6a6a73;
+  --vet-series-3: #5f6e86;
 
   --vet-store-1: #cbd5e1;
   --vet-store-1-bg: #1e293b;
