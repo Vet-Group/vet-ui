@@ -31,12 +31,12 @@ const button = cva(
         destructive: DANGER,
       },
       size: {
-        sm: 'h-[30px] px-2.5 text-[12.5px]',
-        md: 'h-9 px-3.5 text-[13.5px]',
+        sm: 'h-[30px] px-2.5 text-[13px]',
+        md: 'h-9 px-3.5 text-[14px]',
         // 44px on every screen: a button meant for the thumb.
-        lg: 'h-11 px-[18px] text-[14.5px]',
+        lg: 'h-11 px-[18px] text-[15px]',
         // 36px on a desk, 44px to touch on a phone.
-        touch: 'h-9 px-3.5 text-[13.5px] mobile:h-11 mobile:px-4 mobile:text-sm',
+        touch: 'h-9 px-3.5 text-[14px] mobile:h-11 mobile:px-4 mobile:text-sm',
         icon: 'size-9 mobile:size-11',
       },
     },

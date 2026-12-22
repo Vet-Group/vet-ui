@@ -35,23 +35,23 @@ describe('server datetimes are Vietnam time', () => {
   })
 
   it('prints day/month, 24 hour clock and says it is Vietnam time', () => {
-    expect(formatServerDatetime('2026-10-05 14:30:00')).toBe('05/10 14:30 giờ VN')
-    expect(formatServerDatetime('2026-10-05 00:05:00')).toBe('05/10 00:05 giờ VN')
+    expect(formatServerDatetime('2026-10-05 14:30:00')).toBe('05/10/2026 14:30 giờ VN')
+    expect(formatServerDatetime('2026-10-05 00:05:00')).toBe('05/10/2026 00:05 giờ VN')
   })
 })
 
 describe('formatPlacedAt', () => {
   it('shows the placed time in fixed GMT-8, crossing the day boundary', () => {
-    expect(formatPlacedAt('2026-10-23 05:30:00')).toBe('22/10 14:30 giờ US')
-    expect(formatPlacedAt('2026-10-23 14:59:00')).toBe('22/10 23:59 giờ US')
-    expect(formatPlacedAt('2026-10-23 15:00:00')).toBe('23/10 00:00 giờ US')
+    expect(formatPlacedAt('2026-10-23 05:30:00')).toBe('22/10/2026 14:30 giờ US')
+    expect(formatPlacedAt('2026-10-23 14:59:00')).toBe('22/10/2026 23:59 giờ US')
+    expect(formatPlacedAt('2026-10-23 15:00:00')).toBe('23/10/2026 00:00 giờ US')
   })
 })
 
 describe('formatPlacedAtShort', () => {
   it('writes the same US time without the zone, for a column that names it once', () => {
-    expect(formatPlacedAtShort('2026-10-23 05:30:00')).toBe('22/10 14:30')
-    expect(formatPlacedAtShort('2026-10-23 15:00:00')).toBe('23/10 00:00')
+    expect(formatPlacedAtShort('2026-10-23 05:30:00')).toBe('22/10/2026 14:30')
+    expect(formatPlacedAtShort('2026-10-23 15:00:00')).toBe('23/10/2026 00:00')
   })
 })
 
@@ -103,8 +103,8 @@ describe('dates and numbers', () => {
   })
 
   it('shows USD with two decimals and vi-VN separators', () => {
-    expect(formatUsd(1240)).toBe('1.240,00 USD')
-    expect(formatUsd(12.5)).toBe('12,50 USD')
+    expect(formatUsd(1240)).toBe('$1,240.00')
+    expect(formatUsd(12.5)).toBe('$12.50')
   })
 
   it('says how many lines in how many orders (UX-05)', () => {
@@ -142,8 +142,10 @@ describe('numbers of the Overview and Orders', () => {
   })
 
   it('prints order money as USD with two decimals, and another currency by its code', () => {
-    expect(formatMoney(88.87, 'USD')).toBe('88,87 USD')
-    expect(formatMoney(8, null)).toBe('8,00 USD')
+    expect(formatMoney(88.87, 'USD')).toBe('$88.87')
+    expect(formatMoney(1234000, 'VND')).toBe('1.234.000 ₫')
+    // No currency code: said plainly, never taken for dollars.
+    expect(formatMoney(8, null)).toBe('8,00 (chưa rõ loại tiền)')
     expect(formatMoney(1234.5, 'eur')).toBe('1.234,50 EUR')
   })
 

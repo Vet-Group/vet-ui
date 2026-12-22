@@ -1,6 +1,6 @@
 {
   "name": "@vet/ui",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "description": "Shared code of the VET Workspace: TypeScript source, built by the app that imports it.",
   "license": "UNLICENSED",
   "repository": {

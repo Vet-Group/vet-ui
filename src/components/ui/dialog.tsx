@@ -56,9 +56,9 @@ export function DialogContent({ title, description, placement = 'center', size =
         {placement === 'bottom' ? <div className="mx-auto mb-2.5 mt-1 h-1 w-9 rounded-pill bg-line" aria-hidden /> : null}
         <div className="sticky top-0 z-10 flex items-start gap-3 border-b border-divider bg-surface px-[18px] py-4">
           <div className="min-w-0 flex-1">
-            <DialogPrimitive.Title className="m-0 text-[16.5px] font-semibold leading-snug">{title}</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="m-0 text-[18px] font-semibold leading-snug">{title}</DialogPrimitive.Title>
             {description ? (
-              <DialogPrimitive.Description className="m-0 mt-0.5 text-[12.5px] text-muted">
+              <DialogPrimitive.Description className="m-0 mt-0.5 text-[13px] text-muted">
                 {description}
               </DialogPrimitive.Description>
             ) : null}
@@ -79,7 +79,7 @@ export function DialogContent({ title, description, placement = 'center', size =
 
 /** The scrolling content of a dialog, between its head and its buttons. */
 export function DialogBody({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn('flex min-w-0 flex-col gap-3.5 px-[18px] py-4 text-[13.5px]', className)}>{children}</div>
+  return <div className={cn('flex min-w-0 flex-col gap-3.5 px-[18px] py-4 text-[14px]', className)}>{children}</div>
 }
 
 /** The buttons of a dialog, the main one last, kept in view at the bottom while the content scrolls. */

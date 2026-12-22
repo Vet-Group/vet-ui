@@ -6,7 +6,7 @@ import { cn } from '../../lib/cn'
  * ring is the ink, not the accent red, so a field being typed in never reads as a field in error.
  */
 export const controlClass =
-  'w-full min-w-0 rounded-control border border-line-control bg-surface px-2.5 text-[13.5px] mobile:text-base text-fg placeholder:text-muted focus-visible:outline-fg disabled:cursor-not-allowed disabled:opacity-60'
+  'w-full min-w-0 rounded-control border border-line-control bg-surface px-2.5 text-[14px] mobile:text-base text-fg placeholder:text-muted focus-visible:outline-fg disabled:cursor-not-allowed disabled:opacity-60'
 
 const lineControl = cn(controlClass, 'h-9 mobile:h-11')
 
@@ -64,12 +64,12 @@ export function Field({
         </label>
         {cloneElement(children, { id, 'aria-required': children.props['aria-required'] ?? (required || undefined), 'aria-describedby': describedBy, 'aria-invalid': children.props['aria-invalid'] ?? (error ? true : undefined) })}
         {error ? (
-          <span id={noteId} role="alert" className="text-[12.5px] text-danger-strong">
+          <span id={noteId} role="alert" className="text-[13px] text-danger-strong">
             {error}
           </span>
         ) : null}
         {!error && hint ? (
-          <span id={noteId} className="text-[12.5px] text-muted">
+          <span id={noteId} className="text-[13px] text-muted">
             {hint}
           </span>
         ) : null}
@@ -85,8 +85,8 @@ export function Field({
       {required && isValidElement<{ 'aria-required'?: boolean | 'true' | 'false' }>(children) && typeof children.type !== 'string' && children.type !== Fragment
         ? cloneElement(children, { 'aria-required': children.props['aria-required'] ?? true })
         : children}
-      {error ? <span role="alert" className="text-[12.5px] text-danger-strong">{error}</span> : null}
-      {!error && hint ? <span className="text-[12.5px] text-muted">{hint}</span> : null}
+      {error ? <span role="alert" className="text-[13px] text-danger-strong">{error}</span> : null}
+      {!error && hint ? <span className="text-[13px] text-muted">{hint}</span> : null}
     </label>
   )
 }

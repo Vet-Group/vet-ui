@@ -49,7 +49,7 @@ export function RankedBars({
           <span className="text-right font-mono text-[12px] text-muted">{index + 1}</span>
           {lead ? lead(row) : <span aria-hidden />}
           <span className="flex min-w-0 flex-col gap-1">
-            <span className="truncate font-mono text-[12.5px] font-medium">{renderLabel ? renderLabel(row) : row.label}</span>
+            <span className="truncate font-mono text-[13px] font-medium">{renderLabel ? renderLabel(row) : row.label}</span>
             <span aria-hidden className={cn('block h-1.5 rounded-r', SERIES_FILL[1])} style={{ width: share(row.value, max, 3) }} />
           </span>
           <span className="font-mono text-[13px] font-semibold">

@@ -44,14 +44,14 @@ export function ColumnChart({ label, columns, valueHeader, dense = false }: { la
                 title={`${column.label}${column.sub ? ` (${column.sub})` : ''}: ${column.text}`}
                 className={cn('flex h-full flex-1 flex-col items-center justify-end gap-[3px]', width)}
               >
-                <span className={cn('whitespace-nowrap font-mono text-fg-2', dense ? 'text-[10px]' : 'text-[11px]')}>{column.text}</span>
+                <span className={cn('whitespace-nowrap font-mono text-fg-2', dense ? 'text-[12px]' : 'text-[12px]')}>{column.text}</span>
                 <span className={cn('block w-full max-w-7 rounded-t-[4px]', SERIES_FILL[1])} style={{ height: `calc(${share(column.value, max)} * 0.8)` }} />
               </div>
             ))}
           </div>
           <div className={cn('flex pt-1', gap)}>
             {columns.map((column) => (
-              <span key={column.key} className={cn('flex-1 text-center font-mono text-muted', width, dense ? 'whitespace-nowrap text-[10px]' : 'text-[11px]')}>
+              <span key={column.key} className={cn('flex-1 text-center font-mono text-muted', width, dense ? 'whitespace-nowrap text-[12px]' : 'text-[12px]')}>
                 {dense ? (column.axis ?? column.label) : column.label}
                 {column.sub ? <span className="block whitespace-nowrap font-normal text-fg-2">{column.sub}</span> : null}
               </span>

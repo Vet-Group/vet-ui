@@ -42,7 +42,7 @@ export function BulkBar({
     <div
       role="region"
       aria-label="Thao tác hàng loạt"
-      className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface px-3.5 py-2 text-[13.5px] mobile:fixed mobile:inset-x-3 mobile:bottom-[calc(var(--vet-tabbar-h)+env(safe-area-inset-bottom)+8px)] mobile:z-20 mobile:gap-2 mobile:py-2.5 mobile:shadow-lg"
+      className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface px-3.5 py-2 text-[14px] mobile:fixed mobile:inset-x-3 mobile:bottom-[calc(var(--vet-tabbar-h)+env(safe-area-inset-bottom)+8px)] mobile:z-20 mobile:gap-2 mobile:py-2.5 mobile:shadow-lg"
     >
       <span aria-live="polite" className="font-medium mobile:flex-1">
         {allMatching
