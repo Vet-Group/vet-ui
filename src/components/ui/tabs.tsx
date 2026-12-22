@@ -7,7 +7,7 @@ export const tabBarClass = 'flex gap-1 overflow-x-auto overflow-y-hidden shadow-
 /** One tab: muted words, and the one in view in ink with the accent line under it. */
 export function tabClass(active: boolean): string {
   return cn(
-    'inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-[13.5px] hover:no-underline mobile:min-h-11',
+    'inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-[14px] hover:no-underline mobile:min-h-11',
     active ? 'border-accent font-semibold text-fg' : 'border-transparent font-medium text-muted hover:text-fg',
   )
 }

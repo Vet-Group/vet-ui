@@ -13,6 +13,7 @@ import { useHref } from 'react-router-dom'
 import { ClearFiltersButton } from '../filter-tags'
 import { Button } from '../ui/button'
 import { Checkbox } from '../ui/checkbox'
+import { Select } from '../ui/field'
 import { Skeleton } from '../ui/skeleton'
 import { cn } from '../../lib/cn'
 import type { Density } from '../../lib/density'
@@ -55,6 +56,8 @@ export interface DataTableProps<T> {
   page: number
   pageSize: number
   onPageChange: (page: number) => void
+  /** Offers the choice of `PAGE_SIZES` beside the pager; the screen keeps it and goes back to page 1. */
+  onPageSizeChange?: (pageSize: number) => void
   /** `name` of a row: selection and the open record are kept by it, so they survive a change of page. */
   getRowId: (row: T) => string
   density: Density
@@ -100,7 +103,7 @@ export interface DataTableProps<T> {
   footerEnd?: ReactNode
   /** A CSS height: the table scrolls inside it, under a header that stays. A new page starts from its first row. */
   maxHeight?: string
-  /** The pager at the end says the same as a `TablePager` in the bar of the screen: the page and the total, not the size of a page. */
+  /** The pager at the end says the same as a `TablePager` in the bar of the screen. */
   briefPager?: boolean
   /** What the brief pager counts the total as, e.g. "đơn" for a table without filters; "khớp bộ lọc" by default. */
   totalNoun?: string
@@ -108,8 +111,16 @@ export interface DataTableProps<T> {
   pager?: boolean
 }
 
-const briefPageText = (page: number, pages: number, total: number, noun = 'khớp bộ lọc') =>
-  `Trang ${formatNumber(page)}/${formatNumber(pages)} · ${formatNumber(total)} ${noun}`
+/** The rows a page may hold, and what a list starts with. */
+export const PAGE_SIZES = [10, 25, 50, 100] as const
+export const DEFAULT_PAGE_SIZE = 25
+
+/** "26–50 trong 115 khớp bộ lọc": the rows on screen, not the number of the page. */
+const pageText = (page: number, pageSize: number, total: number, noun = 'khớp bộ lọc') => {
+  if (total === 0) return `0 ${noun}`
+  const first = Math.min((page - 1) * pageSize + 1, total)
+  return `${formatNumber(first)}–${formatNumber(Math.min(page * pageSize, total))} trong ${formatNumber(total)} ${noun}`
+}
 
 function PageButtons({
   page,
@@ -155,8 +166,8 @@ export function TablePager({
 }) {
   const pages = Math.max(1, Math.ceil(total / pageSize))
   return (
-    <nav aria-label={`Lật trang ${label}`} className="flex items-center gap-2 whitespace-nowrap text-[12.5px] text-muted">
-      <span>{compact ? `${formatNumber(page)}/${formatNumber(pages)} · ${formatNumber(total)} khớp` : briefPageText(page, pages, total)}</span>
+    <nav aria-label={`Lật trang ${label}`} className="flex items-center gap-2 whitespace-nowrap text-[13px] text-muted">
+      <span>{compact ? pageText(page, pageSize, total, 'khớp') : pageText(page, pageSize, total)}</span>
       <PageButtons page={page} pages={pages} loading={loading} onPageChange={onPageChange} iconOnly={compact} />
     </nav>
   )
@@ -204,6 +215,7 @@ export function DataTable<T>({
   page,
   pageSize,
   onPageChange,
+  onPageSizeChange,
   getRowId,
   density,
   loading = false,
@@ -265,7 +277,8 @@ export function DataTable<T>({
     },
   })
 
-  const rowPadding = density === 'compact' ? 'py-1.5' : 'py-3'
+  // A cell's height is the row's smallest height: 48px, or 40px when compact.
+  const rowPadding = density === 'compact' ? 'h-10 py-1.5' : 'h-12 py-2.5'
   // A collapsed border does not travel with a sticky cell, so the line under the header is drawn on the cell.
   const headStays = maxHeight ? 'sticky top-0 z-[1] bg-selected shadow-[inset_0_-1px_0_var(--color-line)]' : ''
   // The start of a column that stays put: its cell has a background so the columns scrolling under it do not show through.
@@ -298,7 +311,7 @@ export function DataTable<T>({
   const loadMore = phone && renderCard && onLoadMore
   const cardTicks = selectable && selectCards
   const footer = loadMore ? (
-    <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 text-[12.5px] text-muted">
+    <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 text-[13px] text-muted">
       <span aria-live="polite">{`${formatNumber(rows.length)}/${formatNumber(total)} khớp bộ lọc`}</span>
       {rows.length < total ? (
         <Button variant="secondary" size="lg" disabled={loading} onClick={onLoadMore}>
@@ -307,14 +320,19 @@ export function DataTable<T>({
       ) : null}
     </div>
   ) : (
-    <nav aria-label={`Phân trang ${label}`} className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 text-[12.5px] text-muted">
+    <nav aria-label={`Phân trang ${label}`} className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 text-[13px] text-muted">
       <span aria-live="polite">
-        {briefPager
-          ? briefPageText(page, pages, total, totalNoun)
-          : `Trang ${formatNumber(page)}/${formatNumber(pages)} · ${formatNumber(pageSize)} dòng · ${formatNumber(total)} khớp bộ lọc`}
+        {pageText(page, pageSize, total, briefPager ? totalNoun : undefined)}
       </span>
       <span className="flex flex-wrap items-center gap-2">
         {footerEnd}
+        {onPageSizeChange ? (
+          <Select aria-label={`Số dòng mỗi trang của ${label}`} value={pageSize} onChange={(event) => onPageSizeChange(Number(event.target.value))} className="w-auto">
+            {PAGE_SIZES.map((size) => (
+              <option key={size} value={size}>{`${size} dòng`}</option>
+            ))}
+          </Select>
+        ) : null}
         <PageButtons page={page} pages={pages} loading={loading} onPageChange={onPageChange} />
       </span>
     </nav>
@@ -327,7 +345,7 @@ export function DataTable<T>({
       ))}
     </div>
   ) : shown.length === 0 ? (
-    <div className="px-3.5 py-10 text-center text-[13.5px] text-muted">
+    <div className="px-3.5 py-10 text-center text-[14px] text-muted">
       {empty ?? 'Không có dòng nào khớp bộ lọc.'}
       {onClearFilters ? (
         <div className="mt-3">
@@ -378,7 +396,7 @@ export function DataTable<T>({
           {headerGroups.map((group, level) => (
             <tr key={group.id} className="border-b border-line bg-selected">
               {selectable && level === 0 ? (
-                <th scope="col" rowSpan={headerGroups.length} className={cn('w-11 px-3.5 py-2', headStays)}>
+                <th scope="col" rowSpan={headerGroups.length} className={cn('h-11 w-11 px-3.5 py-2', headStays)}>
                   {hideUnselectable && !shown.some((row) => row.getCanSelect()) ? (
                     <span aria-hidden className="block size-5" />
                   ) : (
@@ -408,7 +426,7 @@ export function DataTable<T>({
                     rowSpan={rowSpan}
                     aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
                     className={cn(
-                      'whitespace-nowrap py-2 text-[12px] font-medium text-muted',
+                      'h-11 whitespace-nowrap py-2 text-[13px] font-semibold text-muted',
                       header.column.columnDef.meta?.tight ? 'px-2' : 'px-3.5',
                       header.column.columnDef.meta?.grow && 'w-full',
                       // A group's heading sits centred over its columns, with a line under it.

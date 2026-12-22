@@ -109,7 +109,7 @@ export function DateRangePicker({
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-col gap-2 p-3">
-          {note ? <p className="m-0 text-[12.5px] text-fg-2">{note}</p> : null}
+          {note ? <p className="m-0 text-[13px] text-fg-2">{note}</p> : null}
           <div className="flex items-center justify-between gap-2">
             <Button size="icon" variant="ghost" aria-label="Xem tháng trước" onClick={() => setMonth(shiftMonth(month, -1))}>
               <ChevronLeft className="size-4" aria-hidden />
@@ -129,7 +129,7 @@ export function DateRangePicker({
           </div>
           <div className="grid grid-cols-7 gap-y-0.5 text-center" onMouseLeave={() => setHover('')}>
             {WEEKDAYS.map((weekday) => (
-              <span key={weekday} aria-hidden className="py-1 text-[11.5px] font-medium text-muted">
+              <span key={weekday} aria-hidden className="py-1 text-[12px] font-medium text-muted">
                 {weekday}
               </span>
             ))}
@@ -162,7 +162,7 @@ export function DateRangePicker({
         </div>
         <div className="mt-auto flex items-center justify-end gap-2 border-t border-divider px-3 py-2.5">
           {maxDays !== undefined ? (
-            <span className={cn('mr-auto text-[12.5px]', start && tooLong(picked) ? 'text-danger' : 'text-fg-2')}>{`Tối đa ${maxDays} ngày`}</span>
+            <span className={cn('mr-auto text-[13px]', start && tooLong(picked) ? 'text-danger' : 'text-fg-2')}>{`Tối đa ${maxDays} ngày`}</span>
           ) : null}
           <Button size="sm" variant="ghost" className="mobile:h-10" onClick={() => onChange({ from: '', to: '' })}>
             Xoá

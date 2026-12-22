@@ -154,10 +154,10 @@ export function SavedViewsMenu({ list, skipDefault = false }: { list: ViewList; 
                     <Input value={title} maxLength={MAX_TITLE} required autoFocus onChange={(event) => setTitle(event.target.value)} />
                   </Field>
                 ) : (
-                  <p className="m-0 text-[13.5px]">{step.kind === 'delete' ? `Xoá bộ lọc «${step.view.title}»?` : `Bỏ «${step.view.title}» khỏi mặc định của công ty?`}</p>
+                  <p className="m-0 text-[14px]">{step.kind === 'delete' ? `Xoá bộ lọc «${step.view.title}»?` : `Bỏ «${step.view.title}» khỏi mặc định của công ty?`}</p>
                 )}
                 {step.kind === 'default' ? (
-                  <p className="m-0 text-[12.5px] text-muted">Người chưa chọn bộ lọc nào sẽ thấy bộ lọc này khi mở danh sách lần đầu.</p>
+                  <p className="m-0 text-[13px] text-muted">Người chưa chọn bộ lọc nào sẽ thấy bộ lọc này khi mở danh sách lần đầu.</p>
                 ) : null}
                 {error ? <ErrorNotice error={error} /> : null}
               </DialogBody>

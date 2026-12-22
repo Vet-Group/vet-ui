@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mockViewport, query } from '../test-support/screen-support'
-import { DataTable } from './data-table/data-table'
+import { DEFAULT_PAGE_SIZE, DataTable } from './data-table/data-table'
 import { FilterTags } from './filter-tags'
 import { QueryState } from './query-state'
 import { Button } from './ui/button'
@@ -79,5 +79,24 @@ describe('filters', () => {
     view.rerender(table(clear))
     fireEvent.click(screen.getByRole('button', { name: 'Xoá lọc' }))
     expect(clear).toHaveBeenCalled()
+  })
+})
+
+describe('pager of a table', () => {
+  it('says which rows are shown and offers the page sizes only when the screen keeps the choice', () => {
+    mockViewport(1440)
+    const resize = vi.fn()
+    const table = (total: number, page: number, onPageSizeChange?: (size: number) => void) => (
+      <DataTable label="đơn" columns={[]} rows={[]} getRowId={() => 'x'} density="comfortable" total={total} page={page} pageSize={DEFAULT_PAGE_SIZE} onPageChange={() => undefined} onPageSizeChange={onPageSizeChange} />
+    )
+    const view = render(table(115, 5), { wrapper: MemoryRouter })
+    expect(screen.getByText('101–115 trong 115 khớp bộ lọc')).toBeTruthy()
+    expect(screen.queryByRole('combobox')).toBeNull()
+    view.rerender(table(0, 1, resize))
+    expect(screen.getByText('0 khớp bộ lọc')).toBeTruthy()
+    const sizes = screen.getByRole('combobox', { name: 'Số dòng mỗi trang của đơn' })
+    expect([...sizes.querySelectorAll('option')].map((option) => option.textContent)).toEqual(['10 dòng', '25 dòng', '50 dòng', '100 dòng'])
+    fireEvent.change(sizes, { target: { value: '50' } })
+    expect(resize).toHaveBeenCalledWith(50)
   })
 })

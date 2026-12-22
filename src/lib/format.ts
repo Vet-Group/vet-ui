@@ -1,35 +1,22 @@
-/** Vietnamese presentation helpers (UX-07): vi-VN numbers, Asia/Ho_Chi_Minh time, USD with 2 decimals. */
+/** Vietnamese presentation helpers (UX-07): vi-VN numbers, Asia/Ho_Chi_Minh time, one way to write each currency. */
 
 export const TIME_ZONE = 'Asia/Ho_Chi_Minh'
 const VN_OFFSET = '+07:00'
 
 const number = new Intl.NumberFormat('vi-VN')
-const usd = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const decimals = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+// US dollars are written the US way, with the sign first: "$1,234.50".
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 
 export const formatNumber = (value: number): string => number.format(value)
-/** VND as people write it: a whole number with thousands marks and "đ". */
-export const formatVnd = (value: number): string => `${number.format(Math.round(value))} đ`
-export const formatUsd = (value: number): string => `${usd.format(value)} USD`
+/** VND as people write it: a whole number with thousands marks and "₫". */
+export const formatVnd = (value: number): string => `${number.format(Math.round(value))} ₫`
+export const formatUsd = (value: number): string => usd.format(value)
 
 /** Frappe sends datetimes as naive strings in the site time zone, which is Asia/Ho_Chi_Minh. */
 export function parseServerDatetime(value: string): Date {
   const iso = value.includes('T') ? value : value.replace(' ', 'T')
   return new Date(/[zZ]|[+-]\d\d:\d\d$/.test(iso) ? iso : `${iso}${VN_OFFSET}`)
-}
-
-const dateTime = new Intl.DateTimeFormat('vi-VN', {
-  timeZone: TIME_ZONE,
-  day: '2-digit',
-  month: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-})
-
-/** "05/10 14:30 giờ VN". */
-export function formatServerDatetime(value: string): string {
-  const part = (type: string) => dateTime.formatToParts(parseServerDatetime(value)).find((p) => p.type === type)?.value ?? ''
-  return `${part('day')}/${part('month')} ${part('hour')}:${part('minute')} giờ VN`
 }
 
 const dateTimeWithYear = new Intl.DateTimeFormat('vi-VN', {
@@ -42,7 +29,12 @@ const dateTimeWithYear = new Intl.DateTimeFormat('vi-VN', {
   hourCycle: 'h23',
 })
 
-/** "05/10/2026 14:30" in Vietnam time: a moment beside days written dd/MM/yyyy, under a heading that names the zone. */
+/** "05/10/2026 14:30 giờ VN". */
+export function formatServerDatetime(value: string): string {
+  return `${formatServerDayTime(value)} giờ VN`
+}
+
+/** "05/10/2026 14:30" in Vietnam time, under a heading that names the zone. */
 export function formatServerDayTime(value: string): string {
   const parts = dateTimeWithYear.formatToParts(parseServerDatetime(value))
   const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
@@ -54,6 +46,7 @@ export const US_TIME_ZONE = 'Etc/GMT+8'
 
 const usDateTime = new Intl.DateTimeFormat('vi-VN', {
   timeZone: US_TIME_ZONE,
+  year: 'numeric',
   day: '2-digit',
   month: '2-digit',
   hour: '2-digit',
@@ -61,15 +54,15 @@ const usDateTime = new Intl.DateTimeFormat('vi-VN', {
   hourCycle: 'h23',
 })
 
-/** "22/10 15:30 giờ US" from a server datetime (site time, +07:00). */
+/** "22/10/2026 15:30 giờ US" from a server datetime (site time, +07:00). */
 export function formatPlacedAt(value: string): string {
   return `${formatPlacedAtShort(value)} giờ US`
 }
 
-/** "22/10 15:30" in US time, for a cell under a heading that names the zone once. */
+/** "22/10/2026 15:30" in US time, for a cell under a heading that names the zone once. */
 export function formatPlacedAtShort(value: string): string {
   const part = (type: string) => usDateTime.formatToParts(parseServerDatetime(value)).find((p) => p.type === type)?.value ?? ''
-  return `${part('day')}/${part('month')} ${part('hour')}:${part('minute')}`
+  return `${part('day')}/${part('month')}/${part('year')} ${part('hour')}:${part('minute')}`
 }
 
 /** A span of time as the list says it: under an hour in minutes, under 96 hours in hours, else in days (rounded down). */
@@ -163,12 +156,14 @@ export const formatPercent = (value: number | null): string => (value === null ?
 export const formatHours = (value: number | null): string => (value === null ? '—' : `${oneDecimal.format(value)} giờ`)
 
 /**
- * Money of an order. Orders are in USD (UX-07), the channel's currency code decides when it is another one.
- * An order with no currency is read as USD, the currency of every store of F1a.
+ * Money of an order, in the currency of its channel. An amount with no currency code is shown as such: it is not
+ * guessed to be dollars.
  */
 export function formatMoney(value: number, currency: string | null): string {
-  const code = (currency || 'USD').toUpperCase()
-  return code === 'USD' ? formatUsd(value) : `${usd.format(value)} ${code}`
+  const code = currency?.toUpperCase()
+  if (!code) return `${decimals.format(value)} (chưa rõ loại tiền)`
+  if (code === 'VND') return formatVnd(value)
+  return code === 'USD' ? formatUsd(value) : `${decimals.format(value)} ${code}`
 }
 
 /** How long ago a server datetime was: "35 phút", "5 giờ", "2 ngày 4 giờ". Never negative. */

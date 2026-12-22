@@ -31,7 +31,7 @@ export function Thumb({
     return (
       <figure className="m-0 flex w-16 flex-none flex-col gap-1">
         <ZoomThumb url={url} preview={preview} alt={label} title={label} missing={missing} download actions={actions} onOpen={onOpen} />
-        <figcaption className="flex items-center justify-between gap-1 text-[11px] text-muted">
+        <figcaption className="flex items-center justify-between gap-1 text-[12px] text-muted">
           <span className="truncate" title={fileLabel(label).full}>
             {fileLabel(label).short}
           </span>
@@ -53,14 +53,14 @@ export function Thumb({
           {url ? (
             <img src={url} alt={label} loading="lazy" referrerPolicy="no-referrer" className={FIT_IMAGE} />
           ) : (
-            <span className="flex flex-col items-center gap-1 px-2 text-center text-[11.5px] text-muted">
+            <span className="flex flex-col items-center gap-1 px-2 text-center text-[12px] text-muted">
               <ImageOff className="size-4" aria-hidden />
               {missing}
             </span>
           )}
         </div>
       )}
-      <figcaption className="flex items-center justify-between gap-1 text-[11.5px] text-muted">
+      <figcaption className="flex items-center justify-between gap-1 text-[12px] text-muted">
         <span className="truncate" title={fileLabel(label).full}>
           {fileLabel(label).short}
         </span>

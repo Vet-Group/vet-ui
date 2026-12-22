@@ -30,7 +30,7 @@ export function Notice({
   return (
     <div
       role={tone === 'danger' || tone === 'warn' ? 'alert' : 'status'}
-      className={cn('flex flex-wrap items-start gap-x-3 gap-y-2 rounded-control px-3.5 py-2.5 text-[13.5px]', box, className)}
+      className={cn('flex flex-wrap items-start gap-x-3 gap-y-2 rounded-control px-3.5 py-2.5 text-[14px]', box, className)}
     >
       <Icon className="mt-[3px] size-4 shrink-0" aria-hidden />
       <div className="min-w-0 flex-1 basis-[200px]">

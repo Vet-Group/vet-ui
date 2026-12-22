@@ -51,7 +51,7 @@ function ZoomableImage({ url, alt }: { url: string; alt: string }) {
         <Button size="sm" aria-label="Thu nhỏ" title="Thu nhỏ" disabled={!zoomed} onClick={() => step((scale) => scale / ZOOM_STEP)}>
           <ZoomOut className="size-4" aria-hidden />
         </Button>
-        <span aria-live="polite" className="min-w-12 text-center text-[12.5px] tabular-nums text-fg-2">
+        <span aria-live="polite" className="min-w-12 text-center text-[13px] tabular-nums text-fg-2">
           {Math.round(view.scale * 100)}%
         </span>
         <Button size="sm" aria-label="Phóng to" title="Phóng to" disabled={view.scale >= MAX_ZOOM} onClick={() => step((scale) => scale * ZOOM_STEP)}>
