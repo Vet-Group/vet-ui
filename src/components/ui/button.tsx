@@ -56,7 +56,7 @@ const BUSY = 'relative [-webkit-text-fill-color:transparent] [&>:not([data-spinn
 export function Button({ className, variant, size, asChild, type = 'button', loading, disabled, children, ...props }: ButtonProps) {
   if (asChild) {
     return (
-      <Slot className={cn(button({ variant, size }), className)} {...props}>
+      <Slot className={cn(button({ variant, size }), className)} {...(disabled === undefined ? {} : { disabled })} {...props}>
         {children}
       </Slot>
     )

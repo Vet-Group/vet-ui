@@ -1,4 +1,4 @@
-import { cloneElement, isValidElement, useId, type ComponentProps, type ReactNode } from 'react'
+import { cloneElement, Fragment, isValidElement, useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 
 /**
@@ -39,7 +39,7 @@ export function Field({
   children,
 }: {
   label: ReactNode
-  /** A star after the label (not part of the name) and `aria-required` on the control; the screen still validates. */
+  /** A star after the label (not part of the name) and `aria-required` on the control (a custom one must forward it). */
   required?: boolean
   hint?: ReactNode
   error?: ReactNode
@@ -82,7 +82,9 @@ export function Field({
         {label}
         {star}
       </span>
-      {required && isValidElement<{ 'aria-required'?: boolean }>(children) ? cloneElement(children, { 'aria-required': true }) : children}
+      {required && isValidElement<{ 'aria-required'?: boolean | 'true' | 'false' }>(children) && typeof children.type !== 'string' && children.type !== Fragment
+        ? cloneElement(children, { 'aria-required': children.props['aria-required'] ?? true })
+        : children}
       {error ? <span role="alert" className="text-[12.5px] text-danger-strong">{error}</span> : null}
       {!error && hint ? <span className="text-[12.5px] text-muted">{hint}</span> : null}
     </label>
