@@ -36,15 +36,29 @@ export function QueryState<T>({
   query,
   children,
   rows,
+  access,
 }: {
   query: Query<T>
   children: (data: T) => ReactNode
   rows?: number
+  /** What a person lacks when the server refuses (403), in the app's words, e.g. a permission or a role. */
+  access?: string
 }) {
   if (query.offline) return <OfflineNotice onRetry={query.reload} />
   if (query.error) {
     const { error } = query
     const needsLogin = error.kind === 'session'
+    // A refusal does not go away by asking again: no retry, only what is missing and who grants it.
+    if (error.kind === 'permission') {
+      return (
+        <Notice tone="danger" title={error.title}>
+          <span data-http-status={error.status} />
+          {error.detail ? <span className="block">{error.detail}</span> : null}
+          {access ? `Tài khoản này còn thiếu quyền: ${access}.` : 'Tài khoản này chưa được cấp quyền xem màn này.'} Nhờ quản lý trực tiếp hoặc người quản trị hệ
+          thống cấp quyền, gửi kèm tên màn này.
+        </Notice>
+      )
+    }
     return (
       <Notice
         tone="danger"
@@ -59,8 +73,10 @@ export function QueryState<T>({
           )
         }
       >
-        {error.detail ?? 'Tải lại sau ít phút; nếu vẫn lỗi, báo người quản trị kèm giờ xảy ra.'}
-        {error.status ? <span className="ml-1 font-mono text-[12.5px]">(HTTP {error.status})</span> : null}
+        {error.detail ? <span className="block">{error.detail}</span> : null}
+        <span className="block" data-http-status={error.status || undefined}>
+          {needsLogin ? 'Đăng nhập lại để xem tiếp.' : 'Bấm "Thử lại"; nếu vẫn lỗi, báo người quản trị kèm giờ xảy ra và tên màn này.'}
+        </span>
       </Notice>
     )
   }

@@ -13,6 +13,7 @@
   --color-surface: var(--vet-bg-surface);
   --color-line: var(--vet-border);
   --color-line-strong: var(--vet-border-strong);
+  --color-line-control: var(--vet-border-control);
   --color-divider: var(--vet-divider);
   --color-selected: var(--vet-bg-selected);
 
@@ -173,6 +174,28 @@
 
 @utility animate-fade-in {
   animation: vet-fade var(--vet-fade-duration) ease;
+}
+
+/* A placeholder shows only after 0.3s, so a quick answer never flashes it; the delay stays under reduced motion. */
+@keyframes vet-appear {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes vet-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@utility animate-skeleton {
+  animation:
+    vet-appear 1ms linear 0.3s backwards,
+    vet-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 0.3s infinite;
 }
 
 /* The motion tokens above are 0s under reduced motion; this also stops anything that sets its own duration. */

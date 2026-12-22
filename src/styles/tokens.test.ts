@@ -142,6 +142,14 @@ describe('design tokens (PRD 7.2)', () => {
     expect(lowContrast(tokens)).toEqual([])
   })
 
+  it('draws the edge of a form control at 3:1 or more on the surfaces it sits on (WCAG 2.1 AA, 1.4.11)', () => {
+    for (const theme of [LIGHT, DARK]) {
+      for (const surface of ['bg-app', 'bg-surface', 'bg-selected']) {
+        expect(contrast(hex('border-control', theme), hex(surface, theme))).toBeGreaterThanOrEqual(3)
+      }
+    }
+  })
+
   it('keeps the twelve store tones apart and away from red and amber', () => {
     expect(storeClashes(tokens)).toEqual([])
   })

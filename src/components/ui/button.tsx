@@ -1,5 +1,6 @@
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
+import { LoaderCircle } from 'lucide-react'
 import type { ButtonHTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
 
@@ -45,9 +46,31 @@ const button = cva(
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof button> {
   asChild?: boolean
+  /** Under way: a spinner over the label, disabled and `aria-busy`, at the same width. Ignored with `asChild`. */
+  loading?: boolean
 }
 
-export function Button({ className, variant, size, asChild, type = 'button', ...props }: ButtonProps) {
-  const Component = asChild ? Slot : 'button'
-  return <Component type={asChild ? undefined : type} className={cn(button({ variant, size }), className)} {...props} />
+// The label stays in the layout and in the name of the button; only its ink goes, so the spinner keeps the colour.
+const BUSY = 'relative [-webkit-text-fill-color:transparent] [&>:not([data-spinner])]:opacity-0'
+
+export function Button({ className, variant, size, asChild, type = 'button', loading, disabled, children, ...props }: ButtonProps) {
+  if (asChild) {
+    return (
+      <Slot className={cn(button({ variant, size }), className)} {...props}>
+        {children}
+      </Slot>
+    )
+  }
+  return (
+    <button
+      type={type}
+      className={cn(button({ variant, size }), loading && BUSY, className)}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...props}
+    >
+      {children}
+      {loading ? <LoaderCircle data-spinner="" className="absolute inset-0 m-auto size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
+    </button>
+  )
 }
