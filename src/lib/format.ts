@@ -123,8 +123,9 @@ export function greeting(now: Date = new Date()): string {
 const dayLabel = new Intl.DateTimeFormat('vi-VN', {
   timeZone: TIME_ZONE,
   weekday: 'long',
-  day: 'numeric',
-  month: 'numeric',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
 })
 
 export const formatToday = (now: Date = new Date()): string => `${dayLabel.format(now)} · giờ VN`

@@ -99,4 +99,17 @@ describe('pager of a table', () => {
     fireEvent.change(sizes, { target: { value: '50' } })
     expect(resize).toHaveBeenCalledWith(50)
   })
+
+  it('names a page past the last one, and shows a page size that is not in the list', () => {
+    mockViewport(1440)
+    const table = (page: number, pageSize: number) => (
+      <DataTable label="đơn" columns={[]} rows={[]} getRowId={() => 'x'} density="comfortable" total={115} page={page} pageSize={pageSize} onPageChange={() => undefined} onPageSizeChange={() => undefined} />
+    )
+    const view = render(table(7, 25), { wrapper: MemoryRouter })
+    expect(screen.getByText('Trang 7 không có dòng, tổng 115 khớp bộ lọc')).toBeTruthy()
+    view.rerender(table(1, 200))
+    const sizes = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Số dòng mỗi trang của đơn' })
+    expect(sizes.value).toBe('200')
+    expect([...sizes.options].map((option) => option.value)).toEqual(['10', '25', '50', '100', '200'])
+  })
 })

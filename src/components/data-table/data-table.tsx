@@ -118,7 +118,9 @@ export const DEFAULT_PAGE_SIZE = 25
 /** "26–50 trong 115 khớp bộ lọc": the rows on screen, not the number of the page. */
 const pageText = (page: number, pageSize: number, total: number, noun = 'khớp bộ lọc') => {
   if (total === 0) return `0 ${noun}`
-  const first = Math.min((page - 1) * pageSize + 1, total)
+  const first = (page - 1) * pageSize + 1
+  // A page past the last one, e.g. an old link after rows left the list: no row is on screen.
+  if (first > total) return `Trang ${formatNumber(page)} không có dòng, tổng ${formatNumber(total)} ${noun}`
   return `${formatNumber(first)}–${formatNumber(Math.min(page * pageSize, total))} trong ${formatNumber(total)} ${noun}`
 }
 
@@ -328,7 +330,8 @@ export function DataTable<T>({
         {footerEnd}
         {onPageSizeChange ? (
           <Select aria-label={`Số dòng mỗi trang của ${label}`} value={pageSize} onChange={(event) => onPageSizeChange(Number(event.target.value))} className="w-auto">
-            {PAGE_SIZES.map((size) => (
+            {/* A size the screen came with, e.g. from its address, is offered too: the select never shows another number. */}
+            {[...new Set([...PAGE_SIZES, pageSize])].sort((a, b) => a - b).map((size) => (
               <option key={size} value={size}>{`${size} dòng`}</option>
             ))}
           </Select>
