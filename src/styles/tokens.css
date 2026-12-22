@@ -32,6 +32,8 @@
   --vet-bg-selected: #f5f7fa;
   --vet-border: #dfe5ed;
   --vet-border-strong: #c5cfdc;
+  /* The edge of a form control: 3:1 on every surface it sits on (WCAG 2.1 AA, 1.4.11). */
+  --vet-border-control: #818d9d;
   --vet-divider: #edf0f4;
 
   /* Text. `faint` is for decoration only (kbd hints, disabled): it is below AA on white. */
@@ -326,6 +328,7 @@
   --vet-bg-selected: #1a2e48;
   --vet-border: #2a405c;
   --vet-border-strong: #3b5475;
+  --vet-border-control: #6b7f99;
   --vet-divider: #1a2e48;
 
   --vet-text: #f8fafc;

@@ -1,12 +1,12 @@
-import { cloneElement, isValidElement, useId, type ComponentProps, type ReactNode } from 'react'
+import { cloneElement, Fragment, isValidElement, useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 
 /**
- * The box of every text input, select and text area: 36px (44px to touch on a phone), a thin line, 8px corners. Its focus
+ * The box of every text input, select and text area: 36px (44px to touch on a phone), a line of 3:1, 8px corners. Its focus
  * ring is the ink, not the accent red, so a field being typed in never reads as a field in error.
  */
 export const controlClass =
-  'w-full min-w-0 rounded-control border border-line bg-surface px-2.5 text-[13.5px] mobile:text-base text-fg placeholder:text-muted focus-visible:outline-fg disabled:cursor-not-allowed disabled:opacity-60'
+  'w-full min-w-0 rounded-control border border-line-control bg-surface px-2.5 text-[13.5px] mobile:text-base text-fg placeholder:text-muted focus-visible:outline-fg disabled:cursor-not-allowed disabled:opacity-60'
 
 const lineControl = cn(controlClass, 'h-9 mobile:h-11')
 
@@ -34,17 +34,25 @@ export function Field({
   label,
   hint,
   error,
+  required,
   className,
   children,
 }: {
   label: ReactNode
+  /** A star after the label (not part of the name) and `aria-required` on the control (a custom one must forward it). */
+  required?: boolean
   hint?: ReactNode
   error?: ReactNode
   className?: string
   children: ReactNode
 }) {
   const own = useId()
-  if (isValidElement<{ id?: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean | 'true' | 'false' | 'grammar' | 'spelling' }>(children) && LABELLED.has(children.type)) {
+  const star = required ? (
+    <span aria-hidden className="ml-0.5 text-danger-strong">
+      *
+    </span>
+  ) : null
+  if (isValidElement<{ id?: string; 'aria-required'?: boolean | 'true' | 'false'; 'aria-describedby'?: string; 'aria-invalid'?: boolean | 'true' | 'false' | 'grammar' | 'spelling' }>(children) && LABELLED.has(children.type)) {
     const id = children.props.id ?? own
     const noteId = error || hint ? `${id}-note` : undefined
     const describedBy = [children.props['aria-describedby'], noteId].filter(Boolean).join(' ') || undefined
@@ -52,8 +60,9 @@ export function Field({
       <div className={cn('flex min-w-0 flex-col gap-1 text-[13px]', className)}>
         <label htmlFor={id} className="font-medium">
           {label}
+          {star}
         </label>
-        {cloneElement(children, { id, 'aria-describedby': describedBy, 'aria-invalid': children.props['aria-invalid'] ?? (error ? true : undefined) })}
+        {cloneElement(children, { id, 'aria-required': children.props['aria-required'] ?? (required || undefined), 'aria-describedby': describedBy, 'aria-invalid': children.props['aria-invalid'] ?? (error ? true : undefined) })}
         {error ? (
           <span id={noteId} role="alert" className="text-[12.5px] text-danger-strong">
             {error}
@@ -69,8 +78,13 @@ export function Field({
   }
   return (
     <label className={cn('flex min-w-0 flex-col gap-1 text-[13px]', className)}>
-      <span className="font-medium">{label}</span>
-      {children}
+      <span className="font-medium">
+        {label}
+        {star}
+      </span>
+      {required && isValidElement<{ 'aria-required'?: boolean | 'true' | 'false' }>(children) && typeof children.type !== 'string' && children.type !== Fragment
+        ? cloneElement(children, { 'aria-required': children.props['aria-required'] ?? true })
+        : children}
       {error ? <span role="alert" className="text-[12.5px] text-danger-strong">{error}</span> : null}
       {!error && hint ? <span className="text-[12.5px] text-muted">{hint}</span> : null}
     </label>

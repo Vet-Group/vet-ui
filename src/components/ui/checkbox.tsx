@@ -8,7 +8,7 @@ export function Checkbox({ className, ...props }: ComponentProps<typeof Checkbox
   return (
     <CheckboxPrimitive.Root
       className={cn(
-        "relative grid size-5 shrink-0 place-items-center rounded-control pointer-coarse:after:absolute pointer-coarse:after:-inset-3 border border-line-strong bg-surface text-on-ink",
+        "relative grid size-5 shrink-0 place-items-center rounded-control pointer-coarse:after:absolute pointer-coarse:after:-inset-3 border border-line-control bg-surface text-on-ink",
         'data-[state=checked]:border-ink data-[state=checked]:bg-ink data-[state=indeterminate]:border-ink data-[state=indeterminate]:bg-ink',
         'disabled:cursor-not-allowed disabled:opacity-50',
         className,

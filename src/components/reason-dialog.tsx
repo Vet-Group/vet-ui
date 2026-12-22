@@ -47,7 +47,7 @@ export function TextField({
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-9 rounded-control border border-line bg-surface px-2.5 text-[13.5px] mobile:h-11"
+        className="h-9 rounded-control border border-line-control bg-surface px-2.5 text-[13.5px] mobile:h-11"
         {...rest}
       />
       {hint ? <span className="text-xs text-muted">{hint}</span> : null}

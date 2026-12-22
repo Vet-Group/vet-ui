@@ -10,6 +10,7 @@ import {
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useHref } from 'react-router-dom'
+import { ClearFiltersButton } from '../filter-tags'
 import { Button } from '../ui/button'
 import { Checkbox } from '../ui/checkbox'
 import { Skeleton } from '../ui/skeleton'
@@ -93,6 +94,8 @@ export interface DataTableProps<T> {
   onLoadMore?: () => void
   /** Shown when no row matches the filters. */
   empty?: ReactNode
+  /** Pass it while a filter is on: the empty table then offers to clear the filters, under `empty`. */
+  onClearFilters?: () => void
   /** Beside the pager, e.g. the density toggle of a screen. */
   footerEnd?: ReactNode
   /** A CSS height: the table scrolls inside it, under a header that stays. A new page starts from its first row. */
@@ -219,6 +222,7 @@ export function DataTable<T>({
   selectCards = false,
   onLoadMore,
   empty,
+  onClearFilters,
   footerEnd,
   maxHeight,
   briefPager = false,
@@ -323,7 +327,14 @@ export function DataTable<T>({
       ))}
     </div>
   ) : shown.length === 0 ? (
-    <div className="px-3.5 py-10 text-center text-[13.5px] text-muted">{empty ?? 'Không có dòng nào khớp bộ lọc.'}</div>
+    <div className="px-3.5 py-10 text-center text-[13.5px] text-muted">
+      {empty ?? 'Không có dòng nào khớp bộ lọc.'}
+      {onClearFilters ? (
+        <div className="mt-3">
+          <ClearFiltersButton variant="secondary" onClick={onClearFilters} />
+        </div>
+      ) : null}
+    </div>
   ) : phone && renderCard ? (
     <ul className="m-0 list-none divide-y divide-divider p-0">
       {shown.map((row) => (
@@ -476,7 +487,7 @@ export function DataTable<T>({
                 // The order just seen: the row's tone with the accent bar at its start, as is the row the keyboard is on.
                 openRow === row.id ? 'bg-selected [&>td:first-child]:shadow-[inset_3px_0_0_var(--vet-accent)]' : 'hover:bg-selected',
                 rowOpens &&
-                  'cursor-pointer outline-none focus-visible:bg-selected focus-visible:[&>td:first-child]:shadow-[inset_3px_0_0_var(--vet-accent)]',
+                  'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring focus-visible:bg-selected focus-visible:[&>td:first-child]:shadow-[inset_3px_0_0_var(--vet-accent)]',
                 rowClassName?.(row.original),
               )}
             >
