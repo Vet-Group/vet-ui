@@ -230,16 +230,16 @@
   --vet-sidebar-focus-ring: #6ea2ee;
 
   /* Layout */
-  --vet-sidebar-w: 236px;
-  --vet-sidebar-w-collapsed: 60px;
-  --vet-header-h: 56px;
+  --vet-sidebar-w: 256px;
+  --vet-sidebar-w-collapsed: 64px;
+  --vet-header-h: 64px;
   --vet-header-h-mobile: 52px;
   --vet-tabbar-h: 56px;
-  --vet-nav-item-h: 36px;
-  --vet-subnav-item-h: 32px;
-  --vet-main-pad-y: 20px;
-  --vet-main-pad-x: 20px;
-  --vet-content-max: 1280px;
+  --vet-nav-item-h: 40px;
+  --vet-subnav-item-h: 40px;
+  --vet-main-pad-y: 24px;
+  --vet-main-pad-x: 24px;
+  --vet-content-max: 1440px;
 
   /* Motion */
   --vet-fade-duration: 0.22s;
@@ -423,8 +423,8 @@
   :root {
     --vet-text-h1: 20px;
     --vet-text-kpi: 24px;
-    --vet-main-pad-y: 14px;
-    --vet-main-pad-x: 12px;
+    --vet-main-pad-y: 16px;
+    --vet-main-pad-x: 16px;
   }
 }
 
@@ -432,6 +432,14 @@
   :root {
     --vet-fade-duration: 0s;
     --vet-sidebar-duration: 0s;
+  }
+}
+
+/* A very wide screen has room for a wider page margin. */
+@media (min-width: 1600px) {
+  :root {
+    --vet-main-pad-y: 32px;
+    --vet-main-pad-x: 32px;
   }
 }
 
