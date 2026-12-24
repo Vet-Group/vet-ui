@@ -9,14 +9,14 @@ export const FIELD_ROW = 'grid grid-cols-[88px_minmax(0,1fr)] gap-x-3 rounded-co
 
 const BOX: Record<FieldRowTone, string> = {
   none: 'border-transparent',
-  info: 'border-transparent bg-info-bg text-fg',
-  warn: 'border-warn-line bg-warn-bg text-fg',
+  info: 'border-transparent bg-info-bg text-heading',
+  warn: 'border-warn-line bg-warn-bg text-heading',
 }
 
 const LABEL: Record<FieldRowTone, string> = {
-  none: 'text-muted',
+  none: 'text-secondary',
   info: 'font-medium text-info',
-  warn: 'font-medium text-fg',
+  warn: 'font-medium text-heading',
 }
 
 /**

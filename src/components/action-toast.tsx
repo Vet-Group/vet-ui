@@ -34,7 +34,7 @@ export function ActionToast({
       {toast ? (
         <div
           key={toast.id}
-          className="animate-fade-in pointer-events-auto flex min-w-0 max-w-[min(520px,100%)] flex-wrap items-center gap-3 rounded-control bg-ink px-3.5 py-2.5 text-[13px] text-on-ink shadow-pop"
+          className="animate-fade-in pointer-events-auto flex min-w-0 max-w-[min(520px,100%)] flex-wrap items-center gap-3 rounded-control bg-ink px-3.5 py-2.5 text-sm text-on-ink shadow-pop"
         >
           <p className="m-0 min-w-0 flex-1 basis-[240px] break-words">{toast.text}</p>
           <span className="flex shrink-0 items-center gap-2">

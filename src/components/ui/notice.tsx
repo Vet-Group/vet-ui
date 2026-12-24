@@ -30,12 +30,12 @@ export function Notice({
   return (
     <div
       role={tone === 'danger' || tone === 'warn' ? 'alert' : 'status'}
-      className={cn('flex flex-wrap items-start gap-x-3 gap-y-2 rounded-control px-3.5 py-2.5 text-[14px]', box, className)}
+      className={cn('flex flex-wrap items-start gap-x-3 gap-y-2 rounded-control px-3.5 py-2.5 text-sm', box, className)}
     >
-      <Icon className="mt-[3px] size-4 shrink-0" aria-hidden />
-      <div className="min-w-0 flex-1 basis-[200px]">
+      <Icon className="mt-1 size-4 shrink-0" aria-hidden />
+      <div className="min-w-0 flex-1 basis-[200px] [overflow-wrap:anywhere]">
         <div className="font-semibold">{title}</div>
-        {children ? <div className="mt-0.5 break-words text-[13px]">{children}</div> : null}
+        {children ? <div className="mt-0.5 text-sm">{children}</div> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
@@ -47,7 +47,7 @@ const boxTones = {
   warn: 'bg-warn-bg text-warn',
   err: 'bg-danger-bg text-danger-strong',
   info: 'bg-info-bg text-info',
-  mute: 'bg-selected text-fg',
+  mute: 'bg-selected text-heading',
 } as const
 
 export type BoxTone = keyof typeof boxTones
@@ -57,5 +57,5 @@ export type BoxTone = keyof typeof boxTones
  * It announces nothing; a message a person must hear is a `Notice`.
  */
 export function Box({ tone = 'mute', className, ...props }: HTMLAttributes<HTMLDivElement> & { tone?: BoxTone }) {
-  return <div className={cn('break-words rounded-control px-3 py-2.5 text-[13px]', boxTones[tone], className)} {...props} />
+  return <div className={cn('rounded-control px-3 py-2.5 text-sm [overflow-wrap:anywhere]', boxTones[tone], className)} {...props} />
 }

@@ -1,109 +1,156 @@
 /*
- * Design tokens of VET Workspace: the look of the HRM mockup V7 approved for every space (2026-12-22): slate surfaces on a
- * pale blue-grey page, navy text, a dark navy menu, the red of VET as the accent, Be Vietnam Pro and IBM Plex Mono, thin
- * lines and no heavy shadow.
+ * Design tokens of VET Workspace: "VET Workspace design system v1.0". The first group of :root
+ * carries the variables of that set with its names; every colour is exactly as V5 has it;
+ * everything else in this file is either an
+ * extension the set has no name for (the dark theme, the text tone of a status on its tint, the tones of people,
+ * the overlay) or an older name kept as an alias of a variable of the set, so the screens written with it keep working.
  *
- * This is the only file that may hold a colour value. Components use the Tailwind names that
- * theme.css maps onto these variables (bg-surface, text-muted, border-line, ...); ESLint and
- * src/styles/tokens.test.ts fail the build on a colour written anywhere else.
- * Two token sets: light under :root, dark under :root[data-theme='dark'] with the same names. The page sets
+ * This is the only file that may hold a colour, a font size, a spacing step, a radius, a shadow or a duration.
+ * Components use the Tailwind names that theme.css maps onto these variables (bg-surface, text-secondary, text-sm,
+ * rounded-md, shadow-dropdown, h-control, ...); ESLint and src/styles/tokens.test.ts fail the build on a colour or a
+ * size written anywhere else.
+ * Two colour sets: light under :root, dark under :root[data-theme='dark'] with the same names. The page sets
  * data-theme on <html> before the first paint (index.html) and keeps it (src/lib/theme.ts): the person's choice,
  * or the system's while they have not chosen. Sizes, shapes and motion are shared; only colours change.
  */
 
 :root {
-  /* Typography: the fonts are bundled with the app (src/main.tsx), so the page needs no font host. */
-  --vet-font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --vet-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --vet-text-body: 14px;
-  --vet-text-control: 14px;
-  --vet-text-table: 14px;
-  --vet-text-small: 13px;
-  --vet-text-mono: 13px;
-  --vet-text-h1: 28px;
-  --vet-text-kpi: 32px;
-  --vet-text-label: 12px;
-  --vet-text-label-small: 12px;
-  --vet-leading-body: 1.5;
+  /* ── VET Workspace design system v1.0 ─────────────────────────────────────────────────────────────── */
+  --vet-brand-red: #ed2027;
+  --vet-primary: #c91c24;
+  --vet-primary-hover: #ae1820;
+  --vet-gold: #ffa619;
 
-  /* Surfaces (slate) */
-  --vet-bg-app: #f3f6fa;
-  --vet-bg-surface: #ffffff;
-  --vet-bg-selected: #f5f7fa;
+  --vet-sidebar: #13263b;
+  --vet-sidebar-hover: #20354e;
+  --vet-sidebar-text: #dce5ef;
+  --vet-sidebar-icon: #b8c5d5;
+  --vet-background: #f3f6fa;
+  --vet-surface: #ffffff;
   --vet-border: #dfe5ed;
-  --vet-border-strong: #c5cfdc;
-  /* The edge of a form control: 3:1 on every surface it sits on (WCAG 2.1 AA, 1.4.11). */
-  --vet-border-control: #818d9d;
   --vet-divider: #edf0f4;
 
-  /* Text. `faint` is for decoration only (kbd hints, disabled): it is below AA on white. */
-  /* A step darker than V7's heading navy (#20354e, kept as `ink`): chart series 1 is this colour and must stay apart from
-     the red and the grey series. */
-  --vet-text: #0f1d2e;
-  --vet-text-secondary: #334155;
-  --vet-text-muted: #667085;
-  --vet-text-faint: #98a2b3;
-  --vet-icon: #536b87;
+  --vet-heading: #20354e;
+  --vet-text: #334155;
+  --vet-text-secondary: #667085;
+  --vet-text-muted: #8490a0;
 
-  /* Ink (the navy of V7 headings): strong actions, the chosen filter chip, links, the toast. */
-  --vet-ink: #20354e;
-  --vet-ink-hover: #2c4566;
+  --vet-success: #168a72;
+  --vet-success-bg: #e7f5f0;
+  --vet-warning: #d98c22;
+  --vet-warning-bg: #fff4de;
+  --vet-error: #d92d20;
+  --vet-error-bg: #feeceb;
+  --vet-info: #3978d5;
+  --vet-info-bg: #eaf1fc;
+  --vet-focus: #3978d5;
+
+  --vet-font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+  --vet-font-size-xs: 12px;
+  --vet-font-size-sm: 13px;
+  --vet-font-size-base: 14px;
+  --vet-font-size-md: 15px;
+  --vet-font-size-lg: 18px;
+  --vet-font-size-xl: 20px;
+  --vet-font-size-page: 28px;
+  --vet-font-size-metric: 32px;
+  --vet-font-weight-regular: 400;
+  --vet-font-weight-medium: 500;
+  --vet-font-weight-semibold: 600;
+  --vet-font-weight-bold: 700;
+
+  --vet-space-1: 4px;
+  --vet-space-2: 8px;
+  --vet-space-3: 12px;
+  --vet-space-4: 16px;
+  --vet-space-5: 20px;
+  --vet-space-6: 24px;
+  --vet-space-8: 32px;
+  --vet-space-12: 48px;
+
+  --vet-sidebar-width: 256px;
+  --vet-sidebar-collapsed: 64px;
+  --vet-topbar-height: 64px;
+  --vet-page-padding: 24px;
+  --vet-control-height: 40px;
+  --vet-table-row-height: 48px;
+  --vet-table-header-height: 44px;
+
+  --vet-radius-sm: 4px;
+  --vet-radius-md: 8px;
+  --vet-radius-icon: 10px;
+  --vet-radius-lg: 12px;
+
+  --vet-shadow-sm: 0 1px 3px rgba(19, 38, 59, 0.05);
+  --vet-shadow-md: 0 4px 12px rgba(19, 38, 59, 0.06);
+  --vet-shadow-dropdown: 0 8px 24px rgba(19, 38, 59, 0.1);
+  --vet-shadow-modal: 0 16px 48px rgba(19, 38, 59, 0.16);
+
+  --vet-transition-fast: 150ms;
+  --vet-transition-normal: 200ms;
+
+  /* ── Extensions: names the set has none for ──────────────────────────────────────────────────────────────── */
+  /* Codes are written in the one face of the Workspace too (V5.1 GD-02.1); the digits are tabular everywhere. */
+  --vet-font-mono: var(--vet-font-family);
+  --vet-leading-body: 1.57;
+  /* Older names of five quiet tones, each now a colour of V5: 500 the slate of a chart, 300 the line of a control, 200 the
+     line of a card, 100 the ground of information (a chosen chip), 50 the ground under the pointer. */
+  --vet-navy-500: #536b87;
+  --vet-navy-300: #8490a0;
+  --vet-navy-200: #dfe5ed;
+  --vet-navy-100: #eaf1fc;
+  --vet-navy-50: #f5f7fa;
+  /* Under the pointer and the head of a table (V5 --nen-re); a chosen row (V5 --nen-chon); a link (V5 --chu-lien-ket). */
+  --vet-bg-selected: #f5f7fa;
+  --vet-bg-chosen: #fce8e9;
+  --vet-link: #2b66c4;
+  /* The marks of a chart in the order of V5 GD-08.8; `mark` points at one of them, `other` is the group "Khác" and what a bar
+     is measured against. Always with words beside them. */
+  --vet-chart-1: #3978d5;
+  --vet-chart-2: #168a72;
+  --vet-chart-3: #d98c22;
+  --vet-chart-4: #8265c5;
+  --vet-chart-5: #21859b;
+  --vet-chart-6: #536b87;
+  --vet-chart-mark: #c91c24;
+  --vet-chart-other: #9caec2;
+  --vet-border-strong: #8490a0;
+  --vet-control-border: #818d9d;
+  --vet-ink-hover: #13263b;
   --vet-on-ink: #ffffff;
-
-  /* Brand: the logo and brand moments. The logo's own #ed2027 stays in the picture: as text it is below 4.5:1 on white. */
   --vet-brand: #c91c24;
   --vet-brand-hover: #ae1820;
-
-  /* Accent: the red of VET where a screen points the eye: the one main action, the row in view, the tab in
-     view, a count waiting in the menu. `accent` is a fill under `on-accent`; `accent-text` is the red written on a surface. */
-  --vet-accent: #c91c24;
-  --vet-accent-hover: #ae1820;
   --vet-accent-soft: #fce8e9;
-  --vet-accent-text: #c91c24;
+  --vet-accent-text: #ae1820;
   --vet-on-accent: #ffffff;
-
-  /* Severity tones (fg, bg, dot). Red is for real danger only: past SLA, DSP_UNKNOWN / DSP_NACK,
-     kill switch, a send error, a cancel button. */
-  --vet-critical: #b91c1c;
-  --vet-critical-bg: #fef2f2;
-  --vet-critical-dot: #ef4444;
-  --vet-critical-border: #fecaca;
-  --vet-blocked: #8a540b;
-  --vet-blocked-bg: #fff4de;
-  --vet-blocked-dot: #f59e0b;
-  --vet-blocked-border: #f5d9a3;
-  --vet-attention: #334155;
-  --vet-attention-bg: #eef2f6;
+  --vet-sidebar-on-selected: #ffffff;
+  /* A status written as text on its own tint: the colours of the set are for its dot, line and icon; the text takes
+     this darker tone of the same hue, so it keeps 4.5:1 on the tint (WCAG 2.1 AA). */
+  --vet-success-text: #116653;
+  --vet-warning-text: #8a540b;
+  --vet-warning-border: #d98c22;
+  --vet-error-text: #b42318;
+  --vet-error-border: #d92d20;
+  --vet-info-text: #245ba6;
+  --vet-attention: #475467;
+  --vet-attention-bg: #eef1f5;
   --vet-attention-dot: #667085;
+  --vet-review: #245ba6;
+  --vet-review-bg: #eaf1fc;
+  --vet-series-3: var(--vet-chart-3);
+  --vet-shadow-sheet-bottom: 0 -8px 30px rgba(9, 9, 11, 0.12);
+  --vet-overlay: rgba(9, 9, 11, 0.5);
+  --vet-control-height-touch: 44px;
+  /* Touch inputs stay 16px so iOS does not zoom on focus. */
+  --vet-font-size-input-touch: 16px;
+  --vet-topbar-height-mobile: 52px;
+  --vet-tabbar-h: 56px;
+  --vet-loading-delay: 300ms;
+  --vet-nav-item-h: 40px;
+  --vet-subnav-item-h: 40px;
+  --vet-content-max: 1440px;
 
-  /* Status tones used by badges and banners. danger = critical, warn = blocked, neutral = attention. */
-  --vet-danger: var(--vet-critical);
-  --vet-danger-bg: var(--vet-critical-bg);
-  --vet-danger-border: var(--vet-critical-border);
-  --vet-danger-strong: var(--vet-critical);
-  --vet-warn: var(--vet-blocked);
-  --vet-warn-bg: var(--vet-blocked-bg);
-  --vet-warn-border: var(--vet-blocked-border);
-  --vet-warn-dot: var(--vet-blocked-dot);
-  --vet-success: #116653;
-  --vet-success-bg: #e7f5f0;
-  --vet-success-dot: #1f9d76;
-  --vet-info: #1d4ed8;
-  --vet-info-bg: #eff6ff;
-  --vet-review: #4338ca;
-  --vet-review-bg: #eef2ff;
-  --vet-neutral: var(--vet-attention);
-  --vet-neutral-bg: var(--vet-attention-bg);
-
-  /* Chart series, as the Fulfillment overview draws its marks: ink, the red of danger, a mid grey. A chart of one
-     series takes ink; red only where it means something or is the second series. A mark only; text never takes a
-     series colour. The grey keeps 3:1 on a card and stays apart from ink and from red in both themes. */
-  --vet-series-1: var(--vet-text);
-  --vet-series-2: var(--vet-danger);
-  --vet-series-3: #8794a6;
-
-  /* People: thirty-six hues, ten degrees apart, picked from the account (src/lib/person-color.ts); each text reads
-     on its soft background and on the page. */
+  /* People: thirty-six hues, ten degrees apart, picked from the account (src/lib/person-color.ts). */
   --vet-person-1: #862727;
   --vet-person-1-bg: #f7dede;
   --vet-person-2: #863727;
@@ -177,7 +224,63 @@
   --vet-person-36: #862737;
   --vet-person-36-bg: #f7dee2;
 
-  /* Store chips: twelve tones, none red or amber, picked from the store code (src/lib/store-color.ts). */
+  /* ── Older names, aliases of the set (no value of their own) ─────────────────────────────────────────────── */
+  --vet-font-sans: var(--vet-font-family);
+  --vet-text-body: var(--vet-font-size-base);
+  --vet-text-control: var(--vet-font-size-base);
+  --vet-text-table: var(--vet-font-size-base);
+  --vet-text-small: var(--vet-font-size-sm);
+  --vet-text-mono: var(--vet-font-size-sm);
+  --vet-text-label: var(--vet-font-size-sm);
+  --vet-text-label-small: var(--vet-font-size-xs);
+  --vet-text-h1: var(--vet-font-size-page);
+  --vet-text-kpi: var(--vet-font-size-metric);
+  --vet-bg-app: var(--vet-background);
+  --vet-bg-surface: var(--vet-surface);
+  --vet-text-faint: var(--vet-text-muted);
+  --vet-icon: var(--vet-text-secondary);
+  --vet-ink: var(--vet-heading);
+  --vet-accent: var(--vet-primary);
+  --vet-accent-hover: var(--vet-primary-hover);
+  --vet-critical: var(--vet-error-text);
+  --vet-critical-bg: var(--vet-error-bg);
+  --vet-critical-dot: var(--vet-error);
+  --vet-critical-border: var(--vet-error-border);
+  --vet-blocked: var(--vet-warning-text);
+  --vet-blocked-bg: var(--vet-warning-bg);
+  --vet-blocked-dot: var(--vet-warning);
+  --vet-blocked-border: var(--vet-warning-border);
+  --vet-danger: var(--vet-error-text);
+  --vet-danger-bg: var(--vet-error-bg);
+  --vet-danger-border: var(--vet-error-border);
+  --vet-danger-strong: var(--vet-error-text);
+  --vet-warn: var(--vet-warning-text);
+  --vet-warn-bg: var(--vet-warning-bg);
+  --vet-warn-border: var(--vet-warning-border);
+  --vet-warn-dot: var(--vet-warning);
+  --vet-success-dot: var(--vet-success);
+  --vet-neutral: var(--vet-attention);
+  --vet-neutral-bg: var(--vet-attention-bg);
+  --vet-series-1: var(--vet-chart-1);
+  --vet-series-2: var(--vet-chart-2);
+  --vet-focus-ring: var(--vet-focus);
+  --vet-nav-bg: var(--vet-sidebar);
+  --vet-nav-bg-hover: var(--vet-sidebar-hover);
+  --vet-nav-text: var(--vet-sidebar-text);
+  --vet-nav-icon: var(--vet-sidebar-icon);
+  --vet-nav-selected: var(--vet-primary);
+  --vet-nav-on-selected: var(--vet-sidebar-on-selected);
+  --vet-nav-marker: var(--vet-gold);
+  /* Names of @vet/ui 0.1.16, each a colour of the set, so the screens written with them keep working. */
+  --vet-border-control: var(--vet-control-border);
+  --vet-sidebar-bg: var(--vet-sidebar);
+  --vet-sidebar-muted: var(--vet-sidebar-icon);
+  --vet-sidebar-line: var(--vet-sidebar-hover);
+  --vet-sidebar-active: var(--vet-primary);
+  --vet-on-sidebar-active: var(--vet-sidebar-on-selected);
+  --vet-sidebar-marker: var(--vet-gold);
+  --vet-sidebar-focus-ring: #6ea2ee;
+  /* Store chips of 0.1.16: twelve tones picked from the store code (src/lib/store-color.ts), kept for the screens that colour a store. */
   --vet-store-1: #334155;
   --vet-store-1-bg: #e2e8f0;
   --vet-store-2: #86198f;
@@ -202,52 +305,30 @@
   --vet-store-11-bg: #f3e8dc;
   --vet-store-12: #57534e;
   --vet-store-12-bg: #e7e5e4;
-
-  /* Shapes: 8px controls, 12px cards, 14px dialogs; a card is drawn by its line, not by a shadow. */
-  --vet-radius-control: 8px;
-  --vet-radius-card: 12px;
-  --vet-radius-dialog: 14px;
+  --vet-radius-control: var(--vet-radius-md);
+  --vet-radius-card: var(--vet-radius-lg);
+  --vet-radius-dialog: var(--vet-radius-lg);
   --vet-radius-pill: 999px;
-  --vet-shadow-card: 0 0 #0000;
-  --vet-shadow-raised: 0 1px 2px rgba(19, 38, 59, 0.06);
-  --vet-shadow-pop: 0 10px 30px rgba(19, 38, 59, 0.14), 0 2px 6px rgba(19, 38, 59, 0.06);
-  --vet-shadow-sheet: -12px 0 40px rgba(19, 38, 59, 0.14);
-  --vet-shadow-sheet-bottom: 0 -8px 30px rgba(19, 38, 59, 0.12);
-  --vet-overlay: rgba(19, 38, 59, 0.5);
-  /* The focus ring is the blue of V7, apart from the red of actions and of errors. */
-  --vet-focus-ring: #3978d5;
-
-  /* The menu (sidebar): dark navy in every space and both themes. The item in view is a red pill with a gold mark on
-     its left edge; the mark is a non-text indicator, 3:1 against the menu. */
-  --vet-sidebar-bg: #13263b;
-  --vet-sidebar-text: #dce5ef;
-  --vet-sidebar-muted: #94a3b8;
-  --vet-sidebar-hover: #20354e;
-  --vet-sidebar-line: #24394f;
-  --vet-sidebar-active: #c91c24;
-  --vet-on-sidebar-active: #ffffff;
-  --vet-sidebar-marker: #ffa619;
-  --vet-sidebar-focus-ring: #6ea2ee;
-
-  /* Layout */
-  --vet-sidebar-w: 256px;
-  --vet-sidebar-w-collapsed: 64px;
-  --vet-header-h: 64px;
-  --vet-header-h-mobile: 52px;
-  --vet-tabbar-h: 56px;
-  --vet-nav-item-h: 40px;
-  --vet-subnav-item-h: 40px;
-  --vet-main-pad-y: 24px;
-  --vet-main-pad-x: 24px;
-  --vet-content-max: 1440px;
-
-  /* Motion */
-  --vet-fade-duration: 0.22s;
-  --vet-sidebar-duration: 0.18s;
+  --vet-shadow-card: 0 1px 2px rgba(19, 38, 59, 0.04);
+  --vet-shadow-raised: var(--vet-shadow-md);
+  --vet-shadow-pop: var(--vet-shadow-dropdown);
+  --vet-shadow-sheet: var(--vet-shadow-modal);
+  --vet-sidebar-w: var(--vet-sidebar-width);
+  --vet-sidebar-w-collapsed: var(--vet-sidebar-collapsed);
+  --vet-header-h: var(--vet-topbar-height);
+  --vet-header-h-mobile: var(--vet-topbar-height-mobile);
+  --vet-control-h: var(--vet-control-height);
+  --vet-control-h-touch: var(--vet-control-height-touch);
+  --vet-row-h: var(--vet-table-row-height);
+  --vet-main-pad-y: var(--vet-page-padding);
+  --vet-main-pad-x: var(--vet-page-padding);
+  --vet-fade-duration: var(--vet-transition-normal);
+  --vet-sidebar-duration: var(--vet-transition-fast);
 }
 
-/* Dark (navy, the red of VET as brand and accent): the same names, colours only. Aliases of :root (danger, warn,
-   neutral) follow the colours they point to. The accent fill stays #c91c24 so white text on it keeps 4.5:1. */
+/* Dark: V5 sets no dark colours, so this set is built on its two navies: the page is --vet-sidebar of
+   the light set (#13263b), a card its hover (#20354e), and the menu goes one step under the page so the three stay apart.
+   The main button and the gold keep their light values. The same names, colours only; aliases follow. */
 :root[data-theme='dark'] {
   --vet-person-1: #ed9797;
   --vet-person-1-bg: #452121;
@@ -323,69 +404,16 @@
   --vet-person-36-bg: #452127;
   color-scheme: dark;
 
-  --vet-bg-app: #0b1726;
-  --vet-bg-surface: #12233a;
-  --vet-bg-selected: #1a2e48;
-  --vet-border: #2a405c;
-  --vet-border-strong: #3b5475;
-  --vet-border-control: #6b7f99;
-  --vet-divider: #1a2e48;
-
-  --vet-text: #f8fafc;
-  --vet-text-secondary: #cbd5e1;
-  --vet-text-muted: #9aa8ba;
-  --vet-text-faint: #5f6f86;
-  --vet-icon: #9aa8ba;
-
-  --vet-ink: #f8fafc;
-  --vet-ink-hover: #d5dee9;
-  --vet-on-ink: #12233a;
-
-  --vet-brand: #f05a60;
-  --vet-brand-hover: #f47c80;
-
-  --vet-accent: #c91c24;
-  --vet-accent-hover: #ae1820;
-  --vet-accent-soft: #3a1a22;
-  --vet-accent-text: #f47c80;
-  --vet-on-accent: #ffffff;
-
-  --vet-critical: #f87171;
-  --vet-critical-bg: #2a1215;
-  --vet-critical-dot: #ef4444;
-  --vet-critical-border: #7f1d1d;
-  --vet-blocked: #fbbf24;
-  --vet-blocked-bg: #2a1d06;
-  --vet-blocked-dot: #f59e0b;
-  --vet-blocked-border: #78350f;
-  --vet-attention: #cbd5e1;
-  --vet-attention-bg: #1a2e48;
-  --vet-attention-dot: #9aa8ba;
-
-  --vet-focus-ring: #6ea2ee;
-
-  /* The menu stays navy, darker than the page and the surfaces so it still reads as the frame. */
-  --vet-sidebar-bg: #08121f;
+  --vet-brand-red: #ff6b70;
+  --vet-primary: #c91c24;
+  --vet-primary-hover: #ae1820;
+  --vet-gold: #ffa619;
+  --vet-sidebar: #0f2033;
+  --vet-sidebar-hover: #20354e;
   --vet-sidebar-text: #dce5ef;
-  --vet-sidebar-muted: #94a3b8;
-  --vet-sidebar-hover: #1c3049;
-  --vet-sidebar-line: #1f3149;
-  --vet-sidebar-active: #c91c24;
-  --vet-on-sidebar-active: #ffffff;
-  --vet-sidebar-marker: #ffa619;
+  --vet-sidebar-icon: #b8c5d5;
   --vet-sidebar-focus-ring: #6ea2ee;
-
-  --vet-success: #5fd3ae;
-  --vet-success-bg: #0b2e26;
-  --vet-success-dot: #2fb58a;
-  --vet-info: #60a5fa;
-  --vet-info-bg: #0b1a33;
-  --vet-review: #a5b4fc;
-  --vet-review-bg: #1e1b4b;
-
-  /* Series 1 and 2 follow the dark text and danger through their aliases. */
-  --vet-series-3: #5f6e86;
-
+  /* Store chips of 0.1.16: twelve tones picked from the store code (src/lib/store-color.ts), kept for the screens that colour a store. */
   --vet-store-1: #cbd5e1;
   --vet-store-1-bg: #1e293b;
   --vet-store-2: #f0abfc;
@@ -410,21 +438,78 @@
   --vet-store-11-bg: #3b2414;
   --vet-store-12: #d6d3d1;
   --vet-store-12-bg: #292524;
+  --vet-background: #13263b;
+  --vet-surface: #20354e;
+  --vet-border: #3a526e;
+  --vet-divider: #2e4662;
+  --vet-heading: #f3f6fa;
+  --vet-text: #dce5ef;
+  --vet-text-secondary: #b8c5d5;
+  --vet-text-muted: #8fa3ba;
+  --vet-success: #2fb894;
+  --vet-success-bg: #1d4a48;
+  --vet-warning: #e8a03c;
+  --vet-warning-bg: #4a4027;
+  --vet-error: #f0554a;
+  --vet-error-bg: #54303d;
+  --vet-info: #6aa2ef;
+  --vet-info-bg: #264a78;
+  --vet-focus: #6aa2ef;
 
-  --vet-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --vet-shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.5);
-  --vet-shadow-sheet: -12px 0 40px rgba(0, 0, 0, 0.5);
+  --vet-bg-selected: #2a425e;
+  --vet-bg-chosen: #4a2a3a;
+  --vet-link: #9cc3f9;
+  --vet-chart-1: #6aa2ef;
+  --vet-chart-2: #2fb894;
+  --vet-chart-3: #e8a03c;
+  --vet-chart-4: #a996e3;
+  --vet-chart-5: #4fb3c9;
+  --vet-chart-6: #8fa3ba;
+  --vet-chart-mark: #ff8a84;
+  --vet-chart-other: #8296ad;
+  --vet-border-strong: #7088a3;
+  --vet-control-border: #8fa3ba;
+  --vet-ink-hover: #dce5ef;
+  --vet-on-ink: #13263b;
+  --vet-brand: #ffb4ae;
+  --vet-brand-hover: #ffc8c4;
+  --vet-accent-soft: #4a2a3a;
+  --vet-accent-text: #ffb4ae;
+  --vet-on-accent: #ffffff;
+  --vet-sidebar-on-selected: #ffffff;
+  --vet-success-text: #8be3cb;
+  --vet-warning-text: #ffcb7a;
+  --vet-warning-border: #8a6423;
+  --vet-error-text: #ffb4ae;
+  --vet-error-border: #8f3238;
+  --vet-info-text: #b4d2fb;
+  --vet-attention: #dce5ef;
+  --vet-attention-bg: #334b67;
+  --vet-attention-dot: #b8c5d5;
+  --vet-review: #b4d2fb;
+  --vet-review-bg: #264a78;
+
+  --vet-navy-500: #8296ad;
+  --vet-navy-300: #8fa3ba;
+  --vet-navy-200: #3a526e;
+  --vet-navy-100: #264a78;
+  --vet-navy-50: #1a2f47;
+
+  --vet-shadow-card: none;
+  --vet-shadow-md: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --vet-shadow-dropdown: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --vet-shadow-modal: -12px 0 40px rgba(0, 0, 0, 0.5);
   --vet-shadow-sheet-bottom: 0 -8px 30px rgba(0, 0, 0, 0.5);
   --vet-overlay: rgba(0, 0, 0, 0.65);
 }
 
-/* Mobile: 820px and below (UX-08) */
+/* Phone and upright tablet: 820px and below */
 @media (max-width: 820px) {
   :root {
-    --vet-text-h1: 20px;
-    --vet-text-kpi: 24px;
-    --vet-main-pad-y: 16px;
-    --vet-main-pad-x: 16px;
+    --vet-text-h1: var(--vet-font-size-xl);
+    --vet-font-size-metric: 24px;
+    --vet-main-pad-y: var(--vet-space-4);
+    --vet-main-pad-x: var(--vet-space-4);
   }
 }
 
@@ -435,11 +520,10 @@
   }
 }
 
-/* A very wide screen has room for a wider page margin. */
+/* From 1600px the page has 32px at its sides (V5.1 F6). */
 @media (min-width: 1600px) {
   :root {
-    --vet-main-pad-y: 32px;
-    --vet-main-pad-x: 32px;
+    --vet-main-pad-x: var(--vet-space-8);
   }
 }
 

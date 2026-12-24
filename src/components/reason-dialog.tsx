@@ -40,17 +40,17 @@ export function TextField({
   const id = useId()
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-[13px] font-medium">
+      <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
       <input
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-9 rounded-control border border-line-control bg-surface px-2.5 text-[14px] mobile:h-11"
+        className="h-control rounded-control border border-line bg-surface px-2.5 text-sm mobile:h-11"
         {...rest}
       />
-      {hint ? <span className="text-xs text-muted">{hint}</span> : null}
+      {hint ? <span className="text-xs leading-4 text-secondary">{hint}</span> : null}
     </div>
   )
 }

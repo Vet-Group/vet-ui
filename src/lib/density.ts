@@ -1,27 +1,23 @@
 import { useCallback, useSyncExternalStore } from 'react'
 
-/** Row density of tables (UX-12). Only this choice is stored in the browser, never anything about orders. */
-export type Density = 'comfortable' | 'compact'
+/** Row density of tables (V5.1 GD-03.5): roomy 56px, comfortable 48px (the default for everyone), compact 40px. Only this choice is stored in the browser, never anything about orders. */
+export type Density = 'roomy' | 'comfortable' | 'compact'
 
 const KEY_PREFIX = 'vet.density:'
-/** Roles that work through long lists all day start compact; everyone else comfortable. */
-const COMPACT_ROLES = ['VET CS', 'VET Operations']
 const listeners = new Set<() => void>()
 
-const isDensity = (value: unknown): value is Density => value === 'comfortable' || value === 'compact'
+const isDensity = (value: unknown): value is Density => value === 'roomy' || value === 'comfortable' || value === 'compact'
 
-export function defaultDensity(roles: readonly string[]): Density {
-  return COMPACT_ROLES.some((role) => roles.includes(role)) ? 'compact' : 'comfortable'
-}
+export const defaultDensity = (): Density => 'comfortable'
 
-export function readDensity(user: string, roles: readonly string[]): Density {
+export function readDensity(user: string): Density {
   try {
     const stored = window.localStorage.getItem(KEY_PREFIX + user)
     if (isDensity(stored)) return stored
   } catch {
     // Storage blocked: the default is used and the choice lasts until the page closes.
   }
-  return defaultDensity(roles)
+  return defaultDensity()
 }
 
 export function writeDensity(user: string, density: Density): void {
@@ -34,8 +30,8 @@ export function writeDensity(user: string, density: Density): void {
 }
 
 /** Density of `user`, remembered per person on this browser; changing it updates every table at once. */
-export function useDensity(user: string, roles: readonly string[]): [Density, (next: Density) => void] {
-  const rolesKey = roles.join('|')
+export function useDensity(user: string, roles?: readonly string[]): [Density, (next: Density) => void]
+export function useDensity(user: string): [Density, (next: Density) => void] {
   const density = useSyncExternalStore(
     (onChange) => {
       listeners.add(onChange)
@@ -46,7 +42,7 @@ export function useDensity(user: string, roles: readonly string[]): [Density, (n
       }
     },
     // A string, so the snapshot is stable between reads.
-    () => readDensity(user, rolesKey ? rolesKey.split('|') : []),
+    () => readDensity(user),
     () => 'comfortable' as Density,
   )
   const set = useCallback((next: Density) => writeDensity(user, next), [user])

@@ -1,0 +1,36 @@
+import type { ReactNode } from 'react'
+import { Button } from './ui/button'
+import { formatClock } from '../lib/format'
+import { cn } from '../lib/cn'
+
+/** Nothing here yet (V5.1 TN-08, trong_lan_dau): what is missing, who does what about it, and one button to begin. */
+export function EmptyState({ title, children, action, className }: { title: string; children?: ReactNode; action?: ReactNode; className?: string }) {
+  return (
+    <div className={cn('flex flex-col items-center gap-2 px-4 py-10 text-center', className)}>
+      <p className="m-0 text-md font-semibold text-heading">{title}</p>
+      {children ? <div className="max-w-prose text-sm text-secondary">{children}</div> : null}
+      {action ? <div className="mt-2">{action}</div> : null}
+    </div>
+  )
+}
+
+/** No row matches the filters (trong_do_loc): one sentence and the button that takes the filters off. */
+export function NoMatch({ onClear, className }: { onClear?: () => void; className?: string }) {
+  return (
+    <div className={cn('flex flex-col items-center gap-3 px-4 py-10 text-center text-sm text-secondary', className)}>
+      <p className="m-0">Không có dòng nào khớp.</p>
+      {onClear ? <Button onClick={onClear}>Xoá lọc</Button> : null}
+    </div>
+  )
+}
+
+/** The last line of a screen (TN-02.2): where its numbers come from and when they were read. */
+export function SourceLine({ source, at, children }: { source: string; at?: Date | null; children?: ReactNode }) {
+  return (
+    <p className="m-0 mt-6 text-xs leading-4.5 text-secondary">
+      Nguồn: {source}
+      {at ? ` · Cập nhật ${formatClock(at)}` : ''}
+      {children ? <> · {children}</> : null}
+    </p>
+  )
+}

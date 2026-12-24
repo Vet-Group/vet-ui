@@ -51,7 +51,7 @@ function ZoomableImage({ url, alt }: { url: string; alt: string }) {
         <Button size="sm" aria-label="Thu nhỏ" title="Thu nhỏ" disabled={!zoomed} onClick={() => step((scale) => scale / ZOOM_STEP)}>
           <ZoomOut className="size-4" aria-hidden />
         </Button>
-        <span aria-live="polite" className="min-w-12 text-center text-[13px] tabular-nums text-fg-2">
+        <span aria-live="polite" className="min-w-12 text-center text-sm tabular-nums text-fg">
           {Math.round(view.scale * 100)}%
         </span>
         <Button size="sm" aria-label="Phóng to" title="Phóng to" disabled={view.scale >= MAX_ZOOM} onClick={() => step((scale) => scale * ZOOM_STEP)}>
@@ -125,7 +125,7 @@ function LargeView({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="wide" title={title}>
+      <DialogContent size="wide" title={title} className="w-[min(880px,calc(100vw-32px))] mobile:w-full">
         <DialogBody className="items-center">
           <ZoomableImage url={url} alt={alt} />
         </DialogBody>
@@ -178,7 +178,7 @@ export function ZoomFrame({ url, alt, title, width, height }: { url: string; alt
         title="Bấm để xem lớn"
         style={fitted(size)}
         onClick={() => setOpen(true)}
-        className={cn('relative mx-auto block cursor-zoom-in overflow-hidden rounded-[8px] border border-line p-0 hover:border-line-strong', CHECKER)}
+        className={cn('relative mx-auto block cursor-zoom-in overflow-hidden rounded-md border border-line p-0 hover:border-line-strong', CHECKER)}
       >
         <img
           src={url}
@@ -233,10 +233,10 @@ export function ZoomThumb({
   const [failed, setFailed] = useState<string | null>(null)
   const [previewFailed, setPreviewFailed] = useState<string | null>(null)
   const src = preview && previewFailed !== preview ? preview : url
-  const box = cn('relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-line bg-app', className)
+  const box = cn('relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-icon border border-line bg-app', className)
   if (!url) {
     return (
-      <span title={missing} className={cn(box, 'text-muted')}>
+      <span title={missing} className={cn(box, 'text-secondary')}>
         <ImageOff className="size-4" aria-hidden />
         <span className="sr-only">{missing}</span>
       </span>
@@ -252,7 +252,7 @@ export function ZoomThumb({
         className={cn(box, 'cursor-zoom-in hover:border-line-strong')}
       >
         {failed === url ? (
-          <ImageOff className="size-4 text-muted" aria-hidden />
+          <ImageOff className="size-4 text-secondary" aria-hidden />
         ) : (
           <img
             src={src ?? url}

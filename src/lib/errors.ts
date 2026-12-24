@@ -42,6 +42,10 @@ export function serverMessages(raw: string | undefined): string[] {
   }
 }
 
+/** The SDK's own English line says nothing to a person; anything else is kept. */
+const plainMessage = (message: string | undefined): string | null =>
+  message && !/^(there was an error|internal server error|failed to fetch|bad gateway|service unavailable)/i.test(message.trim()) ? message : null
+
 export function toUiError(error: unknown, online: boolean = navigator.onLine): UiError {
   const sdk = (typeof error === 'object' && error !== null ? error : {}) as SdkError
   const status = typeof sdk.httpStatus === 'number' ? sdk.httpStatus : 0
@@ -57,5 +61,5 @@ export function toUiError(error: unknown, online: boolean = navigator.onLine): U
   if (status === 403) {
     return { kind: 'permission', status, title: 'Bạn không có quyền thực hiện việc này', detail }
   }
-  return { kind: 'server', status, title: 'Máy chủ báo lỗi', detail: detail ?? sdk.message ?? null }
+  return { kind: 'server', status, title: 'Máy chủ báo lỗi', detail: detail ?? plainMessage(sdk.message) }
 }

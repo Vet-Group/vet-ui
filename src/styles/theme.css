@@ -4,25 +4,79 @@
 /* Tailwind skips installed packages when it scans for classes: scan this package's sources (src/) explicitly. */
 @source '../';
 
-/* Tailwind names for the tokens. No colour value appears here: only var(--vet-*). */
+/*
+ * Tailwind names for the tokens. No value appears here: only var(--vet-*). Tailwind's own palette, type scale, radii and
+ * shadows are dropped, so a class off the VET scale (text-2xl, rounded-xl, shadow-lg, a palette colour) produces nothing.
+ */
+/* A class whose token has an older name reads that name (an alias in tokens.css): an app that sets the older name on a part
+   of the page, say `--vet-ink`, still recolours the class there. Not the page and the card: the dark theme is
+   navy everywhere, whatever palette the app sets. */
 @theme inline {
-  /* Drop Tailwind's own palette: a palette class then produces nothing instead of a colour off the tokens. */
   --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
 
-  --color-app: var(--vet-bg-app);
-  --color-surface: var(--vet-bg-surface);
+  /* Colours: the names of the set. */
+  --color-brand-red: var(--vet-brand-red);
+  --color-primary: var(--vet-primary);
+  --color-primary-hover: var(--vet-primary-hover);
+  --color-gold: var(--vet-gold);
+  --color-app: var(--vet-background);
+  --color-background: var(--vet-background);
+  --color-surface: var(--vet-surface);
   --color-line: var(--vet-border);
-  --color-line-strong: var(--vet-border-strong);
+  --color-border: var(--vet-border);
   --color-line-control: var(--vet-border-control);
   --color-divider: var(--vet-divider);
-  --color-selected: var(--vet-bg-selected);
-
+  --color-heading: var(--vet-heading);
   --color-fg: var(--vet-text);
-  --color-fg-2: var(--vet-text-secondary);
-  --color-muted: var(--vet-text-muted);
+  --color-secondary: var(--vet-text-secondary);
+  /* Names of 0.1.16. `muted` was the grey of notes at 4.5:1, which this set calls `secondary`; `--vet-text-muted` is now a
+     lighter grey for marks, under 4.5:1, so no text class points at it but `faint`. */
+  --color-muted: var(--vet-text-secondary);
+  --color-fg-2: var(--vet-text);
   --color-faint: var(--vet-text-faint);
-  --color-icon: var(--vet-icon);
+  --color-success-dot: var(--vet-success-dot);
+  --color-success-bg: var(--vet-success-bg);
+  --color-warning: var(--vet-warning);
+  --color-warning-bg: var(--vet-warning-bg);
+  --color-error: var(--vet-error);
+  --color-error-bg: var(--vet-error-bg);
+  --color-info-dot: var(--vet-info);
+  --color-info-bg: var(--vet-info-bg);
+  --color-ring: var(--vet-focus-ring);
+  --color-focus: var(--vet-focus);
+  --color-nav: var(--vet-sidebar);
+  --color-nav-hover: var(--vet-sidebar-hover);
+  --color-nav-fg: var(--vet-sidebar-text);
+  --color-nav-icon: var(--vet-sidebar-icon);
+  --color-nav-selected: var(--vet-nav-selected);
+  --color-on-nav-selected: var(--vet-sidebar-on-selected);
+  --color-nav-marker: var(--vet-nav-marker);
 
+  /* Colours: extensions. A status written as text on its tint takes the `-text` tone (success, warn, danger, info). */
+  --color-selected: var(--vet-bg-selected);
+  --color-chosen: var(--vet-bg-chosen);
+  --color-link: var(--vet-link);
+  --color-chart-1: var(--vet-chart-1);
+  --color-chart-2: var(--vet-chart-2);
+  --color-chart-3: var(--vet-chart-3);
+  --color-chart-4: var(--vet-chart-4);
+  --color-chart-5: var(--vet-chart-5);
+  --color-chart-6: var(--vet-chart-6);
+  --color-chart-mark: var(--vet-chart-mark);
+  --color-chart-other: var(--vet-chart-other);
+  --color-navy-500: var(--vet-navy-500);
+  --color-navy-300: var(--vet-navy-300);
+  --color-navy-200: var(--vet-navy-200);
+  --color-navy-100: var(--vet-navy-100);
+  --color-navy-50: var(--vet-navy-50);
+  --color-line-strong: var(--vet-border-strong);
+  --color-control-line: var(--vet-control-border);
+  --color-icon: var(--vet-text-secondary);
   --color-ink: var(--vet-ink);
   --color-ink-hover: var(--vet-ink-hover);
   --color-on-ink: var(--vet-on-ink);
@@ -33,7 +87,16 @@
   --color-accent-soft: var(--vet-accent-soft);
   --color-accent-text: var(--vet-accent-text);
   --color-on-accent: var(--vet-on-accent);
-
+  --color-success: var(--vet-success-text);
+  --color-warn: var(--vet-warn);
+  --color-warn-bg: var(--vet-warn-bg);
+  --color-warn-line: var(--vet-warn-border);
+  --color-warn-dot: var(--vet-warn-dot);
+  --color-danger: var(--vet-danger);
+  --color-danger-bg: var(--vet-danger-bg);
+  --color-danger-strong: var(--vet-danger-strong);
+  --color-danger-line: var(--vet-danger-border);
+  --color-info: var(--vet-info-text);
   --color-critical: var(--vet-critical);
   --color-critical-bg: var(--vet-critical-bg);
   --color-critical-dot: var(--vet-critical-dot);
@@ -45,20 +108,6 @@
   --color-attention: var(--vet-attention);
   --color-attention-bg: var(--vet-attention-bg);
   --color-attention-dot: var(--vet-attention-dot);
-
-  --color-danger: var(--vet-danger);
-  --color-danger-bg: var(--vet-danger-bg);
-  --color-danger-strong: var(--vet-danger-strong);
-  --color-danger-line: var(--vet-danger-border);
-  --color-warn: var(--vet-warn);
-  --color-warn-bg: var(--vet-warn-bg);
-  --color-warn-line: var(--vet-warn-border);
-  --color-warn-dot: var(--vet-warn-dot);
-  --color-success: var(--vet-success);
-  --color-success-bg: var(--vet-success-bg);
-  --color-success-dot: var(--vet-success-dot);
-  --color-info: var(--vet-info);
-  --color-info-bg: var(--vet-info-bg);
   --color-review: var(--vet-review);
   --color-review-bg: var(--vet-review-bg);
   --color-neutral: var(--vet-neutral);
@@ -67,7 +116,6 @@
   --color-series-2: var(--vet-series-2);
   --color-series-3: var(--vet-series-3);
   --color-overlay: var(--vet-overlay);
-  --color-ring: var(--vet-focus-ring);
 
   --color-sidebar: var(--vet-sidebar-bg);
   --color-sidebar-fg: var(--vet-sidebar-text);
@@ -80,20 +128,61 @@
 
   --font-sans: var(--vet-font-sans);
   --font-mono: var(--vet-font-mono);
+  --font-weight-normal: var(--vet-font-weight-regular);
+  --font-weight-medium: var(--vet-font-weight-medium);
+  --font-weight-semibold: var(--vet-font-weight-semibold);
+  --font-weight-bold: var(--vet-font-weight-bold);
 
+  /* Type scale of the set (V5.1 F2): text-xs 12 (notes, status), label 13 (column heads, field labels), sm and base 14 (text, tables, buttons), md 15, lg 18, xl 20, page 28, metric 32. The line height is
+     the body's unless a leading-* class says otherwise. */
+  --text-xs: var(--vet-font-size-xs);
+  --text-sm: var(--vet-font-size-base);
+  --text-label: var(--vet-font-size-sm);
+  --text-base: var(--vet-font-size-base);
+  --text-md: var(--vet-font-size-md);
+  --text-lg: var(--vet-font-size-lg);
+  --text-xl: var(--vet-font-size-xl);
+  --text-page: var(--vet-font-size-page);
+  --text-metric: var(--vet-font-size-metric);
+  --text-input-touch: var(--vet-font-size-input-touch);
+
+  /* Spacing: Tailwind's 4px step is the set's (p-1 = space-1 = 4px … p-12 = space-12 = 48px); the layout sizes of the
+     set have names of their own: h-control, h-row, h-table-header, h-topbar, w-sidebar, w-sidebar-collapsed, p-page. */
+  --spacing: var(--vet-space-1);
+  --spacing-control: var(--vet-control-height);
+  --spacing-control-touch: var(--vet-control-height-touch);
+  --spacing-row: var(--vet-table-row-height);
+  --spacing-table-header: var(--vet-table-header-height);
+  --spacing-topbar: var(--vet-topbar-height);
+  --spacing-sidebar: var(--vet-sidebar-width);
+  --spacing-sidebar-collapsed: var(--vet-sidebar-collapsed);
+  --spacing-page: var(--vet-page-padding);
+
+  --radius: var(--vet-radius-sm);
+  --radius-sm: var(--vet-radius-sm);
+  --radius-md: var(--vet-radius-md);
+  --radius-icon: var(--vet-radius-icon);
+  --radius-lg: var(--vet-radius-lg);
   --radius-control: var(--vet-radius-control);
   --radius-card: var(--vet-radius-card);
   --radius-dialog: var(--vet-radius-dialog);
   --radius-pill: var(--vet-radius-pill);
 
+  --shadow: var(--vet-shadow-sm);
+  --shadow-sm: var(--vet-shadow-sm);
+  --shadow-md: var(--vet-shadow-md);
+  --shadow-dropdown: var(--vet-shadow-dropdown);
+  --shadow-modal: var(--vet-shadow-modal);
   --shadow-card: var(--vet-shadow-card);
   --shadow-raised: var(--vet-shadow-raised);
   --shadow-pop: var(--vet-shadow-pop);
   --shadow-sheet: var(--vet-shadow-sheet);
   --shadow-sheet-bottom: var(--vet-shadow-sheet-bottom);
+
+  --default-transition-duration: var(--vet-transition-fast);
 }
 
-/* Breakpoints of the prototype: mobile at 820px, mid (detail panel becomes a sheet) at 1180px. */
+/* Breakpoints: mobile at 820px and below: an upright tablet keeps the phone layout, mid (detail panel becomes a sheet) at 1180px. */
 @custom-variant mobile (@media (max-width: 820px));
 @custom-variant mid (@media (max-width: 1180px));
 @custom-variant wide (@media (min-width: 1181px));
@@ -107,10 +196,10 @@
 
   body {
     margin: 0;
-    background: var(--vet-bg-app);
+    background: var(--vet-background);
     color: var(--vet-text);
-    font-family: var(--vet-font-sans);
-    font-size: var(--vet-text-body);
+    font-family: var(--vet-font-family);
+    font-size: var(--vet-font-size-base);
     line-height: var(--vet-leading-body);
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
@@ -120,56 +209,126 @@
     font-family: inherit;
   }
 
+  /* A row of a table body is 48px at least and a header cell 44px (the set). :where() keeps them the weakest rules,
+     so a screen's own height (the compact density) wins. */
+  :where(tbody > tr > td) {
+    height: var(--vet-table-row-height);
+  }
+
+  :where(thead > tr > th) {
+    height: var(--vet-table-header-height);
+  }
+
   a {
-    color: var(--vet-ink);
+    color: var(--vet-link);
     text-decoration: none;
   }
 
   a:hover {
-    color: var(--vet-ink-hover);
+    color: var(--vet-link);
     text-decoration: underline;
   }
 
   :focus-visible {
-    outline: 2px solid var(--vet-focus-ring);
+    outline: 2px solid var(--vet-focus);
     outline-offset: 2px;
   }
 
-  /* A field being typed in never reads as a field in error: its ring is the ink, the red is kept for errors. */
-  :is(input, textarea, select):focus-visible {
-    outline-color: var(--vet-text);
-  }
 
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: var(--vet-space-2);
+    height: var(--vet-space-2);
   }
 
   ::-webkit-scrollbar-thumb {
     background: var(--vet-border);
-    border-radius: 8px;
+    border-radius: var(--vet-radius-md);
   }
+}
+
+/* A text field, a select or a combobox: its line reaches 3:1 on the surface (V3 GD-07.3). Outside the layers, like the
+   error edge below, so it wins over the line colour of a component's classes; the error edge is written after it. */
+:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), textarea, select, [role='combobox']) {
+  border-color: var(--vet-control-border);
+}
+
+/* The menu on navy (V3 GD-04.1): inside `.vet-nav` the surface, line and text names point at the sidebar colours of
+   the set, so a menu written with the usual names (bg-surface, text-secondary, bg-selected...) turns navy without a
+   class of its own; the link of the screen in view (aria-current="page") is the red block of V5 with a gold
+   marker (GD-04.1).
+   The older names are set again too: an alias of :root is resolved there and would keep the page colour. */
+.vet-nav {
+  --vet-surface: var(--vet-sidebar);
+  --vet-bg-surface: var(--vet-sidebar);
+  --vet-bg-selected: var(--vet-sidebar-hover);
+  --vet-border: var(--vet-sidebar-hover);
+  --vet-divider: var(--vet-sidebar-hover);
+  --vet-border-strong: var(--vet-sidebar-icon);
+  --vet-heading: var(--vet-sidebar-on-selected);
+  --vet-ink: var(--vet-sidebar-text);
+  --vet-ink-hover: var(--vet-sidebar-on-selected);
+  --vet-text: var(--vet-sidebar-text);
+  --vet-text-secondary: var(--vet-sidebar-icon);
+  --vet-text-muted: var(--vet-sidebar-icon);
+  --vet-text-faint: var(--vet-sidebar-icon);
+  --vet-icon: var(--vet-sidebar-icon);
+  --vet-brand: var(--vet-gold);
+  --vet-accent-soft: var(--vet-sidebar-hover);
+  --vet-link: var(--vet-sidebar-on-selected);
+  --vet-accent-text: var(--vet-sidebar-text);
+  color: var(--vet-sidebar-text);
+}
+
+.vet-nav a[aria-current='page'] {
+  --vet-heading: var(--vet-sidebar-on-selected);
+  --vet-ink: var(--vet-sidebar-on-selected);
+  --vet-text-secondary: var(--vet-sidebar-on-selected);
+  --vet-icon: var(--vet-sidebar-on-selected);
+  --vet-brand: var(--vet-sidebar-on-selected);
+  background: var(--vet-nav-selected);
+  color: var(--vet-sidebar-on-selected);
+  box-shadow: inset var(--vet-space-1) 0 0 var(--vet-nav-marker);
+}
+
+/* The star over the red block: gold on red is under 3:1, so it is white there. */
+.vet-nav a[aria-current='page'] + button {
+  --vet-gold: var(--vet-sidebar-on-selected);
+  --vet-text-secondary: var(--vet-sidebar-on-selected);
 }
 
 /* A field in error (a text field, a select, a combobox button): a red edge and a red ring. Outside the layers, so it wins
    over the line colour a component's classes give the field; no utility can override it. */
 :is(input, textarea, select, [role='combobox'])[aria-invalid='true'] {
-  border-color: var(--vet-danger);
+  border-color: var(--vet-error-text);
 }
 
 :is(input, textarea, select, [role='combobox'])[aria-invalid='true']:focus-visible {
-  outline-color: var(--vet-danger);
+  outline-color: var(--vet-error-text);
 }
 
 @keyframes vet-fade {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(var(--vet-space-1));
   }
   to {
     opacity: 1;
     transform: none;
   }
+}
+
+/* What stands in for data while it loads: only a wait of 0.3s or more shows it (V5.1 TN-08). */
+@keyframes vet-late {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+@utility animate-appear-late {
+  animation: vet-late 0s linear var(--vet-loading-delay) backwards;
 }
 
 @utility animate-fade-in {
@@ -213,7 +372,7 @@
 /* The design board cross-fades between views and filters (`withViewTransition`); the rest of the page keeps still. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.15s;
+  animation-duration: var(--vet-transition-fast);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -222,4 +381,264 @@
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+/* The titles of a page by their level (V5.1 F2): page 28, section 18, card 15. A title is never written in capitals. */
+#main h1 {
+  font-size: var(--vet-text-h1);
+  font-weight: var(--vet-font-weight-bold);
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+#main h2 {
+  font-size: var(--vet-font-size-lg);
+  font-weight: var(--vet-font-weight-semibold);
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+#main h3 {
+  font-size: var(--vet-font-size-md);
+  font-weight: var(--vet-font-weight-semibold);
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+
+/* A card has its line and a very light shadow (V5 F3); on the dark navy the line alone. */
+:root:not([data-theme='dark']) #main .rounded-card.border:not(input, select, textarea, label, .border-dashed, [role='combobox']) {
+  box-shadow: var(--vet-shadow-card);
+}
+
+/* A chosen row is pale red (V5 --bang-dong-chon); its quiet words go a tone darker to keep 4.5:1 on it. */
+#main tr:is([data-open='true'], .bg-accent-soft, .bg-chosen) {
+  --vet-text-secondary: var(--vet-attention);
+}
+
+/*
+ * One frame for every table (V5.1 GD-06, TN-15.3; the marks come from src/lib/table-frame.ts). Outside the layers, so a
+ * table a screen writes itself looks as the shared one whatever its own classes say.
+ */
+:is(#main, [role='dialog']) thead th {
+  font-size: var(--vet-font-size-sm);
+  font-weight: var(--vet-font-weight-medium);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--vet-text-secondary);
+}
+:is(#main, [role='dialog']) thead tr:first-child > th {
+  position: sticky;
+  top: var(--vet-sticky-top, 0px);
+  z-index: 3;
+  background: var(--vet-bg-selected);
+  box-shadow: inset 0 -1px 0 var(--vet-border);
+}
+[data-cut] {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, currentColor calc(100% - var(--vet-space-6)), transparent);
+}
+table[data-tight] > * > tr > :is(th, td) {
+  padding-right: var(--vet-space-2);
+  padding-left: var(--vet-space-2);
+}
+table[data-tight] > thead > tr > th {
+  white-space: normal;
+}
+/* Columns of set widths (table-fixed) take the room their words need instead. */
+table[data-wrap] {
+  table-layout: auto !important;
+}
+table[data-wrap] > tbody > tr > td {
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: normal;
+}
+table[data-wrap] [data-store-badge] {
+  height: auto;
+  min-height: var(--vet-space-5);
+  white-space: normal;
+}
+[data-col-off] {
+  display: none !important;
+}
+/* "Đang hiện 6 trong 9 cột" under a table with columns put away, and the list to choose from. */
+[data-col-bar] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vet-space-1) var(--vet-space-3);
+  padding: var(--vet-space-2) var(--vet-space-4);
+  border-top: 1px solid var(--vet-border);
+  font-size: var(--vet-font-size-sm);
+  color: var(--vet-text-secondary);
+}
+[data-col-bar] > button,
+[data-col-bar] > [popover] > button {
+  min-height: var(--vet-space-8);
+  padding: 0 var(--vet-space-2);
+  border-radius: var(--radius-control);
+  font-weight: var(--vet-font-weight-medium);
+  color: var(--vet-link);
+  text-align: left;
+}
+[data-col-bar] > button:hover,
+[data-col-bar] > [popover] > :is(button, label):hover {
+  background: var(--vet-bg-selected);
+}
+[data-col-bar] > [popover] {
+  position: fixed;
+  inset: auto;
+  min-width: 220px;
+  max-width: calc(100vw - var(--vet-space-8));
+  max-height: 60vh;
+  margin: 0;
+  padding: var(--vet-space-2);
+  overflow-y: auto;
+  border: 1px solid var(--vet-border);
+  border-radius: var(--radius-card);
+  background: var(--vet-surface);
+  box-shadow: var(--shadow-pop);
+  color: var(--vet-text-heading);
+}
+[data-col-bar] > [popover]:popover-open {
+  display: grid;
+}
+[data-col-bar] > [popover] > label {
+  display: flex;
+  align-items: center;
+  gap: var(--vet-space-2);
+  min-height: var(--vet-space-8);
+  padding: 0 var(--vet-space-2);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+[data-fit] {
+  overflow: clip !important;
+}
+[data-wide] {
+  --vet-sticky-top: 0px;
+  overflow: auto !important;
+  max-height: calc(100dvh - var(--vet-topbar-height) - var(--vet-space-12));
+}
+[data-wide] :is(thead tr:first-child > th, tbody > tr > :is(td, th)):first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+[data-wide] tbody > tr > :is(td, th):first-child {
+  background: var(--vet-surface);
+}
+[data-wide] tbody > tr:hover > :is(td, th):first-child {
+  background: var(--vet-bg-selected);
+}
+[data-wide] tbody > tr:is([data-open='true'], .bg-accent-soft) > :is(td, th):first-child {
+  background: var(--vet-bg-chosen);
+}
+[data-wide] thead tr:first-child > th:first-child {
+  z-index: 4;
+}
+
+@media (max-width: 820px) {
+  table[data-cards],
+  table[data-cards] > tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  table[data-cards] > :is(thead, colgroup) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table[data-cards] > tbody > tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--vet-space-2) var(--vet-space-4);
+    padding: var(--vet-space-3) var(--vet-space-4);
+  }
+  table[data-cards] > tbody > tr > :is(td, th) {
+    display: block;
+    position: static;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    padding: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  table[data-cards] > tbody > tr > [data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: var(--vet-font-size-xs);
+    font-weight: var(--vet-font-weight-regular);
+    color: var(--vet-text-secondary);
+  }
+  table[data-cards] > tbody > tr > :is([data-card='title'], [data-card='whole'], [data-card='pick']) {
+    grid-column: 1 / -1;
+  }
+  table[data-cards] > tbody > tr > [data-card='title'] {
+    font-weight: var(--vet-font-weight-semibold);
+  }
+  table[data-cards] > tbody > tr > [data-card='title']::before {
+    display: none;
+  }
+  table[data-cards] > tbody > tr > :is(td, th):empty {
+    display: none;
+  }
+  /* A thumb gets 44px (TN-15.4). A checkbox keeps its size and takes the press around it. */
+  :is(#main, [role='dialog']) :is(button:not([role='checkbox'], [role='switch'], [data-inline]), select, input:not([type='checkbox'], [type='radio'], [type='hidden'])) {
+    min-height: var(--vet-control-height-touch);
+    min-width: var(--vet-control-height-touch);
+  }
+  /* A link alone in its cell or at the end of a head is as tall as a thumb; one inside a sentence stays in its line. */
+  #main :is(td, th, [class~='ml-auto'], [class~='ml-auto'] > span) > a:only-child:not([class*='min-h-'], [class*='absolute']) {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--vet-control-height-touch);
+    min-height: var(--vet-control-height-touch);
+  }
+  #main .text-right > a:only-child {
+    justify-content: flex-end;
+  }
+  /* The text of a field is 16px (GD-02.7); under it iOS zooms the page in when the field is touched. */
+  :is(#main, [role='dialog']) :is(select, textarea, input:not([type='checkbox'], [type='radio'], [type='hidden'])) {
+    font-size: var(--vet-font-size-input-touch);
+  }
+  :is(#main, [role='dialog']) [role='checkbox'] {
+    position: relative;
+  }
+  :is(#main, [role='dialog']) [role='checkbox']::after {
+    content: '';
+    position: absolute;
+    /* 20px of box, 12px around it and its line: 44px. */
+    inset: calc(-1px - var(--vet-space-3));
+  }
+}
+
+/* The main action of a screen on a phone: at the foot of the window, above the tab bar, for the thumb (V5.1 GD-09). */
+@media (max-width: 820px) {
+  #main [data-main] {
+    position: fixed;
+    right: var(--vet-space-4);
+    bottom: calc(var(--vet-tabbar-h, 0px) + env(safe-area-inset-bottom) + var(--vet-space-3));
+    left: var(--vet-space-4);
+    z-index: 30;
+    width: auto;
+    min-height: var(--vet-control-height-touch);
+    margin: 0;
+    box-shadow: var(--shadow-pop);
+  }
+
+  #main:has([data-main])::after {
+    display: block;
+    height: calc(var(--vet-space-12) + var(--vet-space-4));
+    content: '';
+  }
+}
+
+/* The red of the main action is a fill; written as text on the dark navy it would be too dark (under 4.5:1). */
+:root[data-theme='dark'] .text-accent {
+  color: var(--vet-accent-text);
 }

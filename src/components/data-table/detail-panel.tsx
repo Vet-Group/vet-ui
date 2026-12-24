@@ -41,7 +41,7 @@ export function DetailPanel({
     >
       <div className="flex items-start gap-3 border-b border-divider px-4 py-3">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          <h2 className="m-0 font-mono text-[15px] font-semibold">{title}</h2>
+          <h2 className="m-0 font-mono text-md font-semibold">{title}</h2>
           {badges}
         </div>
         <button

@@ -10,10 +10,10 @@ import {
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useHref } from 'react-router-dom'
-import { ClearFiltersButton } from '../filter-tags'
 import { Button } from '../ui/button'
 import { Checkbox } from '../ui/checkbox'
 import { Select } from '../ui/field'
+import { NoMatch } from '../empty-state'
 import { Skeleton } from '../ui/skeleton'
 import { cn } from '../../lib/cn'
 import type { Density } from '../../lib/density'
@@ -28,7 +28,7 @@ declare module '@tanstack/react-table' {
     selfOpens?: boolean
     /** The column stays at the start of the table while the table scrolls sideways, e.g. the code a row is about. */
     sticky?: boolean
-    /** The column sits closer to its neighbours (8px each side, not 14px), for a wide table of short numbers. */
+    /** The column sits closer to its neighbours (8px each side, not 16px), for a wide table of short numbers. */
     tight?: boolean
     /** The column takes the width the others leave and cuts what does not fit, so the table never scrolls sideways
      * for it, e.g. the title of a feedback; its cell truncates its own text. */
@@ -42,7 +42,7 @@ declare module '@tanstack/react-table' {
 }
 
 /** The look of the button that opens a row, for the table's first cell and for a column that draws it itself. */
-export const OPEN_ROW_CLASS = 'text-left font-mono text-[13px] font-semibold text-fg no-underline hover:text-fg hover:no-underline'
+export const OPEN_ROW_CLASS = 'text-left text-sm font-medium text-info no-underline hover:text-info hover:underline'
 
 export interface DataTableProps<T> {
   /** Name of the table for assistive technology, e.g. "Đơn hàng". */
@@ -56,8 +56,6 @@ export interface DataTableProps<T> {
   page: number
   pageSize: number
   onPageChange: (page: number) => void
-  /** Offers the choice of `PAGE_SIZES` beside the pager; the screen keeps it and goes back to page 1. */
-  onPageSizeChange?: (pageSize: number) => void
   /** `name` of a row: selection and the open record are kept by it, so they survive a change of page. */
   getRowId: (row: T) => string
   density: Density
@@ -86,7 +84,7 @@ export interface DataTableProps<T> {
   openOnRowClick?: boolean
   /** Classes of a row's `<tr>` drawn from its data, after the table's own, e.g. a mark at its start. */
   rowClassName?: (row: T) => string | undefined
-  /** On a phone (820px and below) rows are cards, not table rows (UX-08). Without it the table scrolls sideways. */
+  /** On a phone rows are cards (UX-08), drawn by the screen; without it each row is a card of its cells (`table-frame.ts`). */
   renderCard?: (row: T) => ReactNode
   /** On a phone, a card of a table that chooses rows starts with its checkbox; without it the cards choose nothing. */
   selectCards?: boolean
@@ -97,32 +95,37 @@ export interface DataTableProps<T> {
   onLoadMore?: () => void
   /** Shown when no row matches the filters. */
   empty?: ReactNode
-  /** Pass it while a filter is on: the empty table then offers to clear the filters, under `empty`. */
+  /** Takes every filter off: the empty table then offers "Xoá lọc" (TN-08). */
   onClearFilters?: () => void
+  /** Lets the person choose 10, 25, 50 or 100 rows a page (GD-06.2). */
+  onPageSizeChange?: (size: number) => void
   /** Beside the pager, e.g. the density toggle of a screen. */
   footerEnd?: ReactNode
   /** A CSS height: the table scrolls inside it, under a header that stays. A new page starts from its first row. */
   maxHeight?: string
   /** The pager at the end says the same as a `TablePager` in the bar of the screen. */
   briefPager?: boolean
-  /** What the brief pager counts the total as, e.g. "đơn" for a table without filters; "khớp bộ lọc" by default. */
+  /** What the pager counts, e.g. "đơn": "1–50 trong 128 đơn". */
   totalNoun?: string
   /** False for a table that always holds all its rows on one page: no pager at its end. */
   pager?: boolean
 }
 
-/** The rows a page may hold, and what a list starts with. */
+/** "1–50 trong 1.234" (GD-06.2), with what is counted when the screen says it. */
+export const pageRangeText = (page: number, pageSize: number, total: number, noun?: string): string => {
+  const last = Math.min(page * pageSize, total)
+  // A page past the last one, e.g. an old link after rows left the list: no row is on screen.
+  if (total > 0 && (page - 1) * pageSize >= total) return `Trang ${formatNumber(page)} không có dòng, tổng ${formatNumber(total)}${noun ? ` ${noun}` : ''}`
+  const range = total === 0 ? '0' : `${formatNumber((page - 1) * pageSize + 1)}–${formatNumber(last)}`
+  return `${range} trong ${formatNumber(total)}${noun ? ` ${noun}` : ''}`
+}
+
+/**
+ * The rows a page may hold, and what a list starts with (GD-06.2): the server's own numbers (`LIST_PAGE_SIZE`,
+ * `MAX_PAGE_SIZE`), which refuses more. Đơn hàng and Tồn kho offer 50, 100 and 200 with a picker of their own.
+ */
 export const PAGE_SIZES = [10, 25, 50, 100] as const
 export const DEFAULT_PAGE_SIZE = 25
-
-/** "26–50 trong 115 khớp bộ lọc": the rows on screen, not the number of the page. */
-const pageText = (page: number, pageSize: number, total: number, noun = 'khớp bộ lọc') => {
-  if (total === 0) return `0 ${noun}`
-  const first = (page - 1) * pageSize + 1
-  // A page past the last one, e.g. an old link after rows left the list: no row is on screen.
-  if (first > total) return `Trang ${formatNumber(page)} không có dòng, tổng ${formatNumber(total)} ${noun}`
-  return `${formatNumber(first)}–${formatNumber(Math.min(page * pageSize, total))} trong ${formatNumber(total)} ${noun}`
-}
 
 function PageButtons({
   page,
@@ -168,8 +171,8 @@ export function TablePager({
 }) {
   const pages = Math.max(1, Math.ceil(total / pageSize))
   return (
-    <nav aria-label={`Lật trang ${label}`} className="flex items-center gap-2 whitespace-nowrap text-[13px] text-muted">
-      <span>{compact ? pageText(page, pageSize, total, 'khớp') : pageText(page, pageSize, total)}</span>
+    <nav aria-label={`Lật trang ${label}`} className="flex items-center gap-2 whitespace-nowrap text-sm text-secondary">
+      <span>{pageRangeText(page, pageSize, total)}</span>
       <PageButtons page={page} pages={pages} loading={loading} onPageChange={onPageChange} iconOnly={compact} />
     </nav>
   )
@@ -178,8 +181,8 @@ export function TablePager({
 /** A row as a card on a phone: the whole card opens the record. */
 const cardClass = (open: boolean): string =>
   cn(
-    'block min-h-11 w-full bg-transparent px-3.5 py-3 text-left text-fg no-underline hover:bg-selected hover:text-fg hover:no-underline',
-    open && 'bg-selected shadow-[inset_3px_0_0_var(--vet-accent)]',
+    'block min-h-11 w-full bg-transparent px-3.5 py-3 text-left text-heading no-underline hover:bg-selected hover:text-heading hover:no-underline',
+    open && 'bg-chosen shadow-[inset_3px_0_0_var(--vet-accent)]',
   )
 
 /** A click on a control inside a row (its checkbox, a link, a button) is that control's, not the row's. */
@@ -217,7 +220,6 @@ export function DataTable<T>({
   page,
   pageSize,
   onPageChange,
-  onPageSizeChange,
   getRowId,
   density,
   loading = false,
@@ -237,6 +239,7 @@ export function DataTable<T>({
   onLoadMore,
   empty,
   onClearFilters,
+  onPageSizeChange,
   footerEnd,
   maxHeight,
   briefPager = false,
@@ -279,8 +282,8 @@ export function DataTable<T>({
     },
   })
 
-  // A cell's height is the row's smallest height: 48px, or 40px when compact.
-  const rowPadding = density === 'compact' ? 'h-10 py-1.5' : 'h-12 py-2.5'
+  // GD-03.5: 56, 48 or 40px at least (the height of a cell is its least).
+  const rowPadding = density === 'compact' ? 'h-10 py-1' : density === 'roomy' ? 'h-14 py-2' : 'h-row py-2'
   // A collapsed border does not travel with a sticky cell, so the line under the header is drawn on the cell.
   const headStays = maxHeight ? 'sticky top-0 z-[1] bg-selected shadow-[inset_0_-1px_0_var(--color-line)]' : ''
   // The start of a column that stays put: its cell has a background so the columns scrolling under it do not show through.
@@ -313,8 +316,8 @@ export function DataTable<T>({
   const loadMore = phone && renderCard && onLoadMore
   const cardTicks = selectable && selectCards
   const footer = loadMore ? (
-    <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 text-[13px] text-muted">
-      <span aria-live="polite">{`${formatNumber(rows.length)}/${formatNumber(total)} khớp bộ lọc`}</span>
+    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-sm text-secondary">
+      <span aria-live="polite">{pageRangeText(1, rows.length, total, totalNoun)}</span>
       {rows.length < total ? (
         <Button variant="secondary" size="lg" disabled={loading} onClick={onLoadMore}>
           {`Tải thêm ${formatNumber(pageSize)}`}
@@ -322,19 +325,24 @@ export function DataTable<T>({
       ) : null}
     </div>
   ) : (
-    <nav aria-label={`Phân trang ${label}`} className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 text-[13px] text-muted">
+    <nav aria-label={`Phân trang ${label}`} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-sm text-secondary">
       <span aria-live="polite">
-        {pageText(page, pageSize, total, briefPager ? totalNoun : undefined)}
+        {pageRangeText(page, pageSize, total, totalNoun)}
+        {briefPager || onPageSizeChange ? null : ` · ${formatNumber(pageSize)} dòng mỗi trang`}
       </span>
       <span className="flex flex-wrap items-center gap-2">
         {footerEnd}
         {onPageSizeChange ? (
-          <Select aria-label={`Số dòng mỗi trang của ${label}`} value={pageSize} onChange={(event) => onPageSizeChange(Number(event.target.value))} className="w-auto">
-            {/* A size the screen came with, e.g. from its address, is offered too: the select never shows another number. */}
-            {[...new Set([...PAGE_SIZES, pageSize])].sort((a, b) => a - b).map((size) => (
-              <option key={size} value={size}>{`${size} dòng`}</option>
-            ))}
-          </Select>
+          <label className="flex items-center gap-2 whitespace-nowrap">
+            <Select aria-label={`Số dòng mỗi trang của ${label}`} className="w-auto" value={pageSize} onChange={(event) => onPageSizeChange(Number(event.target.value))}>
+              {[...new Set([...PAGE_SIZES, pageSize])].sort((a, b) => a - b).map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </Select>
+            dòng mỗi trang
+          </label>
         ) : null}
         <PageButtons page={page} pages={pages} loading={loading} onPageChange={onPageChange} />
       </span>
@@ -342,20 +350,18 @@ export function DataTable<T>({
   )
 
   const body = loading ? (
-    <div role="status" aria-label="Đang tải" aria-busy="true" className="grid gap-2 p-4">
+    <div role="status" aria-label="Đang tải" aria-busy="true" className="animate-appear-late grid gap-2 p-4">
       {Array.from({ length: 5 }, (_, index) => (
         <Skeleton key={index} className="h-8 w-full" />
       ))}
     </div>
   ) : shown.length === 0 ? (
-    <div className="px-3.5 py-10 text-center text-[14px] text-muted">
-      {empty ?? 'Không có dòng nào khớp bộ lọc.'}
-      {onClearFilters ? (
-        <div className="mt-3">
-          <ClearFiltersButton variant="secondary" onClick={onClearFilters} />
-        </div>
-      ) : null}
-    </div>
+    empty ? (
+      <div className="flex flex-col items-center gap-3 px-4 py-10 text-center text-sm text-secondary">
+        <div>{empty}</div>
+        {onClearFilters ? <Button onClick={onClearFilters}>Xoá lọc</Button> : null}
+      </div>
+    ) : <NoMatch onClear={onClearFilters} />
   ) : phone && renderCard ? (
     <ul className="m-0 list-none divide-y divide-divider p-0">
       {shown.map((row) => (
@@ -399,7 +405,7 @@ export function DataTable<T>({
           {headerGroups.map((group, level) => (
             <tr key={group.id} className="border-b border-line bg-selected">
               {selectable && level === 0 ? (
-                <th scope="col" rowSpan={headerGroups.length} className={cn('h-11 w-11 px-3.5 py-2', headStays)}>
+                <th scope="col" rowSpan={headerGroups.length} className={cn('h-table-header w-13 px-4 py-0', headStays)}>
                   {hideUnselectable && !shown.some((row) => row.getCanSelect()) ? (
                     <span aria-hidden className="block size-5" />
                   ) : (
@@ -429,8 +435,8 @@ export function DataTable<T>({
                     rowSpan={rowSpan}
                     aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
                     className={cn(
-                      'h-11 whitespace-nowrap py-2 text-[13px] font-semibold text-muted',
-                      header.column.columnDef.meta?.tight ? 'px-2' : 'px-3.5',
+                      'h-table-header whitespace-nowrap py-0 text-label font-semibold text-heading',
+                      header.column.columnDef.meta?.tight ? 'px-2' : 'px-4',
                       header.column.columnDef.meta?.grow && 'w-full',
                       // A group's heading sits centred over its columns, with a line under it.
                       !leaf && 'border-b border-line text-center',
@@ -443,7 +449,7 @@ export function DataTable<T>({
                       <button
                         type="button"
                         onClick={() => onSortChange?.(nextSort(sort, header.column.id))}
-                        className="inline-flex items-center gap-1 font-medium hover:text-fg"
+                        className="inline-flex items-center gap-1 font-semibold hover:underline"
                       >
                         {flexRender(header.column.columnDef.header, header.getContext())}
                         {sorted === 'asc' ? (
@@ -506,9 +512,11 @@ export function DataTable<T>({
               className={cn(
                 'group/row border-b border-divider last:border-b-0',
                 // The order just seen: the row's tone with the accent bar at its start, as is the row the keyboard is on.
-                openRow === row.id ? 'bg-selected [&>td:first-child]:shadow-[inset_3px_0_0_var(--vet-accent)]' : 'hover:bg-selected',
+                openRow === row.id ? 'bg-chosen [&>td:first-child]:shadow-[inset_3px_0_0_var(--vet-accent)]' : 'hover:bg-selected',
                 rowOpens &&
                   'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring focus-visible:bg-selected focus-visible:[&>td:first-child]:shadow-[inset_3px_0_0_var(--vet-accent)]',
+                // A ticked row is pink, so the choice is still seen when the table is scrolled sideways.
+                row.getIsSelected() && 'bg-accent-soft hover:bg-accent-soft',
                 rowClassName?.(row.original),
               )}
             >
@@ -516,7 +524,7 @@ export function DataTable<T>({
                 // The whole cell is the checkbox's: a click beside the box chooses the row, it does not open it.
                 <td
                   data-control=""
-                  className={cn('px-3.5', rowPadding, rowOpens && 'cursor-default')}
+                  className={cn('px-4', rowPadding, rowOpens && 'cursor-default')}
                   // Shift with a click would also mark the text between the two rows.
                   onMouseDown={(event) => {
                     if (event.shiftKey) event.preventDefault()
@@ -544,12 +552,12 @@ export function DataTable<T>({
                 <td
                   key={cell.id}
                   className={cn(
-                    cell.column.columnDef.meta?.tight ? 'px-2' : 'px-3.5',
+                    cell.column.columnDef.meta?.tight ? 'px-2' : 'px-4',
                     rowPadding,
                     // A cell of no width of its own in a table as wide as its box takes what is left, and no more.
                     cell.column.columnDef.meta?.grow && 'w-full max-w-0',
                     cell.column.columnDef.meta?.sticky &&
-                      cn(stays, 'bg-surface group-hover/row:bg-selected group-focus-visible/row:bg-selected group-data-[open=true]/row:bg-selected'),
+                      cn(stays, 'bg-surface group-hover/row:bg-selected group-focus-visible/row:bg-selected group-data-[open=true]/row:bg-chosen'),
                   )}
                 >
                   {index === 0 && onOpenRow && !cell.column.columnDef.meta?.selfOpens ? (

@@ -41,7 +41,7 @@ describe('ChangeBlock', () => {
     const old = row.querySelector('del') as HTMLElement
     const now = row.querySelector('strong') as HTMLElement
     expect(old.textContent).toBe('1')
-    expect(old.className).toContain('text-muted')
+    expect(old.className).toContain('text-secondary')
     expect(old.className).not.toMatch(/text-xs/)
     expect(now.textContent).toBe('4')
     expect(now.className).toContain('font-semibold')
@@ -59,7 +59,7 @@ describe('ChangeBlock', () => {
     expect(row.getAttribute('data-tone')).toBe('none')
     expect(row.textContent).toBe('Số lượng2 · giữ nguyên')
     expect(row.querySelector('del, strong')).toBeNull()
-    expect(within(row).getByText(/^2/).className).toContain('text-muted')
+    expect(within(row).getByText(/^2/).className).toContain('text-secondary')
   })
 
   it('marks only the highlighted parts of a changed value', () => {

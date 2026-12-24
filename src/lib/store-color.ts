@@ -22,7 +22,7 @@ const OVERRIDES: Record<string, number> = {
   YALLMARK: 11,
 }
 
-/** The code as a key: upper case, no spaces around it. Tones and display names are looked up by it, whatever the case. */
+/** The code as a key: upper case, no spaces around it. Display names are looked up by it, whatever the case. */
 export const storeKey = (code: string): string => code.trim().toUpperCase()
 
 /**

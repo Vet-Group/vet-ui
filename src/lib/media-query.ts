@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-/** Breakpoints of the prototype (PRD 7.2): mobile at 820px, mid at 1180px. */
+/** Breakpoints: a phone or an upright tablet is 820px and below, mid at 1180px. */
 export const MOBILE_QUERY = '(max-width: 820px)'
 export const MID_QUERY = '(max-width: 1180px)'
 /** Below 1024px a row of the order page keeps two buttons in sight and folds the rest into "⋯". */

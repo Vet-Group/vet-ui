@@ -3,12 +3,12 @@ import type { HTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
 
 /**
- * Status tags of PRD 7.2: a 12px pill on a soft tone, with no line except `line` (a plain fact, such as a store).
+ * Status tags (V5.1 F3): 12px medium words with 4px and 8px around them and 4px corners, on a soft tone, with no line except `line` (a plain fact, such as a store).
  * critical, blocked and attention are the three severities (red is only for real danger); danger, warn and neutral are
  * the same colours under their older names.
  */
 const badge = cva(
-  'inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-pill border border-transparent px-2 py-px text-[12px] font-medium',
+  'inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-sm px-2 py-1 text-xs leading-4.5 font-medium',
   {
     variants: {
       tone: {
@@ -21,7 +21,7 @@ const badge = cva(
         info: 'bg-info-bg text-info',
         review: 'bg-review-bg text-review',
         neutral: 'bg-neutral-bg text-neutral',
-        line: 'border-line bg-transparent text-fg',
+        line: 'bg-transparent text-heading shadow-[inset_0_0_0_1px_var(--color-line)]',
       },
     },
     defaultVariants: { tone: 'neutral' },

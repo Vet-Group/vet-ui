@@ -1,6 +1,10 @@
 /** Where a person signs in again; it returns to the workspace afterwards. */
 export const LOGIN_URL = '/login?redirect-to=/workspace'
 
+/** The form that asks for something (Góp ý), with the page the person is on: "Gửi đề nghị" of a screen they may not see. */
+export const requestUrl = (): string =>
+  `/workspace/feedback?from=${encodeURIComponent((window.location.pathname + window.location.search).replace(/^\/workspace/, '') || '/')}`
+
 /** Where the realtime server of this site listens. `port` is set only on a developer bench, where it is not the page's port. */
 export interface SocketTarget {
   site: string

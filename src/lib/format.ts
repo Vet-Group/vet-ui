@@ -1,17 +1,21 @@
-/** Vietnamese presentation helpers (UX-07): vi-VN numbers, Asia/Ho_Chi_Minh time, one way to write each currency. */
+/** Vietnamese presentation helpers (UX-07): vi-VN numbers, Asia/Ho_Chi_Minh time, money the way design principles V5 write it (TN-11). */
 
 export const TIME_ZONE = 'Asia/Ho_Chi_Minh'
 const VN_OFFSET = '+07:00'
 
 const number = new Intl.NumberFormat('vi-VN')
-const decimals = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-// US dollars are written the US way, with the sign first: "$1,234.50".
-const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+// signDisplay: an amount that rounds to 0 is "0.00", never "-0.00".
+const cents = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'negative' })
+const dong = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0, signDisplay: 'negative' })
 
 export const formatNumber = (value: number): string => number.format(value)
-/** VND as people write it: a whole number with thousands marks and "₫". */
-export const formatVnd = (value: number): string => `${number.format(Math.round(value))} ₫`
-export const formatUsd = (value: number): string => usd.format(value)
+/** "1.234.000 ₫": a whole number of dong (TN-11.2). */
+export const formatVnd = (value: number): string => `${dong.format(value)} ₫`
+/** "$1,234.50", a minus before the sign: "-$12.00" (TN-11.1). */
+export const formatUsd = (value: number): string => `$${cents.format(value)}`.replace('$-', '-$')
+/** An amount with no currency beside it, for a table whose head names the currency once: "1,234.50", dong "1.234.000". */
+export const formatAmount = (value: number, currency: string | null = 'USD'): string =>
+  ((currency || 'USD').toUpperCase() === 'VND' ? dong : cents).format(value)
 
 /** Frappe sends datetimes as naive strings in the site time zone, which is Asia/Ho_Chi_Minh. */
 export function parseServerDatetime(value: string): Date {
@@ -29,10 +33,8 @@ const dateTimeWithYear = new Intl.DateTimeFormat('vi-VN', {
   hourCycle: 'h23',
 })
 
-/** "05/10/2026 14:30 giờ VN". */
-export function formatServerDatetime(value: string): string {
-  return `${formatServerDayTime(value)} giờ VN`
-}
+/** "05/10/2026 14:30 giờ VN": a day with its year and a 24 hour clock, and the zone it is in. */
+export const formatServerDatetime = (value: string): string => `${formatServerDayTime(value)} giờ VN`
 
 /** "05/10/2026 14:30" in Vietnam time, under a heading that names the zone. */
 export function formatServerDayTime(value: string): string {
@@ -41,14 +43,25 @@ export function formatServerDayTime(value: string): string {
   return `${part('day')}/${part('month')}/${part('year')} ${part('hour')}:${part('minute')}`
 }
 
+/**
+ * A moment as a person reads it (TN-11.6): "vừa xong", "35 phút trước", "3 giờ trước" within the last 24 hours, else
+ * "05/10/2026 14:30"; a moment ahead (a deadline) is always written in full. Put the full moment in a `title` beside it.
+ */
+export function formatMoment(value: string, now: Date = new Date()): string {
+  const minutes = Math.floor((now.getTime() - parseServerDatetime(value).getTime()) / 60_000)
+  if (minutes < 0 || minutes >= 24 * 60 || Number.isNaN(minutes)) return formatServerDayTime(value)
+  if (minutes < 1) return 'vừa xong'
+  return minutes < 60 ? `${minutes} phút trước` : `${Math.floor(minutes / 60)} giờ trước`
+}
+
 /** Ngày đặt của đơn hiển thị theo giờ US cố định GMT-8 (IANA `Etc/GMT+8` đảo dấu, không theo DST). */
 export const US_TIME_ZONE = 'Etc/GMT+8'
 
 const usDateTime = new Intl.DateTimeFormat('vi-VN', {
   timeZone: US_TIME_ZONE,
-  year: 'numeric',
   day: '2-digit',
   month: '2-digit',
+  year: 'numeric',
   hour: '2-digit',
   minute: '2-digit',
   hourCycle: 'h23',
@@ -156,15 +169,17 @@ export const formatPercent = (value: number | null): string => (value === null ?
 /** "2,5 giờ" for hours the server rounded to one decimal; a dash when there is no value. */
 export const formatHours = (value: number | null): string => (value === null ? '—' : `${oneDecimal.format(value)} giờ`)
 
+const decimals = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'negative' })
+
 /**
  * Money of an order, in the currency of its channel. An amount with no currency code is shown as such: it is not
  * guessed to be dollars.
  */
 export function formatMoney(value: number, currency: string | null): string {
-  const code = currency?.toUpperCase()
-  if (!code) return `${decimals.format(value)} (chưa rõ loại tiền)`
-  if (code === 'VND') return formatVnd(value)
-  return code === 'USD' ? formatUsd(value) : `${decimals.format(value)} ${code}`
+  if (!currency) return `${decimals.format(value)} (chưa rõ loại tiền)`
+  const code = currency.toUpperCase()
+  if (code === 'USD') return formatUsd(value)
+  return code === 'VND' ? formatVnd(value) : `${decimals.format(value)} ${code}`
 }
 
 /** How long ago a server datetime was: "35 phút", "5 giờ", "2 ngày 4 giờ". Never negative. */

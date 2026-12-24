@@ -46,7 +46,7 @@ export function SearchBox({
       aria-label={label}
       maxLength={80}
       placeholder={placeholder}
-      className="w-auto min-w-[260px] flex-1 px-3 mobile:min-w-0"
+      className="w-auto min-w-[260px] flex-1 px-3 mobile:min-w-[180px]!"
     />
   )
 }

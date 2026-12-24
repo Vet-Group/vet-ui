@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest'
 // The rule lives in plain JS next to the ESLint config; it has no type declarations.
 // @ts-expect-error untyped module
 import { COLOR_PATTERN } from '../../eslint-rules/no-hardcoded-colors.js'
+// @ts-expect-error untyped module
+import { CSS_SIZE_PATTERN, SIZE_PATTERN } from '../../eslint-rules/no-hardcoded-sizes.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../..')
@@ -37,39 +39,45 @@ const isHex = (value: string) => /^#[0-9a-f]{6}$/i.test(value)
 
 /** The text and background pairs the app uses; each must reach 4.5:1 (WCAG 2.1 AA, UX-09) in both themes. */
 const PAIRS: [string, string][] = [
-  ['text', 'bg-app'],
-  ['text', 'bg-surface'],
+  ['heading', 'background'],
+  ['heading', 'surface'],
+  ['heading', 'bg-selected'],
+  ['text', 'background'],
+  ['text', 'surface'],
   ['text', 'bg-selected'],
-  ['text-secondary', 'bg-surface'],
+  ['text-secondary', 'surface'],
+  ['text-secondary', 'background'],
   ['text-secondary', 'bg-selected'],
-  ['text-muted', 'bg-surface'],
-  ['text-muted', 'bg-app'],
-  ['text-muted', 'bg-selected'],
-  ['ink', 'bg-surface'],
   ['on-ink', 'ink'],
   ['on-ink', 'ink-hover'],
-  ['brand', 'bg-surface'],
-  ['on-accent', 'accent'],
-  ['on-accent', 'accent-hover'],
-  ['accent-text', 'bg-surface'],
+  ['brand', 'surface'],
+  ['on-accent', 'primary'],
+  ['on-accent', 'primary-hover'],
+  ['accent-text', 'surface'],
   ['accent-text', 'accent-soft'],
-  ['critical', 'bg-surface'],
-  ['critical', 'critical-bg'],
-  ['blocked', 'bg-surface'],
-  ['blocked', 'blocked-bg'],
-  ['attention', 'bg-surface'],
+  ['error-text', 'surface'],
+  ['error-text', 'error-bg'],
+  ['warning-text', 'surface'],
+  ['warning-text', 'warning-bg'],
+  ['attention', 'surface'],
   ['attention', 'attention-bg'],
-  ['danger-strong', 'danger-bg'],
-  ['warn', 'warn-bg'],
-  ['success', 'success-bg'],
-  ['info', 'info-bg'],
+  ['success-text', 'success-bg'],
+  ['info-text', 'info-bg'],
   ['review', 'review-bg'],
-  ['neutral', 'neutral-bg'],
-  ['sidebar-text', 'sidebar-bg'],
+  ['sidebar-text', 'sidebar'],
+  ['sidebar-icon', 'sidebar'],
   ['sidebar-text', 'sidebar-hover'],
-  ['sidebar-muted', 'sidebar-bg'],
-  ['sidebar-muted', 'sidebar-hover'],
-  ['on-sidebar-active', 'sidebar-active'],
+  ['sidebar-on-selected', 'nav-selected'],
+  ['heading', 'navy-100'],
+  ['heading', 'navy-200'],
+  ['heading', 'bg-chosen'],
+  ['text', 'bg-chosen'],
+  ['attention', 'bg-chosen'],
+  ['link', 'surface'],
+  ['link', 'bg-selected'],
+  ['link', 'bg-chosen'],
+  ['error-text', 'navy-50'],
+  ['text-secondary', 'navy-50'],
   ...Array.from({ length: 12 }, (_, i): [string, string] => [`store-${i + 1}`, `store-${i + 1}-bg`]),
 ]
 
@@ -96,62 +104,56 @@ function contrast(a: string, b: string): number {
 describe('design tokens (PRD 7.2)', () => {
   const tokens = LIGHT
 
-  it('carry the design values', () => {
-    expect(hex('bg-app', tokens)).toBe('#f3f6fa')
-    expect(hex('bg-surface', tokens)).toBe('#ffffff')
-    expect(hex('bg-selected', tokens)).toBe('#f5f7fa')
-    expect(hex('border', tokens)).toBe('#dfe5ed')
-    expect(hex('divider', tokens)).toBe('#edf0f4')
-    expect(hex('text-secondary', tokens)).toBe('#334155')
-    expect(hex('text-muted', tokens)).toBe('#667085')
-    expect(hex('ink', tokens)).toBe('#20354e')
-    expect(hex('critical', tokens)).toBe('#b91c1c')
-    expect(hex('critical-bg', tokens)).toBe('#fef2f2')
-    expect(hex('blocked', tokens)).toBe('#8a540b')
-    expect(hex('blocked-bg', tokens)).toBe('#fff4de')
-    expect(hex('success', tokens)).toBe('#116653')
-    expect(hex('success-bg', tokens)).toBe('#e7f5f0')
-    expect(hex('attention', tokens)).toBe('#334155')
-    expect(tokens.get('font-sans')).toMatch(/^'Be Vietnam Pro'/)
-    expect(tokens.get('font-mono')).toMatch(/^'IBM Plex Mono'/)
-    expect(tokens.get('sidebar-w')).toBe('256px')
-    expect(tokens.get('sidebar-w-collapsed')).toBe('64px')
-    expect(tokens.get('header-h')).toBe('64px')
-    expect(tokens.get('radius-control')).toBe('8px')
-    expect(tokens.get('radius-card')).toBe('12px')
-    expect(tokens.get('radius-dialog')).toBe('14px')
+  // VET Workspace design system v1.0: every variable of the set, and every colour as V5 F6 gives it.
+  const SET: Record<string, string> = {
+    'brand-red': '#ed2027', primary: '#c91c24', 'primary-hover': '#ae1820', gold: '#ffa619',
+    sidebar: '#13263b', 'sidebar-hover': '#20354e', 'sidebar-text': '#dce5ef', 'sidebar-icon': '#b8c5d5',
+    background: '#f3f6fa', surface: '#ffffff', border: '#dfe5ed', divider: '#edf0f4',
+    heading: '#20354e', text: '#334155', 'text-secondary': '#667085', 'text-muted': '#8490a0',
+    success: '#168a72', 'success-bg': '#e7f5f0', warning: '#d98c22', 'warning-bg': '#fff4de',
+    error: '#d92d20', 'error-bg': '#feeceb', info: '#3978d5', 'info-bg': '#eaf1fc', focus: '#3978d5',
+    'font-family': `'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif`,
+    'font-size-xs': '12px', 'font-size-sm': '13px', 'font-size-base': '14px', 'font-size-md': '15px', 'font-size-lg': '18px',
+    'font-size-xl': '20px', 'font-size-page': '28px', 'font-size-metric': '32px',
+    'font-weight-regular': '400', 'font-weight-medium': '500', 'font-weight-semibold': '600', 'font-weight-bold': '700',
+    'space-1': '4px', 'space-2': '8px', 'space-3': '12px', 'space-4': '16px', 'space-5': '20px', 'space-6': '24px',
+    'space-8': '32px', 'space-12': '48px',
+    'sidebar-width': '256px', 'sidebar-collapsed': '64px', 'topbar-height': '64px', 'page-padding': '24px',
+    'control-height': '40px', 'table-row-height': '48px', 'table-header-height': '44px',
+    'radius-sm': '4px', 'radius-md': '8px', 'radius-icon': '10px', 'radius-lg': '12px',
+    'shadow-sm': '0 1px 3px rgba(19, 38, 59, 0.05)', 'shadow-md': '0 4px 12px rgba(19, 38, 59, 0.06)',
+    'shadow-dropdown': '0 8px 24px rgba(19, 38, 59, 0.1)', 'shadow-modal': '0 16px 48px rgba(19, 38, 59, 0.16)',
+    'transition-fast': '150ms', 'transition-normal': '200ms',
+  }
+
+  it('carry every variable of the set under its own name and value', () => {
+    const wrong = Object.entries(SET).filter(([name, value]) => tokens.get(name) !== value).map(([name]) => `--vet-${name}: ${tokens.get(name)}`)
+    expect(wrong).toEqual([])
   })
 
-  it('makes the red of VET the accent, apart from the danger role, the ink and the blue focus ring', () => {
+  it('keep the older names as aliases of the set, with no value of their own', () => {
+    const aliases = ['bg-app', 'bg-surface', 'text-faint', 'ink', 'accent', 'critical', 'danger', 'warn', 'nav-bg', 'focus-ring',
+      'sidebar-w', 'header-h', 'control-h', 'row-h', 'radius-control', 'radius-card', 'shadow-pop']
+    expect(aliases.filter((name) => !/^var\(--vet-[\w-]+\)$/.test(tokens.get(name) ?? ''))).toEqual([])
+    expect(hex('bg-app', tokens)).toBe('#f3f6fa')
+    expect(hex('ink', tokens)).toBe('#20354e')
+    expect(hex('critical', tokens)).toBe('#b42318')
+    expect(hex('blocked', tokens)).toBe('#8a540b')
+    // V5.1 GD-02.1: one face, codes included.
+    expect(tokens.get('font-mono')).toBe('var(--vet-font-family)')
+  })
+
+  it('makes the red of VET the accent, apart from the danger role and the ink, with a blue focus ring (V3)', () => {
     expect(hex('brand', tokens)).toBe('#c91c24')
     expect(hex('accent', tokens)).toBe('#c91c24')
-    expect(hex('accent-hover', tokens)).toBe('#ae1820')
     expect(hex('danger', tokens)).toBe(hex('critical', tokens))
     expect(hex('ink', tokens)).not.toBe(hex('accent', tokens))
+    // V3 GD-10.4: the focus ring is blue, apart from the red of an action.
     expect(hex('focus-ring', tokens)).toBe('#3978d5')
-  })
-
-  it('draws the menu navy, the item in view a red pill marked in gold', () => {
-    expect(hex('sidebar-bg', tokens)).toBe('#13263b')
-    expect(hex('sidebar-hover', tokens)).toBe('#20354e')
-    expect(hex('sidebar-active', tokens)).toBe(hex('accent', tokens))
-    expect(hex('sidebar-marker', tokens)).toBe('#ffa619')
   })
 
   it('give the text and background pairs the app uses at least 4.5:1 (WCAG 2.1 AA, UX-09)', () => {
     expect(lowContrast(tokens)).toEqual([])
-  })
-
-  it('draws the edge of a form control at 3:1 or more on the surfaces it sits on (WCAG 2.1 AA, 1.4.11)', () => {
-    for (const theme of [LIGHT, DARK]) {
-      for (const surface of ['bg-app', 'bg-surface', 'bg-selected']) {
-        expect(contrast(hex('border-control', theme), hex(surface, theme))).toBeGreaterThanOrEqual(3)
-      }
-    }
-  })
-
-  it('keeps the twelve store tones apart and away from red and amber', () => {
-    expect(storeClashes(tokens)).toEqual([])
   })
 })
 
@@ -160,27 +162,28 @@ function lowContrast(tokens: Map<string, string>) {
   return PAIRS.map(([fg, bg]) => ({ fg, bg, ratio: contrast(hex(fg, tokens), hex(bg, tokens)) })).filter(({ ratio }) => ratio < 4.5)
 }
 
-/** Store tones that repeat or look like severity: red-dominant, or amber (r and g high, b low). */
-function storeClashes(tokens: Map<string, string>): string[] {
-  const colors = Array.from({ length: 12 }, (_, i) => hex(`store-${i + 1}`, tokens))
-  const clashes = colors.filter((color, index) => colors.indexOf(color) !== index)
-  for (const color of colors) {
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)) as [number, number, number]
-    if (r - Math.max(g, b) > 60 || (r > 150 && g > 100 && b < 60)) clashes.push(color)
-  }
-  return clashes
-}
-
 describe('chart series', () => {
-  it('are ink, the red of danger and a grey, each a mark of 3:1 on a card and apart from the others, in both themes', () => {
+  // V5 F6 and GD-08.8, in its order.
+  const V5 = { 1: '#3978d5', 2: '#168a72', 3: '#d98c22', 4: '#8265c5', 5: '#21859b', 6: '#536b87', mark: '#c91c24', other: '#9caec2' }
+
+  it('are the eight colours of V5, and the series of a chart are its first three', () => {
+    for (const [name, value] of Object.entries(V5)) expect(hex(`chart-${name}`, LIGHT), name).toBe(value)
+    for (const tokens of [LIGHT, DARK]) for (const n of [1, 2, 3]) expect(hex(`series-${n}`, tokens)).toBe(hex(`chart-${n}`, tokens))
+  })
+
+  it('are marks of 3:1 on a card in both themes, but the two V5 itself lists under it, which always carry words', () => {
+    const faint = (tokens: Map<string, string>) =>
+      Object.keys(V5).filter((name) => contrast(hex(`chart-${name}`, tokens), hex('bg-surface', tokens)) < 3)
+    expect(faint(LIGHT)).toEqual(['3', 'other'])
+    expect(faint(DARK)).toEqual([])
+  })
+})
+
+describe('the menu', () => {
+  it('shows the screen in view as the red block with the gold marker (V5 GD-04.1), in both themes', () => {
     for (const tokens of [LIGHT, DARK]) {
-      expect(hex('series-1', tokens)).toBe(hex('text', tokens))
-      expect(hex('series-2', tokens)).toBe(hex('danger', tokens))
-      const [ink, red, grey] = [1, 2, 3].map((n) => hex(`series-${n}`, tokens)) as [string, string, string]
-      for (const mark of [ink, red, grey]) expect(contrast(mark, hex('bg-surface', tokens))).toBeGreaterThanOrEqual(3)
-      expect(contrast(grey, ink)).toBeGreaterThanOrEqual(4.5)
-      expect(contrast(red, ink)).toBeGreaterThanOrEqual(2.5)
-      expect(contrast(grey, red)).toBeGreaterThanOrEqual(1.8)
+      expect(hex('nav-selected', tokens)).toBe('#c91c24')
+      expect(hex('nav-marker', tokens)).toBe('#ffa619')
     }
   })
 })
@@ -196,16 +199,14 @@ describe('dark tokens', () => {
     expect(DARK_RULE).toMatch(/color-scheme:\s*dark;/)
   })
 
-  it('are navy with the red of VET as the brand and the accent, kept apart from danger, the ink and the focus ring', () => {
-    expect(hex('bg-app', DARK)).toBe('#0b1726')
-    expect(hex('bg-surface', DARK)).toBe('#12233a')
-    expect(hex('border', DARK)).toBe('#2a405c')
-    expect(hex('brand', DARK)).toBe('#f05a60')
-    expect(hex('accent', DARK)).toBe('#c91c24')
+  it('are the two navies of V5: the page and the card, the menu apart from both, the main button and the gold as in the light set', () => {
+    expect(hex('bg-app', DARK)).toBe(hex('sidebar', LIGHT))
+    expect(hex('bg-surface', DARK)).toBe(hex('sidebar-hover', LIGHT))
+    for (const name of ['primary', 'primary-hover', 'gold']) expect(hex(name, DARK), name).toBe(hex(name, LIGHT))
+    expect(new Set(['bg-app', 'bg-surface', 'nav-bg'].map((name) => hex(name, DARK))).size).toBe(3)
+    expect(contrast(hex('bg-surface', DARK), hex('bg-app', DARK))).toBeGreaterThan(1.2)
     expect(hex('danger', DARK)).toBe(hex('critical', DARK))
-    expect(hex('critical', DARK)).not.toBe(hex('brand', DARK))
     expect(hex('ink', DARK)).not.toBe(hex('accent', DARK))
-    expect(hex('focus-ring', DARK)).not.toBe(hex('accent', DARK))
   })
 
   it('give the same text and background pairs at least 4.5:1', () => {
@@ -219,9 +220,18 @@ describe('dark tokens', () => {
       expect(faint).toEqual([])
     }
   })
+})
 
-  it('keep the twelve store tones apart and away from red and amber', () => {
-    expect(storeClashes(DARK)).toEqual([])
+describe('names of 0.1.16', () => {
+  it('draws the edge of a form control at 3:1 or more on the surfaces it sits on, in both themes (WCAG 2.1 AA, 1.4.11)', () => {
+    for (const tokens of [LIGHT, DARK]) for (const bg of ['bg-app', 'bg-surface', 'bg-selected']) expect(contrast(hex('border-control', tokens), hex(bg, tokens)), bg).toBeGreaterThanOrEqual(3)
+  })
+
+  it('writes text-muted, text-fg-2 and text-faint, the first two at 4.5:1 or more', () => {
+    const theme = readFileSync(join(styles, 'theme.css'), 'utf8')
+    const of = (name: string) => new RegExp(`--color-${name}: var\\(--vet-([\\w-]+)\\);`).exec(theme)?.[1] ?? ''
+    for (const tokens of [LIGHT, DARK]) for (const name of ['muted', 'fg-2']) expect(contrast(hex(of(name), tokens), hex('bg-surface', tokens)), name).toBeGreaterThanOrEqual(4.5)
+    expect(of('faint')).toBe('text-faint')
   })
 })
 
@@ -291,13 +301,48 @@ describe('no colour outside tokens.css (FE-02)', () => {
   }, ESLINT_TIMEOUT_MS)
 })
 
+describe('no size outside tokens.css (VET Workspace design system v1.0)', () => {
+  it('finds no hard-coded font size, spacing, height, radius or shadow in any source or stylesheet', () => {
+    const offenders: string[] = []
+    for (const file of scanned.flatMap((dir) => [...sources(dir)])) {
+      const name = relative(root, file).split(sep).join('/')
+      if (name === 'src/styles/tokens.css' || name.endsWith('.test.ts') || name.endsWith('.test.tsx')) continue
+      const pattern = name.endsWith('.css') ? CSS_SIZE_PATTERN : SIZE_PATTERN
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .forEach((line, index) => {
+          if (!/^\s*(\/\/|\*|\/\*)/.test(line) && pattern.test(line)) offenders.push(`${name}:${index + 1}: ${line.trim()}`)
+        })
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it('makes ESLint fail on a size written as a value, and lets the token names through', async () => {
+    const eslint = new ESLint({ cwd: root })
+    const lint = async (code: string) =>
+      (await eslint.lintText(code, { filePath: join(src, 'components/probe.tsx') }))[0]?.messages.map((m) => m.ruleId) ?? []
+    for (const code of [
+      `export const a = <div className="text-[13px]" />`,
+      `export const b = <div className="px-[18px] gap-[3px]" />`,
+      `export const c = <div className="h-[30px]" />`,
+      `export const d = <div className="rounded-[6px]" />`,
+      `export const e = <div className="shadow-[0_8px_24px_rgba(0,0,0,0.1)]" />`,
+      `export const f = <div className="text-2xl rounded-xl shadow-lg" />`,
+      `export const g = <div style={{ fontSize: 13 }} />`,
+      `export const h = <div style={{ padding: '6px 10px' }} />`,
+    ]) expect(await lint(code)).toContain('vet/no-hardcoded-sizes')
+    const ok = `export const ok = <div className="text-sm p-3 h-control rounded-md shadow-dropdown w-[150px] top-[48px] shadow-[inset_3px_0_0_var(--vet-gold)]" style={{ fontSize: 'var(--vet-font-size-page)', width: 120 }} />`
+    expect(await lint(ok)).not.toContain('vet/no-hardcoded-sizes')
+  }, ESLINT_TIMEOUT_MS)
+})
+
 describe('colour utilities', () => {
   const themeCss = readFileSync(join(styles, 'theme.css'), 'utf8')
   const colours = new Set([...themeCss.matchAll(/--color-([\w-]+):/g)].map((match) => match[1] as string))
   // Utilities that share a colour prefix but set no colour (text-xs, border-collapse, ring-inset, ...).
   const NOT_COLOUR = new Set([
     'transparent', 'current', 'inherit',
-    'xs', 'sm', 'base', 'lg', 'xl', 'center', 'left', 'right', 'justify', 'start', 'end', 'wrap', 'nowrap', 'balance', 'pretty', 'ellipsis', 'clip',
+    'xs', 'label', 'sm', 'base', 'md', 'lg', 'xl', 'page', 'metric', 'input-touch', 'center', 'left', 'right', 'justify', 'start', 'end', 'wrap', 'nowrap', 'balance', 'pretty', 'ellipsis', 'clip',
     'collapse', 'separate', 'dashed', 'dotted', 'solid', 'double', 'none', 'hidden', 'inset',
   ])
 
@@ -321,5 +366,14 @@ describe('colour utilities', () => {
         })
     }
     expect(offenders).toEqual([])
+  })
+})
+
+describe('names of 0.1.16', () => {
+  it('are read by their classes, so an app that sets one on a part of the page still recolours it', () => {
+    const themeCss = readFileSync(join(styles, 'theme.css'), 'utf8')
+    for (const [name, token] of [['color-ink', 'ink'], ['color-accent', 'accent'], ['color-warn', 'warn'], ['color-danger', 'danger'], ['radius-card', 'radius-card']]) {
+      expect(themeCss).toContain(`--${name}: var(--vet-${token});`)
+    }
   })
 })

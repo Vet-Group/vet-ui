@@ -80,7 +80,7 @@ export function DateRangePicker({
     }
   }
   return (
-    <div className="flex min-w-0 text-[13px] mobile:flex-col">
+    <div className="flex min-w-0 text-sm mobile:flex-col">
       <div
         role="group"
         aria-label="Chọn nhanh"
@@ -98,7 +98,7 @@ export function DateRangePicker({
               className={cn(
                 'flex min-h-8 items-center justify-between gap-2 rounded-control px-2.5 text-left disabled:cursor-not-allowed disabled:opacity-40',
                 'mobile:min-h-10 mobile:rounded-pill mobile:border mobile:border-line',
-                on ? 'bg-selected font-semibold text-fg mobile:border-fg' : 'text-fg-2 hover:bg-selected hover:text-fg',
+                on ? 'bg-selected font-semibold text-heading mobile:border-heading' : 'text-fg hover:bg-selected hover:text-heading',
               )}
             >
               {preset.label}
@@ -109,7 +109,7 @@ export function DateRangePicker({
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-col gap-2 p-3">
-          {note ? <p className="m-0 text-[13px] text-fg-2">{note}</p> : null}
+          {note ? <p className="m-0 text-sm text-fg">{note}</p> : null}
           <div className="flex items-center justify-between gap-2">
             <Button size="icon" variant="ghost" aria-label="Xem tháng trước" onClick={() => setMonth(shiftMonth(month, -1))}>
               <ChevronLeft className="size-4" aria-hidden />
@@ -129,7 +129,7 @@ export function DateRangePicker({
           </div>
           <div className="grid grid-cols-7 gap-y-0.5 text-center" onMouseLeave={() => setHover('')}>
             {WEEKDAYS.map((weekday) => (
-              <span key={weekday} aria-hidden className="py-1 text-[12px] font-medium text-muted">
+              <span key={weekday} aria-hidden className="py-1 text-xs font-medium text-secondary">
                 {weekday}
               </span>
             ))}
@@ -149,8 +149,8 @@ export function DateRangePicker({
                   onMouseEnter={() => setHover(day)}
                   className={cn(
                     'h-9 min-w-9 rounded-control tabular-nums mobile:h-10',
-                    'disabled:cursor-not-allowed disabled:text-muted disabled:opacity-40',
-                    edge ? 'bg-accent font-semibold text-on-accent' : inside ? 'rounded-none bg-accent-soft text-fg' : 'hover:bg-selected',
+                    'disabled:cursor-not-allowed disabled:text-secondary disabled:opacity-40',
+                    edge ? 'bg-accent font-semibold text-on-accent' : inside ? 'rounded-none bg-accent-soft text-heading' : 'hover:bg-selected',
                     day === today && !edge && 'font-semibold text-accent-text underline underline-offset-4',
                   )}
                 >
@@ -162,7 +162,7 @@ export function DateRangePicker({
         </div>
         <div className="mt-auto flex items-center justify-end gap-2 border-t border-divider px-3 py-2.5">
           {maxDays !== undefined ? (
-            <span className={cn('mr-auto text-[13px]', start && tooLong(picked) ? 'text-danger' : 'text-fg-2')}>{`Tối đa ${maxDays} ngày`}</span>
+            <span className={cn('mr-auto text-sm', start && tooLong(picked) ? 'text-danger' : 'text-fg')}>{`Tối đa ${maxDays} ngày`}</span>
           ) : null}
           <Button size="sm" variant="ghost" className="mobile:h-10" onClick={() => onChange({ from: '', to: '' })}>
             Xoá
