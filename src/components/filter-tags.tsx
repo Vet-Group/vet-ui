@@ -23,13 +23,13 @@ export function FilterTags({ tags, onClearAll, className }: { tags: FilterChip[]
   return (
     <div role="group" aria-label="Lọc đang bật" className={cn('flex flex-wrap items-center gap-1.5', className)}>
       {tags.map((tag) => (
-        <span key={tag.key} className="inline-flex min-h-8 max-w-full items-center gap-1 rounded-pill border border-line bg-surface pr-1 pl-2.5 text-[13px] text-fg-2 mobile:min-h-10">
+        <span key={tag.key} className="inline-flex min-h-8 max-w-full items-center gap-1 rounded-pill border border-line bg-surface pr-1 pl-2.5 text-sm text-fg mobile:min-h-10">
           <span className="truncate">{tag.label}</span>
           <button
             type="button"
             aria-label={`Bỏ lọc ${tag.label}`}
             onClick={tag.onRemove}
-            className="grid size-6 shrink-0 place-items-center rounded-full text-muted hover:bg-selected hover:text-fg mobile:size-8"
+            className="grid size-6 shrink-0 place-items-center rounded-full text-secondary hover:bg-selected hover:text-heading mobile:size-8"
           >
             <X className="size-3.5" aria-hidden />
           </button>

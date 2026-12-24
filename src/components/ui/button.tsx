@@ -5,17 +5,20 @@ import type { ButtonHTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
 
 const ACCENT = 'border border-accent bg-accent text-on-accent hover:border-accent-hover hover:bg-accent-hover'
-const INK = 'border border-ink bg-ink text-on-ink hover:border-ink-hover hover:bg-ink-hover'
-const PLAIN = 'border border-line bg-surface text-fg hover:bg-selected'
-const DANGER = 'border border-line bg-surface text-danger-strong hover:border-danger-line hover:bg-danger-bg'
+// What is chosen, and the action of a small panel: the ground of information under dark words.
+const INK = 'border border-navy-100 bg-navy-100 font-semibold text-heading hover:border-navy-200 hover:bg-navy-200'
+const PLAIN = 'border border-control-line bg-surface text-heading hover:bg-selected'
+const DANGER = 'border border-danger-bg bg-danger-bg text-danger-strong hover:border-danger-line'
+const QUIET = 'border border-transparent bg-transparent text-link hover:text-link hover:underline'
 
 /**
  * Buttons of the Workspace: 8px corners, a thin line, no shadow. `primary` (also `accent`, and `default` in the names of
  * shadcn/ui) is the red of VET for the one action a screen or a dialog leads to; `ink` is a chosen option of a toggle;
- * `secondary` the rest; `ghost` a quiet one; `danger` the one that destroys.
+ * `secondary` the rest; `ghost` words in the colour of a link, for a light action; `danger` the one that destroys, on a pale
+ * red, never a solid one (GD-05.6).
  */
 const button = cva(
-  'inline-flex max-w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-control font-medium transition-colors [&_svg]:pointer-events-none [&_svg]:shrink-0 hover:no-underline disabled:cursor-not-allowed disabled:opacity-50',
+  'inline-flex max-w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-control font-medium transition-colors [&_svg]:pointer-events-none [&_svg]:shrink-0 disabled:cursor-not-allowed disabled:border-divider disabled:bg-divider disabled:text-fg disabled:no-underline',
   {
     variants: {
       variant: {
@@ -23,7 +26,7 @@ const button = cva(
         primary: ACCENT,
         ink: INK,
         secondary: PLAIN,
-        ghost: 'border border-transparent bg-transparent text-fg-2 hover:bg-selected hover:text-fg',
+        ghost: QUIET,
         danger: DANGER,
         // The names of shadcn/ui, used by the order page: the main action, the others, and the one that destroys.
         default: ACCENT,
@@ -31,46 +34,45 @@ const button = cva(
         destructive: DANGER,
       },
       size: {
-        sm: 'h-[30px] px-2.5 text-[13px]',
-        md: 'h-9 px-3.5 text-[14px]',
+        // 32px on a desk only; a thumb gets 44px (GD-05.3, TN-15.4).
+        sm: 'h-8 px-3 text-sm mobile:h-control-touch',
+        md: 'h-control px-4 text-sm mobile:h-control-touch',
         // 44px on every screen: a button meant for the thumb.
-        lg: 'h-11 px-[18px] text-[15px]',
-        // 36px on a desk, 44px to touch on a phone.
-        touch: 'h-9 px-3.5 text-[14px] mobile:h-11 mobile:px-4 mobile:text-sm',
-        icon: 'size-9 mobile:size-11',
+        lg: 'h-11 px-4 text-base',
+        // 40px on a desk (V3), 44px to touch on a phone.
+        touch: 'h-control px-4 text-sm leading-5 mobile:h-control-touch mobile:text-base',
+        icon: 'size-control mobile:size-control-touch',
       },
     },
+    compoundVariants: [
+      { variant: 'ghost', size: 'icon', class: 'text-icon hover:bg-selected hover:text-heading hover:no-underline' },
+    ],
     defaultVariants: { variant: 'secondary', size: 'md' },
   },
 )
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof button> {
   asChild?: boolean
-  /** Under way: a spinner over the label, disabled and `aria-busy`, at the same width. Ignored with `asChild`. */
+  /** The action is running: a spinner in the button, which takes no second press (GD-05.4, TN-09.5). */
   loading?: boolean
+  /** The main action of the screen: on a phone it stays at the foot of the window, over the page (V5.1 GD-09). */
+  main?: boolean
 }
 
-// The label stays in the layout and in the name of the button; only its ink goes, so the spinner keeps the colour.
-const BUSY = 'relative [-webkit-text-fill-color:transparent] [&>:not([data-spinner])]:opacity-0'
-
-export function Button({ className, variant, size, asChild, type = 'button', loading, disabled, children, ...props }: ButtonProps) {
+export function Button({ className, variant, size, asChild, type = 'button', loading = false, main = false, disabled, children, ...rest }: ButtonProps) {
+  const props = main ? { ...rest, 'data-main': '' } : rest
+  const classes = cn(button({ variant, size }), variant !== 'ghost' && 'hover:no-underline', className)
   if (asChild) {
     return (
-      <Slot className={cn(button({ variant, size }), className)} {...(disabled === undefined ? {} : { disabled })} {...props}>
+      <Slot className={classes} {...(disabled === undefined ? {} : { disabled })} {...props}>
         {children}
       </Slot>
     )
   }
   return (
-    <button
-      type={type}
-      className={cn(button({ variant, size }), loading && BUSY, className)}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
-      {...props}
-    >
+    <button type={type} className={classes} disabled={disabled || loading} aria-busy={loading || undefined} {...props}>
+      {loading ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
       {children}
-      {loading ? <LoaderCircle data-spinner="" className="absolute inset-0 m-auto size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
     </button>
   )
 }

@@ -34,16 +34,17 @@ describe('DialogContent', () => {
     render(<Opened />)
     const normal = screen.getByRole('dialog', { name: 'Đặt ở AnPrints' })
     expect(normal.className).toContain('left-1/2')
-    expect(normal.className).toContain('w-[min(560px,calc(100vw-32px))]')
+    expect(normal.className).toContain('w-[min(480px,calc(100vw-32px))]')
     cleanup()
 
     render(<Opened size="wide" />)
     const wide = screen.getByRole('dialog', { name: 'Đặt ở AnPrints' })
-    expect(wide.className).toContain('w-[min(880px,calc(100vw-32px))]')
+    expect(wide.className).toContain('w-[min(640px,calc(100vw-32px))]')
     expect(wide.className).toContain('max-h-[90dvh]')
-    // Almost the whole screen on a phone.
-    expect(wide.className).toContain('mobile:w-[calc(100vw-16px)]')
-    expect(wide.className).not.toContain('w-[min(560px')
+    // From the foot of the screen and as wide as it on a phone (V5.1 F3).
+    expect(wide.className).toContain('mobile:bottom-0')
+    expect(wide.className).toContain('mobile:w-full')
+    expect(wide.className).not.toContain('w-[min(480px')
   })
 
   it('keeps its buttons at the bottom, and closes with Escape', async () => {

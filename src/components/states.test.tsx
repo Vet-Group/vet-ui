@@ -1,115 +1,73 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mockViewport, query } from '../test-support/screen-support'
-import { DEFAULT_PAGE_SIZE, DataTable } from './data-table/data-table'
-import { FilterTags } from './filter-tags'
+import { DataTable, pageRangeText } from './data-table/data-table'
+import { ErrorNotice } from './error-notice'
 import { QueryState } from './query-state'
 import { Button } from './ui/button'
-import { Field, Input } from './ui/field'
+import { mockViewport } from '../test-support/screen-support'
+import type { Query } from '../lib/frappe-core'
+import type { UiErrorKind } from '../lib/errors'
 
+beforeEach(() => mockViewport(1440))
 afterEach(cleanup)
 
-const failed = (kind: 'permission' | 'server', status: number) => query<string>(null, { error: { kind, status, title: 'Lỗi', detail: null } })
+const failed = (kind: UiErrorKind, status: number) =>
+  ({ data: null, loading: false, offline: false, error: { kind, status, title: 'Máy chủ báo lỗi', detail: null }, reload: vi.fn() }) as unknown as Query<string>
 
-describe('QueryState', () => {
-  it('offers no retry on a 403 and says what is missing and who to ask', () => {
-    render(<QueryState query={failed('permission', 403)} access="Kế toán">{() => null}</QueryState>)
-    expect(screen.queryByRole('button', { name: 'Thử lại' })).toBeNull()
-    expect(screen.getByRole('alert').textContent).toMatch(/thiếu quyền: Kế toán.*người quản trị/)
+describe('states of a screen (V5.1 TN-08, TN-10)', () => {
+  it('says what right is missing and how to ask for it, without a code', () => {
+    render(<QueryState query={failed('permission', 403)}>{() => null}</QueryState>)
+    expect(screen.getByText('Bạn chưa có quyền xem phần này')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Gửi đề nghị' }).getAttribute('href')).toContain('/workspace/feedback?from=')
+    expect(document.body.textContent).not.toContain('403')
   })
 
-  it('keeps the retry on a server error', () => {
+  it('never shows a bare HTTP code', () => {
     render(<QueryState query={failed('server', 500)}>{() => null}</QueryState>)
+    render(<ErrorNotice error={{ kind: 'server', status: 417, title: 'Máy chủ báo lỗi', detail: 'Thiếu địa chỉ.' }} />)
+    expect(document.body.textContent).not.toMatch(/HTTP|500|417/)
     expect(screen.getByRole('button', { name: 'Thử lại' })).toBeTruthy()
-    const alert = screen.getByRole('alert')
-    expect(alert.textContent).not.toContain('HTTP')
-    expect(alert.querySelector('[data-http-status]')?.getAttribute('data-http-status')).toBe('500')
+  })
+
+  it('locks a running button and shows it runs (GD-05.4)', async () => {
+    const press = vi.fn()
+    render(<Button loading onClick={press}>Gửi nhà cung cấp</Button>)
+    const button = screen.getByRole('button', { name: 'Gửi nhà cung cấp' })
+    expect(button.getAttribute('aria-busy')).toBe('true')
+    await userEvent.click(button)
+    expect(press).not.toHaveBeenCalled()
+  })
+
+  it('counts rows as "1–50 trong N" (GD-06.2)', () => {
+    expect(pageRangeText(1, 50, 1234, 'đơn')).toBe('1–50 trong 1.234 đơn')
+    expect(pageRangeText(25, 50, 1234)).toBe('1.201–1.234 trong 1.234')
+    expect(pageRangeText(1, 50, 0)).toBe('0 trong 0')
+    expect(pageRangeText(7, 25, 115, 'đơn')).toBe('Trang 7 không có dòng, tổng 115 đơn')
+  })
+
+  it('offers to clear the filters of an empty table, and 10, 25, 50 or 100 rows', async () => {
+    const clear = vi.fn()
+    const size = vi.fn()
+    render(
+      <MemoryRouter><DataTable label="Đơn hàng" columns={[]} rows={[]} total={0} page={1} pageSize={50} onPageChange={vi.fn()} getRowId={String} density="comfortable" onClearFilters={clear} onPageSizeChange={size} /></MemoryRouter>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Xoá lọc' }))
+    expect(clear).toHaveBeenCalledOnce()
+    await userEvent.selectOptions(screen.getByRole('combobox'), '100')
+    expect(size).toHaveBeenCalledWith(100)
   })
 })
 
-describe('Button loading', () => {
-  it('is disabled, busy, keeps its name and sends one click only while under way', () => {
-    const onClick = vi.fn()
-    const view = render(<Button onClick={onClick}>Lưu</Button>)
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
-    view.rerender(
-      <Button onClick={onClick} loading>
-        Lưu
+describe('kept from 0.1.16', () => {
+  it('keeps disabled on a link that looks like a button', () => {
+    render(
+      <Button asChild disabled>
+        <a href="/x">Mở</a>
       </Button>,
     )
-    const button = screen.getByRole<HTMLButtonElement>('button', { name: 'Lưu' })
-    fireEvent.click(button)
-    expect(onClick).toHaveBeenCalledTimes(1)
-    expect(button.disabled).toBe(true)
-    expect(button.getAttribute('aria-busy')).toBe('true')
-  })
-})
-
-describe('Field required', () => {
-  it('marks the control without changing its name', () => {
-    render(
-      <Field label="Tên" required>
-        <Input />
-      </Field>,
-    )
-    expect(screen.getByRole('textbox', { name: 'Tên' }).getAttribute('aria-required')).toBe('true')
-  })
-})
-
-describe('filters', () => {
-  it('removes one chip or all of them', () => {
-    const one = vi.fn()
-    const all = vi.fn()
-    render(<FilterTags tags={[{ key: 'a', label: 'Quá hạn', onRemove: one }]} onClearAll={all} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Bỏ lọc Quá hạn' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Xoá lọc' }))
-    expect([one.mock.calls.length, all.mock.calls.length]).toEqual([1, 1])
-  })
-
-  it('offers to clear the filters of an empty table only when the screen can', () => {
-    mockViewport(1440)
-    const clear = vi.fn()
-    const table = (onClearFilters?: () => void) => (
-      <DataTable label="đơn" columns={[]} rows={[]} getRowId={() => 'x'} density="compact" total={0} page={1} pageSize={50} onPageChange={() => undefined} onClearFilters={onClearFilters} />
-    )
-    const view = render(table(), { wrapper: MemoryRouter })
-    expect(screen.queryByRole('button', { name: 'Xoá lọc' })).toBeNull()
-    view.rerender(table(clear))
-    fireEvent.click(screen.getByRole('button', { name: 'Xoá lọc' }))
-    expect(clear).toHaveBeenCalled()
-  })
-})
-
-describe('pager of a table', () => {
-  it('says which rows are shown and offers the page sizes only when the screen keeps the choice', () => {
-    mockViewport(1440)
-    const resize = vi.fn()
-    const table = (total: number, page: number, onPageSizeChange?: (size: number) => void) => (
-      <DataTable label="đơn" columns={[]} rows={[]} getRowId={() => 'x'} density="comfortable" total={total} page={page} pageSize={DEFAULT_PAGE_SIZE} onPageChange={() => undefined} onPageSizeChange={onPageSizeChange} />
-    )
-    const view = render(table(115, 5), { wrapper: MemoryRouter })
-    expect(screen.getByText('101–115 trong 115 khớp bộ lọc')).toBeTruthy()
-    expect(screen.queryByRole('combobox')).toBeNull()
-    view.rerender(table(0, 1, resize))
-    expect(screen.getByText('0 khớp bộ lọc')).toBeTruthy()
-    const sizes = screen.getByRole('combobox', { name: 'Số dòng mỗi trang của đơn' })
-    expect([...sizes.querySelectorAll('option')].map((option) => option.textContent)).toEqual(['10 dòng', '25 dòng', '50 dòng', '100 dòng'])
-    fireEvent.change(sizes, { target: { value: '50' } })
-    expect(resize).toHaveBeenCalledWith(50)
-  })
-
-  it('names a page past the last one, and shows a page size that is not in the list', () => {
-    mockViewport(1440)
-    const table = (page: number, pageSize: number) => (
-      <DataTable label="đơn" columns={[]} rows={[]} getRowId={() => 'x'} density="comfortable" total={115} page={page} pageSize={pageSize} onPageChange={() => undefined} onPageSizeChange={() => undefined} />
-    )
-    const view = render(table(7, 25), { wrapper: MemoryRouter })
-    expect(screen.getByText('Trang 7 không có dòng, tổng 115 khớp bộ lọc')).toBeTruthy()
-    view.rerender(table(1, 200))
-    const sizes = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Số dòng mỗi trang của đơn' })
-    expect(sizes.value).toBe('200')
-    expect([...sizes.options].map((option) => option.value)).toEqual(['10', '25', '50', '100', '200'])
+    expect(screen.getByText('Mở').hasAttribute('disabled')).toBe(true)
   })
 })

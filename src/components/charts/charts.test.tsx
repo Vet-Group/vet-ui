@@ -105,8 +105,8 @@ describe('ColumnChart', () => {
     const { container } = render(<ColumnChart label="Theo ngày" valueHeader="Số cái" columns={days.slice(0, 2)} />)
 
     expect(container.querySelectorAll('.min-w-\\[2\\.125rem\\]')).toHaveLength(4)
-    expect(screen.getByText('1/11', { selector: '.text-muted' })).toBeTruthy()
-    expect(screen.queryByText('1', { selector: '.text-muted' })).toBeNull()
+    expect(screen.getByText('1/11', { selector: '.text-secondary' })).toBeTruthy()
+    expect(screen.queryByText('1', { selector: '.text-secondary' })).toBeNull()
   })
 
   it('draws narrow columns with their axis when dense, the label still in each title and in the table', () => {
@@ -114,21 +114,30 @@ describe('ColumnChart', () => {
 
     expect(container.querySelectorAll('.min-w-\\[1\\.125rem\\]')).toHaveLength(60)
     expect(container.querySelector('.min-w-\\[2\\.125rem\\]')).toBeNull()
-    expect(screen.getByText('30', { selector: '.text-muted' })).toBeTruthy()
+    expect(screen.getByText('30', { selector: '.text-secondary' })).toBeTruthy()
     expect(screen.getByTitle('30/11: 29')).toBeTruthy()
     expect(within(screen.getByRole('table', { name: 'Theo ngày' })).getAllByRole('row')[29]?.textContent).toBe('30/11Số cái: 29')
   })
 
-  it('opens scrolled to its last column when dense columns do not fit, and at the start otherwise', () => {
-    const scrolled: number[] = []
-    const width = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(900)
-    const left = vi.spyOn(HTMLElement.prototype, 'scrollLeft', 'set').mockImplementation((value: number) => void scrolled.push(value))
+  it('brings its columns closer when they do not fit, writes the largest and the last value and a label every few', () => {
+    const room = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(324)
+    const { container } = render(<ColumnChart label="Dày" valueHeader="Số cái" columns={days.map((day) => (day.key === '9' ? { ...day, value: 99, text: '99' } : day))} dense />)
+    expect(container.querySelector('.min-w-\\[1\\.125rem\\]')).toBeNull()
+    expect([...container.querySelectorAll('.text-fg')].map((one) => one.textContent)).toEqual(['99', '29'])
+    expect(screen.getByText('30', { selector: '.text-secondary > span' })).toBeTruthy()
+    expect(screen.queryByText('29', { selector: '.text-secondary > span' })).toBeNull()
+    expect(screen.getAllByRole('row', { hidden: true })).toHaveLength(30)
+    room.mockRestore()
+  })
+})
 
-    render(<ColumnChart label="Thưa" valueHeader="Số cái" columns={days} />)
-    expect(scrolled).toEqual([])
-    render(<ColumnChart label="Dày" valueHeader="Số cái" columns={days} dense />)
-    expect(scrolled).toEqual([900])
-    width.mockRestore()
-    left.mockRestore()
+describe('ColumnChart with a mark', () => {
+  it('draws the line at its value, taller than the columns when it is, and names it under the chart', () => {
+    const { container } = render(
+      <ColumnChart label="Mỗi ngày" valueHeader="Số cái" mark={{ value: 20, label: 'Trung bình kỳ trước: 20' }} columns={[{ key: 'a', label: 'a', value: 10, text: '10' }]} />,
+    )
+    expect((container.querySelector('[data-mark]') as HTMLElement).style.bottom).toBe('calc(80%)')
+    expect((container.querySelector('.bg-series-1') as HTMLElement).style.height).toBe('calc(40%)')
+    expect(screen.getByText('Trung bình kỳ trước: 20')).toBeTruthy()
   })
 })

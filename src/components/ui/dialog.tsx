@@ -15,23 +15,24 @@ interface ContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
   /** `center` is a modal, `right` the detail sheet used at 1180px and below, `bottom` the mobile "Thêm" sheet. */
   placement?: 'center' | 'right' | 'bottom'
   /**
-   * The width of a `center` modal: `normal` (560px) for a short form, `wide` (880px) for the work of an order (its items,
-   * files and address side by side), almost the whole screen on a phone.
+   * The width of a `center` modal: `normal` (480px) for a short form, `wide` (640px) for the work of an order (its items,
+   * files and address). At 820px and below both slide up from the foot of the screen, as wide as it (V5.1 F3).
    */
   size?: 'normal' | 'wide'
   children: ReactNode
 }
 
 const sizes = {
-  normal: 'max-h-[85dvh] w-[min(560px,calc(100vw-32px))]',
-  wide: 'max-h-[90dvh] w-[min(880px,calc(100vw-32px))] mobile:max-h-[calc(100dvh-16px)] mobile:w-[calc(100vw-16px)]',
+  normal: 'max-h-[85dvh] w-[min(480px,calc(100vw-32px))]',
+  wide: 'max-h-[90dvh] w-[min(640px,calc(100vw-32px))]',
 } as const
 
 const placements = {
-  center: 'left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-dialog shadow-pop',
+  center:
+    'left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-dialog shadow-modal mobile:inset-x-0 mobile:top-auto mobile:bottom-0 mobile:max-h-[92dvh] mobile:w-full mobile:translate-x-0 mobile:translate-y-0 mobile:rounded-b-none mobile:pb-[env(safe-area-inset-bottom)]',
   right: 'right-0 top-0 h-full w-[min(440px,100vw)] shadow-sheet',
   bottom:
-    'inset-x-0 bottom-0 max-h-[82dvh] rounded-t-2xl px-3 pb-[calc(16px+env(safe-area-inset-bottom))] pt-2 shadow-sheet-bottom',
+    'inset-x-0 bottom-0 max-h-[82dvh] rounded-t-lg px-3 pb-[calc(16px+env(safe-area-inset-bottom))] pt-2 shadow-sheet-bottom',
 } as const
 
 /**
@@ -46,7 +47,7 @@ export function DialogContent({ title, description, placement = 'center', size =
       <DialogPrimitive.Content
         {...(description ? {} : { 'aria-describedby': undefined })}
         className={cn(
-          'animate-fade-in fixed z-50 flex min-w-0 flex-col overflow-y-auto border border-line bg-surface',
+          'animate-fade-in fixed z-50 flex min-w-0 flex-col overflow-y-auto border border-line bg-surface [--vet-sticky-top:calc(var(--vet-space-1)*15)]',
           placements[placement],
           placement === 'center' && sizes[size],
           className,
@@ -54,11 +55,11 @@ export function DialogContent({ title, description, placement = 'center', size =
         {...props}
       >
         {placement === 'bottom' ? <div className="mx-auto mb-2.5 mt-1 h-1 w-9 rounded-pill bg-line" aria-hidden /> : null}
-        <div className="sticky top-0 z-10 flex items-start gap-3 border-b border-divider bg-surface px-[18px] py-4">
+        <div className="sticky top-0 z-10 flex items-start gap-3 border-b border-divider bg-surface px-4 py-4">
           <div className="min-w-0 flex-1">
-            <DialogPrimitive.Title className="m-0 text-[18px] font-semibold leading-snug">{title}</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="m-0 text-lg font-semibold leading-snug">{title}</DialogPrimitive.Title>
             {description ? (
-              <DialogPrimitive.Description className="m-0 mt-0.5 text-[13px] text-muted">
+              <DialogPrimitive.Description className="m-0 mt-0.5 text-sm text-secondary">
                 {description}
               </DialogPrimitive.Description>
             ) : null}
@@ -66,7 +67,7 @@ export function DialogContent({ title, description, placement = 'center', size =
           <DialogPrimitive.Close
             title="Đóng"
             aria-label="Đóng"
-            className="-mr-1.5 -mt-1 grid size-8 mobile:size-11 shrink-0 place-items-center rounded-control text-icon hover:bg-selected hover:text-fg"
+            className="-mr-1.5 -mt-1 grid size-8 mobile:size-11 shrink-0 place-items-center rounded-control text-icon hover:bg-selected hover:text-heading"
           >
             <X className="size-4" aria-hidden />
           </DialogPrimitive.Close>
@@ -79,7 +80,7 @@ export function DialogContent({ title, description, placement = 'center', size =
 
 /** The scrolling content of a dialog, between its head and its buttons. */
 export function DialogBody({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn('flex min-w-0 flex-col gap-3.5 px-[18px] py-4 text-[14px]', className)}>{children}</div>
+  return <div className={cn('flex min-w-0 flex-col gap-3.5 px-4 py-4 text-sm', className)}>{children}</div>
 }
 
 /** The buttons of a dialog, the main one last, kept in view at the bottom while the content scrolls. */
@@ -87,7 +88,7 @@ export function DialogFooter({ className, children }: { className?: string; chil
   return (
     <div
       className={cn(
-        'sticky bottom-0 mt-auto flex flex-wrap items-center justify-end gap-2 border-t border-divider bg-surface px-[18px] py-3',
+        'sticky bottom-0 mt-auto flex flex-wrap items-center justify-end gap-2 border-t border-divider bg-surface px-4 py-3',
         className,
       )}
     >

@@ -31,12 +31,12 @@ export function Thumb({
     return (
       <figure className="m-0 flex w-16 flex-none flex-col gap-1">
         <ZoomThumb url={url} preview={preview} alt={label} title={label} missing={missing} download actions={actions} onOpen={onOpen} />
-        <figcaption className="flex items-center justify-between gap-1 text-[12px] text-muted">
+        <figcaption className="flex items-center justify-between gap-1 text-xs text-secondary">
           <span className="truncate" title={fileLabel(label).full}>
             {fileLabel(label).short}
           </span>
           {url ? (
-            <a href={url} download target="_blank" rel="noreferrer" className="-m-1.5 inline-grid shrink-0 place-items-center p-1.5 text-fg-2" aria-label={`Tải ${label}`} title={`Tải ${label}`}>
+            <a href={url} download target="_blank" rel="noreferrer" className="-m-1.5 inline-grid shrink-0 place-items-center p-1.5 text-fg" aria-label={`Tải ${label}`} title={`Tải ${label}`}>
               <Download className="size-3.5" aria-hidden />
             </a>
           ) : null}
@@ -49,23 +49,23 @@ export function Thumb({
       {url && zoom ? (
         <ZoomFrame url={url} alt={label} title={zoom.title} width={zoom.width} height={zoom.height} />
       ) : (
-        <div className="relative grid aspect-square place-items-center overflow-hidden rounded-[8px] border border-line bg-app">
+        <div className="relative grid aspect-square place-items-center overflow-hidden rounded-md border border-line bg-app">
           {url ? (
             <img src={url} alt={label} loading="lazy" referrerPolicy="no-referrer" className={FIT_IMAGE} />
           ) : (
-            <span className="flex flex-col items-center gap-1 px-2 text-center text-[12px] text-muted">
+            <span className="flex flex-col items-center gap-1 px-2 text-center text-xs text-secondary">
               <ImageOff className="size-4" aria-hidden />
               {missing}
             </span>
           )}
         </div>
       )}
-      <figcaption className="flex items-center justify-between gap-1 text-[12px] text-muted">
+      <figcaption className="flex items-center justify-between gap-1 text-xs text-secondary">
         <span className="truncate" title={fileLabel(label).full}>
           {fileLabel(label).short}
         </span>
         {url ? (
-          <a href={url} download target="_blank" rel="noreferrer" className="-my-1.5 inline-flex items-center gap-0.5 py-1.5 text-fg-2" aria-label={`Tải ${label}`}>
+          <a href={url} download target="_blank" rel="noreferrer" className="-my-1.5 inline-flex items-center gap-0.5 py-1.5 text-fg" aria-label={`Tải ${label}`}>
             <Download className="size-3.5" aria-hidden />
             Tải
           </a>

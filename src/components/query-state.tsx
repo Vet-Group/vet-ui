@@ -3,11 +3,11 @@ import { Button } from './ui/button'
 import { Notice } from './ui/notice'
 import { Skeleton } from './ui/skeleton'
 import type { Query } from '../lib/frappe-core'
-import { LOGIN_URL } from '../lib/session'
+import { LOGIN_URL, requestUrl } from '../lib/session'
 
 export function LoadingRows({ rows = 4 }: { rows?: number }) {
   return (
-    <div role="status" aria-label="Đang tải" className="flex flex-col gap-3 p-4">
+    <div role="status" aria-label="Đang tải" className="animate-appear-late flex flex-col gap-3 p-4">
       {Array.from({ length: rows }, (_, index) => (
         <Skeleton key={index} className="h-10" />
       ))}
@@ -48,14 +48,20 @@ export function QueryState<T>({
   if (query.error) {
     const { error } = query
     const needsLogin = error.kind === 'session'
-    // A refusal does not go away by asking again: no retry, only what is missing and who grants it.
     if (error.kind === 'permission') {
       return (
-        <Notice tone="danger" title={error.title}>
+        <Notice
+          tone="info"
+          title="Bạn chưa có quyền xem phần này"
+          action={
+            <Button size="sm" asChild>
+              <a href={requestUrl()}>Gửi đề nghị</a>
+            </Button>
+          }
+        >
           <span data-http-status={error.status} />
-          {error.detail ? <span className="block">{error.detail}</span> : null}
-          {access ? `Tài khoản này còn thiếu quyền: ${access}.` : 'Tài khoản này chưa được cấp quyền xem màn này.'} Nhờ quản lý trực tiếp hoặc người quản trị hệ
-          thống cấp quyền, gửi kèm tên màn này.
+          {error.detail ? `${error.detail} ` : ''}
+          {access ? `Tài khoản này còn thiếu quyền: ${access}. ` : ''}Người quản trị ERP cấp quyền này. Bấm Gửi đề nghị, ghi việc bạn cần làm ở màn này.
         </Notice>
       )
     }
@@ -73,10 +79,8 @@ export function QueryState<T>({
           )
         }
       >
-        {error.detail ? <span className="block">{error.detail}</span> : null}
-        <span className="block" data-http-status={error.status || undefined}>
-          {needsLogin ? 'Đăng nhập lại để xem tiếp.' : 'Bấm "Thử lại"; nếu vẫn lỗi, báo người quản trị kèm giờ xảy ra và tên màn này.'}
-        </span>
+        <span data-http-status={error.status || undefined}>{error.detail ?? 'Máy chủ chưa trả lời được.'}</span>{' '}
+        {needsLogin ? 'Đăng nhập lại để xem tiếp.' : 'Bấm Thử lại sau ít phút; nếu vẫn lỗi, báo người quản trị kèm giờ xảy ra.'}
       </Notice>
     )
   }

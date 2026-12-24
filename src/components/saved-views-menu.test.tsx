@@ -107,6 +107,14 @@ describe('the menu', () => {
     expect(where).toBe('?chip=open')
   })
 
+  it('names the view in force on a phone too, and is an icon alone when none is', () => {
+    const { unmount } = show('/fulfillment/orders?chip=all&supplier=A')
+    expect(screen.getByText('Nhà A').className).not.toContain('sr-only')
+    unmount()
+    show('/fulfillment/orders?chip=other')
+    expect(screen.getByText('Bộ lọc đã lưu').className).toContain('mobile:sr-only')
+  })
+
   it('saves the filters in force as a view of the person, without the search or the page', async () => {
     save.mockResolvedValue({ name: 'v2', title: 'Mới', query: 'store=S' })
     show('/fulfillment/orders?store=S&q=x&page=3')

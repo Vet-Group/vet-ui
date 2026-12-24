@@ -2,13 +2,13 @@ import { cloneElement, Fragment, isValidElement, useId, type ComponentProps, typ
 import { cn } from '../../lib/cn'
 
 /**
- * The box of every text input, select and text area: 36px (44px to touch on a phone), a line of 3:1, 8px corners. Its focus
- * ring is the ink, not the accent red, so a field being typed in never reads as a field in error.
+ * The box of every text input, select and text area: 40px (44px to touch on a phone), a line of 3:1, 8px corners. Its focus
+ * ring is the blue of the set, not the accent red, so a field being typed in never reads as a field in error.
  */
 export const controlClass =
-  'w-full min-w-0 rounded-control border border-line-control bg-surface px-2.5 text-[14px] mobile:text-base text-fg placeholder:text-muted focus-visible:outline-fg disabled:cursor-not-allowed disabled:opacity-60'
+  'w-full min-w-0 rounded-control border border-line-control bg-surface px-2.5 text-sm leading-6 mobile:text-input-touch text-heading placeholder:text-secondary focus-visible:outline-focus disabled:cursor-not-allowed disabled:bg-app disabled:text-secondary'
 
-const lineControl = cn(controlClass, 'h-9 mobile:h-11')
+const lineControl = cn(controlClass, 'h-control mobile:h-control-touch')
 
 export function Input({ className, ...props }: ComponentProps<'input'>) {
   return <input className={cn(lineControl, className)} {...props} />
@@ -19,7 +19,7 @@ export function Select({ className, ...props }: ComponentProps<'select'>) {
 }
 
 export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
-  return <textarea className={cn(controlClass, 'min-h-[72px] resize-y py-1.5', className)} {...props} />
+  return <textarea className={cn(controlClass, 'min-h-18 resize-y py-1.5', className)} {...props} />
 }
 
 // The controls a label names by `for`: only these take the `id` and `aria-describedby` a field gives them.
@@ -34,12 +34,12 @@ export function Field({
   label,
   hint,
   error,
-  required,
+  required = false,
   className,
   children,
 }: {
   label: ReactNode
-  /** A star after the label (not part of the name) and `aria-required` on the control (a custom one must forward it). */
+  /** The field must be filled: a "*" after its label (GD-07.8); the form says once what the mark means. */
   required?: boolean
   hint?: ReactNode
   error?: ReactNode
@@ -57,19 +57,19 @@ export function Field({
     const noteId = error || hint ? `${id}-note` : undefined
     const describedBy = [children.props['aria-describedby'], noteId].filter(Boolean).join(' ') || undefined
     return (
-      <div className={cn('flex min-w-0 flex-col gap-1 text-[13px]', className)}>
-        <label htmlFor={id} className="font-medium">
+      <div className={cn('flex min-w-0 flex-col gap-2 text-sm', className)}>
+        <label htmlFor={id} className="text-label leading-5 font-medium">
           {label}
           {star}
         </label>
         {cloneElement(children, { id, 'aria-required': children.props['aria-required'] ?? (required || undefined), 'aria-describedby': describedBy, 'aria-invalid': children.props['aria-invalid'] ?? (error ? true : undefined) })}
         {error ? (
-          <span id={noteId} role="alert" className="text-[13px] text-danger-strong">
+          <span id={noteId} role="alert" className="text-label leading-5 text-danger-strong">
             {error}
           </span>
         ) : null}
         {!error && hint ? (
-          <span id={noteId} className="text-[13px] text-muted">
+          <span id={noteId} className="text-xs leading-4.5 text-secondary">
             {hint}
           </span>
         ) : null}
@@ -77,16 +77,16 @@ export function Field({
     )
   }
   return (
-    <label className={cn('flex min-w-0 flex-col gap-1 text-[13px]', className)}>
-      <span className="font-medium">
+    <label className={cn('flex min-w-0 flex-col gap-2 text-sm', className)}>
+      <span className="text-label leading-5 font-medium">
         {label}
         {star}
       </span>
       {required && isValidElement<{ 'aria-required'?: boolean | 'true' | 'false' }>(children) && typeof children.type !== 'string' && children.type !== Fragment
         ? cloneElement(children, { 'aria-required': children.props['aria-required'] ?? true })
         : children}
-      {error ? <span role="alert" className="text-[13px] text-danger-strong">{error}</span> : null}
-      {!error && hint ? <span className="text-[13px] text-muted">{hint}</span> : null}
+      {error ? <span role="alert" className="text-label leading-5 text-danger-strong">{error}</span> : null}
+      {!error && hint ? <span className="text-xs leading-4.5 text-secondary">{hint}</span> : null}
     </label>
   )
 }

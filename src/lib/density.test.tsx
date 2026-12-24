@@ -7,24 +7,21 @@ beforeEach(() => window.localStorage.clear())
 afterEach(cleanup)
 
 describe('density', () => {
-  it('starts comfortable, and compact for the roles that work through long lists', () => {
-    expect(defaultDensity(['VET Designer'])).toBe('comfortable')
-    expect(defaultDensity(['VET CS'])).toBe('compact')
-    expect(defaultDensity(['VET Designer', 'VET Operations'])).toBe('compact')
-    expect(defaultDensity([])).toBe('comfortable')
+  it('starts at the standard 48px for everyone (V5.1 GD-03.5)', () => {
+    expect(defaultDensity()).toBe('comfortable')
   })
 
-  it('remembers the choice per person, and the choice beats the role default', () => {
-    writeDensity('a@vet.test', 'comfortable')
+  it('remembers the choice per person, one of three levels', () => {
+    writeDensity('a@vet.test', 'roomy')
 
-    expect(readDensity('a@vet.test', ['VET CS'])).toBe('comfortable')
-    expect(readDensity('b@vet.test', ['VET CS'])).toBe('compact')
+    expect(readDensity('a@vet.test')).toBe('roomy')
+    expect(readDensity('b@vet.test')).toBe('comfortable')
   })
 
   it('ignores a stored value it does not know', () => {
     window.localStorage.setItem('vet.density:a@vet.test', 'huge')
 
-    expect(readDensity('a@vet.test', [])).toBe('comfortable')
+    expect(readDensity('a@vet.test')).toBe('comfortable')
   })
 
   it('stores nothing but the density word', () => {
@@ -35,11 +32,11 @@ describe('density', () => {
 
   it('updates every table that uses it at once', () => {
     function Table({ id }: { id: string }) {
-      const [density] = useDensity('a@vet.test', [])
+      const [density] = useDensity('a@vet.test')
       return <span data-testid={id}>{density}</span>
     }
     function Toggle() {
-      const [, set] = useDensity('a@vet.test', [])
+      const [, set] = useDensity('a@vet.test')
       return <button onClick={() => set('compact')}>compact</button>
     }
     render(

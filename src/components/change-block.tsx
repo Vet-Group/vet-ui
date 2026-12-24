@@ -25,8 +25,8 @@ export type ChangeField = { field: string; label: string; value: FieldValue; lea
 
 const isParts = (value: FieldValue): value is Parts => typeof value === 'object' && value !== null && 'parts' in value
 
-const OLD = 'text-muted'
-const NEW = 'font-semibold text-fg'
+const OLD = 'text-secondary'
+const NEW = 'font-semibold text-heading'
 
 /** A value as plain text: its parts joined, nothing marked. */
 function Plain({ value }: { value: FieldValue }) {
@@ -48,7 +48,7 @@ function Side({ value, old }: { value: FieldValue; old: boolean }) {
               {part.text}
             </Marked>
           ) : (
-            <span className="text-muted">{part.text}</span>
+            <span className="text-secondary">{part.text}</span>
           )}
         </span>
       ))}
@@ -58,8 +58,8 @@ function Side({ value, old }: { value: FieldValue; old: boolean }) {
 
 function Kept({ children }: { children: ReactNode }) {
   return (
-    <span className="text-muted [overflow-wrap:anywhere]">
-      {children} <span className="text-xs">· giữ nguyên</span>
+    <span className="text-secondary [overflow-wrap:anywhere]">
+      {children} <span className="text-xs leading-4">· giữ nguyên</span>
     </span>
   )
 }
@@ -73,12 +73,12 @@ function Change({ before, after, note }: { before: FieldValue; after: FieldValue
     <span className="[overflow-wrap:anywhere]">
       <span className="sr-only">Trước </span>
       <Side value={before} old />
-      <span aria-hidden="true" className="mx-1.5 text-muted">
+      <span aria-hidden="true" className="mx-1.5 text-secondary">
         →
       </span>
       <span className="sr-only">Sau </span>
       <Side value={after} old={false} />
-      {note ? <span className="ml-1.5 text-xs font-medium">· {note}</span> : null}
+      {note ? <span className="ml-1.5 text-xs leading-4 font-medium">· {note}</span> : null}
     </span>
   )
 }
@@ -107,7 +107,7 @@ function Value({ entry }: { entry: ChangeField }) {
 export function ChangeBlock({ title, fields }: { title: string; fields: ChangeField[] }) {
   return (
     <section aria-label={title} className="flex flex-col gap-1">
-      <h3 className="m-0 text-[12px] font-semibold uppercase tracking-[0.06em] text-muted">{title}</h3>
+      <h3 className="m-0 text-xs font-semibold uppercase tracking-[0.06em] text-secondary">{title}</h3>
       {fields.map((entry) => (
         <FieldRow
           key={entry.field}

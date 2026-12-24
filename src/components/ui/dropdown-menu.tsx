@@ -21,7 +21,7 @@ export function DropdownMenuContent({
       <DropdownPrimitive.Content
         sideOffset={sideOffset}
         className={cn(
-          'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[220px] origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto overflow-x-hidden rounded-card border border-line bg-surface p-1 text-[14px] text-fg shadow-pop',
+          'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[220px] origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto overflow-x-hidden rounded-card border border-line bg-surface p-1 text-sm text-heading shadow-pop',
           className,
         )}
         {...props}
@@ -31,7 +31,7 @@ export function DropdownMenuContent({
 }
 
 const row =
-  'flex w-full cursor-default select-none items-center gap-2 rounded-[6px] px-2.5 py-1.5 outline-none mobile:min-h-11 hover:no-underline data-[disabled]:opacity-50 data-[highlighted]:bg-selected'
+  'flex w-full cursor-default select-none items-center gap-2 rounded-md px-2.5 py-1.5 outline-none mobile:min-h-11 hover:no-underline data-[disabled]:opacity-50 data-[highlighted]:bg-selected'
 
 export function DropdownMenuItem({ className, ...props }: ComponentProps<typeof DropdownPrimitive.Item>) {
   return <DropdownPrimitive.Item className={cn(row, className)} {...props} />
@@ -74,7 +74,7 @@ export function DropdownMenuCheckboxItem({
 }
 
 export function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof DropdownPrimitive.Label>) {
-  return <DropdownPrimitive.Label className={cn('px-2.5 py-1.5 text-xs text-muted', className)} {...props} />
+  return <DropdownPrimitive.Label className={cn('px-2.5 py-1.5 text-xs leading-4 text-secondary', className)} {...props} />
 }
 
 export function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof DropdownPrimitive.Separator>) {

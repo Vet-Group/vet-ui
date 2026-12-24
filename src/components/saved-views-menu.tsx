@@ -2,6 +2,7 @@ import { Bookmark, Check } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useSession } from '../layout/session-context'
+import { cn } from '../lib/cn'
 import type { UiError } from '../lib/errors'
 import { ErrorNotice } from './error-notice'
 import { Button } from './ui/button'
@@ -108,9 +109,10 @@ export function SavedViewsMenu({ list, skipDefault = false }: { list: ViewList; 
     <>
       <DropdownMenu modal={false} open={menuOpen} onOpenChange={setMenuOpen}>
         <DropdownMenuTrigger asChild>
-          <Button size="touch" aria-label={active ? `Bộ lọc đã lưu: ${active.title}` : 'Bộ lọc đã lưu'} className="max-w-[240px]">
+          <Button size="sm" aria-label={active ? `Bộ lọc đã lưu: ${active.title}` : 'Bộ lọc đã lưu'} className="max-w-[240px] mobile:px-3">
             <Bookmark className="size-4 shrink-0" aria-hidden />
-            <span className="min-w-0 truncate">{active ? active.title : 'Bộ lọc đã lưu'}</span>
+            {/* A phone shows the icon alone until a view is in force: its name says what the list holds. */}
+            <span className={cn('min-w-0 truncate', !active && 'mobile:sr-only')}>{active ? active.title : 'Bộ lọc đã lưu'}</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-[280px]">
@@ -122,7 +124,7 @@ export function SavedViewsMenu({ list, skipDefault = false }: { list: ViewList; 
             </>
           ) : null}
           <DropdownMenuLabel>Của bạn</DropdownMenuLabel>
-          {data.views.length ? data.views.map(item) : <p className="m-0 px-2.5 py-1.5 text-xs text-muted">Chưa lưu bộ lọc nào.</p>}
+          {data.views.length ? data.views.map(item) : <p className="m-0 px-2.5 py-1.5 text-xs leading-4 text-secondary">Chưa lưu bộ lọc nào.</p>}
           <DropdownMenuSeparator />
           <DropdownMenuItem disabled={!current} onSelect={() => open({ kind: 'save' })}>
             Lưu bộ lọc đang chọn…
@@ -154,10 +156,10 @@ export function SavedViewsMenu({ list, skipDefault = false }: { list: ViewList; 
                     <Input value={title} maxLength={MAX_TITLE} required autoFocus onChange={(event) => setTitle(event.target.value)} />
                   </Field>
                 ) : (
-                  <p className="m-0 text-[14px]">{step.kind === 'delete' ? `Xoá bộ lọc «${step.view.title}»?` : `Bỏ «${step.view.title}» khỏi mặc định của công ty?`}</p>
+                  <p className="m-0 text-sm">{step.kind === 'delete' ? `Xoá bộ lọc «${step.view.title}»?` : `Bỏ «${step.view.title}» khỏi mặc định của công ty?`}</p>
                 )}
                 {step.kind === 'default' ? (
-                  <p className="m-0 text-[13px] text-muted">Người chưa chọn bộ lọc nào sẽ thấy bộ lọc này khi mở danh sách lần đầu.</p>
+                  <p className="m-0 text-sm text-secondary">Người chưa chọn bộ lọc nào sẽ thấy bộ lọc này khi mở danh sách lần đầu.</p>
                 ) : null}
                 {error ? <ErrorNotice error={error} /> : null}
               </DialogBody>

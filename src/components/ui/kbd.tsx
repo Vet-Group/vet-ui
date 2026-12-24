@@ -6,7 +6,7 @@ export function Kbd({ className, ...props }: HTMLAttributes<HTMLElement>) {
   return (
     <kbd
       className={cn(
-        'inline-block rounded-[4px] border border-b-2 border-line px-[5px] font-mono text-[12px] leading-[1.45] text-muted',
+        'inline-block rounded-sm border border-b-2 border-line px-1 font-mono text-xs leading-[1.45] text-secondary',
         className,
       )}
       {...props}
