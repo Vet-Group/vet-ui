@@ -48,8 +48,14 @@ describe('toUiError', () => {
     expect(toUiError({ httpStatus: 417, _server_messages: packed('Choose at least one order line') }, true)).toMatchObject({
       kind: 'server',
       status: 417,
+      title: 'Chưa thực hiện được',
       detail: 'Choose at least one order line',
     })
+  })
+
+  it('calls a failure of the server a server error', () => {
+    expect(toUiError({ httpStatus: 500, _server_messages: packed('Boom') }, true).title).toBe('Máy chủ báo lỗi')
+    expect(toUiError({ httpStatus: 417 }, true).title).toBe('Máy chủ báo lỗi')
   })
 
   it('copes with something that is not an error object', () => {

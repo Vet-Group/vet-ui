@@ -61,5 +61,7 @@ export function toUiError(error: unknown, online: boolean = navigator.onLine): U
   if (status === 403) {
     return { kind: 'permission', status, title: 'Bạn không có quyền thực hiện việc này', detail }
   }
+  // 417 and 409 with a message are the server refusing by a business rule, not breaking.
+  if (detail && (status === 417 || status === 409)) return { kind: 'server', status, title: 'Chưa thực hiện được', detail }
   return { kind: 'server', status, title: 'Máy chủ báo lỗi', detail: detail ?? plainMessage(sdk.message) }
 }

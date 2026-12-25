@@ -21,7 +21,7 @@ export function OfflineNotice({ onRetry }: { onRetry?: () => void }) {
     <Notice
       tone="offline"
       title="Không có mạng"
-      action={onRetry ? <Button size="sm" onClick={onRetry}>Thử lại</Button> : null}
+      action={onRetry ? <Button size="sm" className="mobile:h-11" onClick={onRetry}>Thử lại</Button> : null}
     >
       Màn này cần kết nối để cho số liệu đúng, nên chưa hiện gì. Dữ liệu sẽ tự tải lại khi có mạng.
     </Notice>
@@ -54,7 +54,7 @@ export function QueryState<T>({
           tone="info"
           title="Bạn chưa có quyền xem phần này"
           action={
-            <Button size="sm" asChild>
+            <Button size="sm" className="mobile:h-11" asChild>
               <a href={requestUrl()}>Gửi đề nghị</a>
             </Button>
           }
@@ -71,11 +71,11 @@ export function QueryState<T>({
         title={error.title}
         action={
           needsLogin ? (
-            <Button size="sm" asChild>
+            <Button size="sm" className="mobile:h-11" asChild>
               <a href={LOGIN_URL}>Đăng nhập lại</a>
             </Button>
           ) : (
-            <Button size="sm" onClick={query.reload}>Thử lại</Button>
+            <Button size="sm" className="mobile:h-11" onClick={query.reload}>Thử lại</Button>
           )
         }
       >

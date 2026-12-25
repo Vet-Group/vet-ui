@@ -132,10 +132,10 @@ function ReasonBody({
           <ReasonField value={reason} onChange={setReason} label={reasonLabel} error={tried && missing ? 'Cần ghi lý do.' : undefined} />
         </DialogBody>
         <DialogFooter>
-          <Button onClick={onClose} disabled={busy}>
+          <Button className="mobile:h-11" onClick={onClose} disabled={busy}>
             Đóng
           </Button>
-          <Button variant="primary" disabled={busy} onClick={(event) => void submit(event.currentTarget)}>
+          <Button variant="primary" className="mobile:h-11" disabled={busy} onClick={(event) => void submit(event.currentTarget)}>
             {busy ? 'Đang ghi…' : confirmLabel}
           </Button>
         </DialogFooter>
