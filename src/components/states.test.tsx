@@ -32,6 +32,12 @@ describe('states of a screen (V5.1 TN-08, TN-10)', () => {
     expect(screen.getByRole('button', { name: 'Thử lại' })).toBeTruthy()
   })
 
+  it('does not say nothing was done when a part was written', () => {
+    render(<ErrorNotice written error={{ kind: 'server', status: 417, title: 'Chưa thực hiện được', detail: 'Dòng 3 thiếu mã.' }} />)
+    expect(screen.getByText('Mới ghi được một phần')).toBeTruthy()
+    expect(screen.queryByText('Chưa thực hiện được')).toBeNull()
+  })
+
   it('locks a running button and shows it runs (GD-05.4)', async () => {
     const press = vi.fn()
     render(<Button loading onClick={press}>Gửi nhà cung cấp</Button>)

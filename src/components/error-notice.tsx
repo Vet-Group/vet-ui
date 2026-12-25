@@ -12,7 +12,7 @@ export function ErrorNotice({ error, written = false }: { error: UiError; writte
   return (
     <Notice
       tone="danger"
-      title={error.title}
+      title={written && !needsLogin ? 'Mới ghi được một phần' : error.title}
       action={
         needsLogin ? (
           <Button size="sm" asChild>
