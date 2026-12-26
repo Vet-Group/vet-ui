@@ -51,15 +51,16 @@ const TITLES: Record<Step['kind'], string> = {
  * "Bộ lọc đã lưu" of a list whose filters live in the address: apply one of the person's views or the company default,
  * save the filters in force as a view of one's own, delete one's own view, and for an Operations Lead set or remove the
  * company default. The default is applied once on first use (`useSharedDefault`); `skipDefault` says the screen already
- * remembers a choice of the person, or shows a record over the list.
+ * remembers a choice of the person, or shows a record over the list. `fixedParams` names the params of the list that the
+ * address always holds where the menu shows, such as the tab: alone they do not keep the default away.
  */
-export function SavedViewsMenu({ list, skipDefault = false }: { list: ViewList; skipDefault?: boolean }) {
+export function SavedViewsMenu({ list, skipDefault = false, fixedParams }: { list: ViewList; skipDefault?: boolean; fixedParams?: readonly string[] }) {
   const session = useSession()
   const location = useLocation()
   const navigate = useNavigate()
   const read = useSavedViews(list)
   const data = read.data
-  useSharedDefault(list, session.user, data, skipDefault)
+  useSharedDefault(list, session.user, data, skipDefault, fixedParams)
   const save = useSaveView()
   const setDefault = useSetDefaultView()
   const remove = useDeleteView()

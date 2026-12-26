@@ -37,11 +37,11 @@ function Where() {
   return null
 }
 
-const show = (url = '/fulfillment/orders', { skipDefault = false } = {}) =>
+const show = (url = '/fulfillment/orders', { skipDefault = false, fixedParams }: { skipDefault?: boolean; fixedParams?: readonly string[] } = {}) =>
   render(
     <MemoryRouter initialEntries={[url]}>
       <SessionProvider value={{ user: USER, full_name: 'Staff', roles: [] }}>
-        <SavedViewsMenu list="orders" skipDefault={skipDefault} />
+        <SavedViewsMenu list="orders" skipDefault={skipDefault} fixedParams={fixedParams} />
         <Where />
       </SessionProvider>
     </MemoryRouter>,
@@ -95,6 +95,18 @@ describe('the company default on first use', () => {
   it('treats a search alone as no filter', () => {
     show('/fulfillment/orders?q=VO-1')
     expect(where).toBe('?chip=open')
+  })
+
+  it('is applied over the param that only names the tab of the screen, and not over a filter beside it', () => {
+    answer = { ...answer, params: ['tab', ...PARAMS], default: { ...SHARED, query: 'tab=money&chip=open' } }
+    show('/fulfillment/orders?tab=money')
+    expect(where).toBe('?tab=money')
+    cleanup()
+    show('/fulfillment/orders?tab=money&supplier=B', { fixedParams: ['tab'] })
+    expect(where).toBe('?tab=money&supplier=B')
+    cleanup()
+    show('/fulfillment/orders?tab=money', { fixedParams: ['tab'] })
+    expect(where).toBe('?tab=money&chip=open')
   })
 })
 

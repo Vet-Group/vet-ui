@@ -73,10 +73,11 @@ function markDefaultSeen(list: ViewList, user: string): void {
 /**
  * Applies the company default of `list` once, on the first use: when the address had no filter of the list when the
  * screen opened and still has none when the views arrive, nothing on the browser is remembered for the list (`skip`,
- * e.g. the remembered suppliers of Orders) and the default was not shown before. The address entry is replaced, so
- * Back does not return to the empty list.
+ * e.g. the remembered suppliers of Orders) and the default was not shown before. `fixed` names the params the screen
+ * always carries (its tab): they are no choice of the person. The address entry is replaced, so Back does not return to
+ * the empty list.
  */
-export function useSharedDefault(list: ViewList, user: string, data: SavedViews | null, skip: boolean): void {
+export function useSharedDefault(list: ViewList, user: string, data: SavedViews | null, skip: boolean, fixed: readonly string[] = []): void {
   const location = useLocation()
   const navigate = useNavigate()
   const opened = useRef(location.search)
@@ -86,8 +87,9 @@ export function useSharedDefault(list: ViewList, user: string, data: SavedViews 
     decided.current = true
     const shared = data.default
     if (!shared || skip || defaultSeen(list, user)) return
-    if (filtersOf(opened.current, data.params) || filtersOf(location.search, data.params)) return
+    const chosen = data.params.filter((param) => !fixed.includes(param))
+    if (filtersOf(opened.current, chosen) || filtersOf(location.search, chosen)) return
     markDefaultSeen(list, user)
     navigate({ pathname: location.pathname, search: `?${shared.query}` }, { replace: true })
-  }, [data, list, user, skip, location.pathname, location.search, navigate])
+  }, [data, list, user, skip, fixed, location.pathname, location.search, navigate])
 }
