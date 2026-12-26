@@ -37,11 +37,11 @@ function Where() {
   return null
 }
 
-const show = (url = '/fulfillment/orders', { skipDefault = false } = {}) =>
+const show = (url = '/fulfillment/orders', { skipDefault = false, fixedParams }: { skipDefault?: boolean; fixedParams?: readonly string[] } = {}) =>
   render(
     <MemoryRouter initialEntries={[url]}>
       <SessionProvider value={{ user: USER, full_name: 'Staff', roles: [] }}>
-        <SavedViewsMenu list="orders" skipDefault={skipDefault} />
+        <SavedViewsMenu list="orders" skipDefault={skipDefault} fixedParams={fixedParams} />
         <Where />
       </SessionProvider>
     </MemoryRouter>,
@@ -96,6 +96,18 @@ describe('the company default on first use', () => {
     show('/fulfillment/orders?q=VO-1')
     expect(where).toBe('?chip=open')
   })
+
+  it('is applied over the param that only names the tab of the screen, and not over a filter beside it', () => {
+    answer = { ...answer, params: ['tab', ...PARAMS], default: { ...SHARED, query: 'tab=money&chip=open' } }
+    show('/fulfillment/orders?tab=money')
+    expect(where).toBe('?tab=money')
+    cleanup()
+    show('/fulfillment/orders?tab=money&supplier=B', { fixedParams: ['tab'] })
+    expect(where).toBe('?tab=money&supplier=B')
+    cleanup()
+    show('/fulfillment/orders?tab=money', { fixedParams: ['tab'] })
+    expect(where).toBe('?tab=money&chip=open')
+  })
 })
 
 describe('the menu', () => {
@@ -105,6 +117,18 @@ describe('the menu', () => {
     const menu = await openMenu()
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'Đang mở' }))
     expect(where).toBe('?chip=open')
+  })
+
+  it('keeps the tab of the screen when a view has no value for it', async () => {
+    answer = { ...answer, params: ['tab', ...PARAMS], default: null }
+    show('/fulfillment/orders?tab=money&chip=open', { fixedParams: ['tab'] })
+    await userEvent.click(within(await openMenu()).getByRole('menuitem', { name: 'Nhà A' }))
+    expect(where).toBe('?supplier=A&chip=all&tab=money')
+    expect(screen.getByRole('button', { name: /^Bộ lọc đã lưu.*Nhà A/ })).toBeTruthy()
+    cleanup()
+    answer = { ...answer, views: [], default: SHARED }
+    show('/fulfillment/orders?tab=money', { fixedParams: ['tab'] })
+    expect(where).toBe('?chip=open&tab=money')
   })
 
   it('names the view in force on a phone too, and is an icon alone when none is', () => {

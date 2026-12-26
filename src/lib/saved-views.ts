@@ -44,6 +44,13 @@ export function filtersOf(search: string, params: readonly string[]): string {
   return kept.toString()
 }
 
+/** The address of a view: its query, and the value `search` holds now of each param of `fixed` that the view has none of. */
+export function viewSearch(query: string, search: string, fixed: readonly string[]): string {
+  const [view, now] = [new URLSearchParams(query), new URLSearchParams(search)]
+  const missing = new URLSearchParams(fixed.flatMap((key) => (!view.get(key) && now.get(key) ? [[key, now.get(key) ?? '']] : [])))
+  return `?${[query, missing.toString()].filter(Boolean).join('&')}`
+}
+
 /** Two queries with the same filters, whatever their order or encoding. */
 export function sameFilters(a: string, b: string): boolean {
   const sorted = (query: string) => [...new URLSearchParams(query)].map(([key, value]) => `${key}=${value}`).sort().join('&')
@@ -70,13 +77,17 @@ function markDefaultSeen(list: ViewList, user: string): void {
   }
 }
 
+/** One array for every render: a new one each time would run the effect again. */
+export const NO_PARAMS: readonly string[] = []
+
 /**
  * Applies the company default of `list` once, on the first use: when the address had no filter of the list when the
  * screen opened and still has none when the views arrive, nothing on the browser is remembered for the list (`skip`,
- * e.g. the remembered suppliers of Orders) and the default was not shown before. The address entry is replaced, so
- * Back does not return to the empty list.
+ * e.g. the remembered suppliers of Orders) and the default was not shown before. `fixed` names the params the screen
+ * always carries (its tab): they are no choice of the person. The address entry is replaced, so Back does not return to
+ * the empty list.
  */
-export function useSharedDefault(list: ViewList, user: string, data: SavedViews | null, skip: boolean): void {
+export function useSharedDefault(list: ViewList, user: string, data: SavedViews | null, skip: boolean, fixed: readonly string[] = NO_PARAMS): void {
   const location = useLocation()
   const navigate = useNavigate()
   const opened = useRef(location.search)
@@ -86,8 +97,9 @@ export function useSharedDefault(list: ViewList, user: string, data: SavedViews 
     decided.current = true
     const shared = data.default
     if (!shared || skip || defaultSeen(list, user)) return
-    if (filtersOf(opened.current, data.params) || filtersOf(location.search, data.params)) return
+    const chosen = data.params.filter((param) => !fixed.includes(param))
+    if (filtersOf(opened.current, chosen) || filtersOf(location.search, chosen)) return
     markDefaultSeen(list, user)
-    navigate({ pathname: location.pathname, search: `?${shared.query}` }, { replace: true })
-  }, [data, list, user, skip, location.pathname, location.search, navigate])
+    navigate({ pathname: location.pathname, search: viewSearch(shared.query, location.search, fixed) }, { replace: true })
+  }, [data, list, user, skip, fixed, location.pathname, location.search, navigate])
 }
