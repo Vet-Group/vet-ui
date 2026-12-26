@@ -17,6 +17,7 @@ import {
 } from './ui/dropdown-menu'
 import { Field, Input } from './ui/field'
 import {
+  NO_PARAMS,
   filtersOf,
   sameFilters,
   useDeleteView,
@@ -24,6 +25,7 @@ import {
   useSaveView,
   useSetDefaultView,
   useSharedDefault,
+  viewSearch,
   type SavedView,
   type ViewList,
 } from '../lib/saved-views'
@@ -52,9 +54,10 @@ const TITLES: Record<Step['kind'], string> = {
  * save the filters in force as a view of one's own, delete one's own view, and for an Operations Lead set or remove the
  * company default. The default is applied once on first use (`useSharedDefault`); `skipDefault` says the screen already
  * remembers a choice of the person, or shows a record over the list. `fixedParams` names the params of the list that the
- * address always holds where the menu shows, such as the tab: alone they do not keep the default away.
+ * address always holds where the menu shows, such as the tab: alone they do not keep the default away, and a view that
+ * has no value for one leaves it as it is.
  */
-export function SavedViewsMenu({ list, skipDefault = false, fixedParams }: { list: ViewList; skipDefault?: boolean; fixedParams?: readonly string[] }) {
+export function SavedViewsMenu({ list, skipDefault = false, fixedParams = NO_PARAMS }: { list: ViewList; skipDefault?: boolean; fixedParams?: readonly string[] }) {
   const session = useSession()
   const location = useLocation()
   const navigate = useNavigate()
@@ -72,12 +75,12 @@ export function SavedViewsMenu({ list, skipDefault = false, fixedParams }: { lis
 
   if (!data) return null
   const current = filtersOf(addressSearch(location), data.params)
-  const isCurrent = (view: SavedView) => current !== '' && sameFilters(view.query, current)
+  const isCurrent = (view: SavedView) => current !== '' && sameFilters(viewSearch(view.query, current, fixedParams), current)
   const activeOwn = data.views.find(isCurrent) ?? null
   const active = activeOwn ?? (data.default && isCurrent(data.default) ? data.default : null)
   const busy = save.busy || setDefault.busy || remove.busy
 
-  const apply = (view: SavedView) => navigate({ pathname: location.pathname, search: `?${view.query}` })
+  const apply = (view: SavedView) => navigate({ pathname: location.pathname, search: viewSearch(view.query, addressSearch(location), fixedParams) })
   const open = (next: Step) => {
     setError(null)
     setTitle(next.kind === 'default' ? (data.default?.title ?? '') : '')

@@ -119,6 +119,18 @@ describe('the menu', () => {
     expect(where).toBe('?chip=open')
   })
 
+  it('keeps the tab of the screen when a view has no value for it', async () => {
+    answer = { ...answer, params: ['tab', ...PARAMS], default: null }
+    show('/fulfillment/orders?tab=money&chip=open', { fixedParams: ['tab'] })
+    await userEvent.click(within(await openMenu()).getByRole('menuitem', { name: 'Nhà A' }))
+    expect(where).toBe('?supplier=A&chip=all&tab=money')
+    expect(screen.getByRole('button', { name: /^Bộ lọc đã lưu.*Nhà A/ })).toBeTruthy()
+    cleanup()
+    answer = { ...answer, views: [], default: SHARED }
+    show('/fulfillment/orders?tab=money', { fixedParams: ['tab'] })
+    expect(where).toBe('?chip=open&tab=money')
+  })
+
   it('names the view in force on a phone too, and is an icon alone when none is', () => {
     const { unmount } = show('/fulfillment/orders?chip=all&supplier=A')
     expect(screen.getByText('Nhà A').className).not.toContain('sr-only')
