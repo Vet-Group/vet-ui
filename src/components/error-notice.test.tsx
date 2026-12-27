@@ -21,4 +21,23 @@ describe('ErrorNotice', () => {
     expect(screen.queryByRole('link', { name: 'Đăng nhập lại' })).toBeNull()
     expect(screen.getByText(/Sửa rồi bấm lại/)).toBeTruthy()
   })
+
+  it.each([['offline', 0], ['server', 502], ['server', 503], ['server', 504]] as const)('does not say that nothing was written after a write with no answer (%s %i)', (kind, status) => {
+    render(<ErrorNotice error={{ ...failure(kind, status), sent: true }} />)
+    expect(screen.getByRole('alert').textContent).toBe('Tiêu đềChưa nhận được trả lời của máy chủ.Chưa rõ thao tác đã được ghi hay chưa. Kiểm tra lại trong danh sách trước khi bấm lại.')
+  })
+
+  it.each([
+    ['a write refused offline, before it was sent', { ...failure('offline', 0), sent: false }],
+    ['a write the server refused', { ...failure('server', 417), sent: true }],
+    ['a read', failure('server', 502)],
+  ])('still says that nothing was written after %s', (_, error) => {
+    render(<ErrorNotice error={error} />)
+    expect(screen.getByText(/^Chưa có gì được ghi/)).toBeTruthy()
+  })
+
+  it('keeps saying that a part was written when the screen knows it', () => {
+    render(<ErrorNotice written error={{ ...failure('server', 504), sent: true }} />)
+    expect(screen.getByText(/^Một phần đã được ghi/)).toBeTruthy()
+  })
 })

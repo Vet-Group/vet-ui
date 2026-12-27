@@ -82,11 +82,11 @@ export function useMutation<A extends Record<string, unknown>, R>(method: string
   // `run` keeps one identity for the life of the component, so effects can depend on it.
   const run = useCallback(async (args: A): Promise<R> => {
     // Nothing is written without a network: the call is refused up front instead of queued.
-    if (!navigator.onLine) throw toUiError({ httpStatus: 0 }, false)
+    if (!navigator.onLine) throw { ...toUiError({ httpStatus: 0 }, false), sent: false } satisfies UiError
     try {
       return (await latest.current(args)).message
     } catch (failure) {
-      throw toUiError(failure, navigator.onLine)
+      throw { ...toUiError(failure, navigator.onLine), sent: true } satisfies UiError
     }
   }, [])
   return { run, busy: loading }
