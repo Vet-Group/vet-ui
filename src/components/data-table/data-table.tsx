@@ -171,7 +171,7 @@ export function TablePager({
 }) {
   const pages = Math.max(1, Math.ceil(total / pageSize))
   return (
-    <nav aria-label={`Lật trang ${label}`} className="flex items-center gap-2 whitespace-nowrap text-sm text-secondary">
+    <nav aria-label={`Lật trang ${label}`} className="flex items-center gap-2 text-sm text-secondary">
       <span>{pageRangeText(page, pageSize, total)}</span>
       <PageButtons page={page} pages={pages} loading={loading} onPageChange={onPageChange} iconOnly={compact} />
     </nav>
