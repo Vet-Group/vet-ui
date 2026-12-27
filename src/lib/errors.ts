@@ -9,7 +9,15 @@ export interface UiError {
   title: string
   /** What the server said, without markup; null when it said nothing useful. */
   detail: string | null
+  /**
+   * Set on the failure of a write only (`useMutation`): false when it was refused before it left, the browser being
+   * offline, true when it was sent. A read has none.
+   */
+  sent?: boolean
 }
+
+/** A write that was sent and got no answer (the connection dropped, a gateway gave up): it may have been done all the same. */
+export const isOutcomeUnknown = ({ kind, status, sent }: UiError): boolean => sent === true && (kind === 'offline' || [502, 503, 504].includes(status))
 
 interface SdkError {
   httpStatus?: number
