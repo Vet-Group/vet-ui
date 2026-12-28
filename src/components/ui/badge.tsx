@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import type { HTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
+import { isGlass, lookRules } from '../../lib/colours'
 
 /**
  * Status tags (V5.1 F3): 12px medium words with 4px and 8px around them and 4px corners, on a soft tone, with no line except `line` (a plain fact, such as a store).
@@ -30,18 +31,38 @@ const badge = cva(
 
 export type Tone = NonNullable<VariantProps<typeof badge>['tone']>
 
-export function Badge({ className, tone, ...props }: HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badge>) {
-  return <span className={cn(badge({ tone }), className)} {...props} />
+/** The tones a status of work is said in; a severity, a finished state and a plain fact keep their own look. */
+const STEPPED: Tone[] = ['neutral', 'info', 'review', 'warn', 'attention']
+
+/* The look "glass": a tag is a lined chip, and the normal state is a dot with grey words. */
+const GLASS = 'py-0.5 shadow-tag'
+const GLASS_SUCCESS = "bg-transparent px-0 text-secondary shadow-none! before:size-2 before:shrink-0 before:rounded-full before:bg-success-dot before:content-['']"
+
+export function Badge({ className, tone, children, ...props }: HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badge>) {
+  const glass = isGlass()
+  const parts = Array.isArray(children) ? children : [children]
+  const words = parts.every((part) => typeof part === 'string' || typeof part === 'number') ? parts.join('') : ''
+  const step = glass && STEPPED.includes(tone ?? 'neutral') ? lookRules().stepOf?.(words) : undefined
+  return (
+    <span className={cn(badge({ tone: step === 'off' ? 'neutral' : tone }), glass && GLASS, glass && tone === 'success' && GLASS_SUCCESS, className)} data-step={step === 'off' ? undefined : step} {...props}>
+      {children}
+    </span>
+  )
 }
 
-/** The tone of an item's state: stopped red, waiting amber, ready green, at the supplier blue, the rest neutral grey. */
+/** The tone of an item's state: stopped red, waiting amber, ready green, at the supplier blue, the rest neutral grey.
+ *  In the look "glass" a stopped one waits in amber and a done one is green. */
 export const STATE_TONES: Record<string, Tone> = {
-  Blocked: 'critical',
+  get Blocked(): Tone {
+    return isGlass() ? 'blocked' : 'critical'
+  },
   New: 'warn',
   Ready: 'success',
   Allocated: 'info',
   Sent: 'info',
   Shipped: 'info',
-  Done: 'neutral',
+  get Done(): Tone {
+    return isGlass() ? 'success' : 'neutral'
+  },
   Cancelled: 'neutral',
 }

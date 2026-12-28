@@ -1,3 +1,4 @@
+import { isGlass, lookRules } from './colours'
 import { useEffect } from 'react'
 import { MOBILE_QUERY } from './media-query'
 import { clearColumnBars, dropBar, fitColumns, hasChoice, showColumns } from './table-columns'
@@ -60,6 +61,24 @@ function asCards(table: HTMLTableElement, phone: boolean): boolean {
   // `display: grid` takes the table roles away; saying them keeps the rows and cells for a screen reader.
   setMark(table, 'role', 'table')
   return true
+}
+
+const DASH = /^(—|–|-)$/
+
+/** `data-empty` on a cell with nothing in it, `data-side` on a side action of a row or a card (the look "glass"). */
+export function markCells(page: ParentNode): void {
+  const { sideAction, emptyCell } = lookRules()
+  for (const cell of page.querySelectorAll<HTMLElement>('td')) {
+    const words = (cell.textContent ?? '').trim()
+    const empty = !cell.querySelector('a, button, input, select, img, .rounded-sm') && (DASH.test(words) || emptyCell?.test(words) === true)
+    setMark(cell, 'data-empty', empty ? '' : null)
+  }
+  for (const action of page.querySelectorAll<HTMLElement>(':is(td, [data-row]) :is(button, a.rounded-control)')) {
+    const words = (action.textContent ?? '').trim()
+    // Words the app calls a side action, or a "more" button that is only its three dots; never the filled next step.
+    const side = !action.classList.contains('bg-accent') && (words && words !== '⋯' ? sideAction?.test(words) === true : words === '⋯' || action.querySelector('svg.lucide-ellipsis, svg.lucide-ellipsis-vertical') !== null)
+    setMark(action, 'data-side', side ? '' : null)
+  }
 }
 
 /** Marks one table and the boxes around it, up to the page or the dialog that holds it. */
@@ -125,6 +144,7 @@ export function useTableFrame(): void {
     const run = () => {
       waiting = 0
       for (const table of document.querySelectorAll<HTMLTableElement>('#main table, [role="dialog"] table')) frameTable(table, query.matches)
+      if (isGlass()) for (const page of document.querySelectorAll('#main, [role="dialog"]')) markCells(page)
       clearColumnBars()
       const main = document.getElementById('main')
       if (main) revealChosen(main)
@@ -135,7 +155,7 @@ export function useTableFrame(): void {
     soon()
     // Only nodes: the marks themselves are attributes, so writing them never calls this again.
     const nodes = new MutationObserver(soon)
-    nodes.observe(document.body, { childList: true, subtree: true })
+    nodes.observe(document.body, { childList: true, characterData: isGlass(), subtree: true })
     window.addEventListener('resize', soon)
     query.addEventListener('change', soon)
     return () => {

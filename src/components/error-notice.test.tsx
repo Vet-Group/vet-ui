@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { UiError } from '../lib/errors'
 import { LOGIN_URL } from '../lib/session'
 import { ErrorNotice } from './error-notice'
@@ -39,5 +39,15 @@ describe('ErrorNotice', () => {
   it('keeps saying that a part was written when the screen knows it', () => {
     render(<ErrorNotice written error={{ ...failure('server', 504), sent: true }} />)
     expect(screen.getByText(/^Một phần đã được ghi/)).toBeTruthy()
+  })
+})
+
+describe('ErrorNotice for a read that can be asked again', () => {
+  it('has Thử lại and says to press it', () => {
+    const retry = vi.fn()
+    render(<ErrorNotice error={failure('server', 500)} onRetry={retry} />)
+    screen.getByRole('button', { name: 'Thử lại' }).click()
+    expect(retry).toHaveBeenCalled()
+    expect(screen.getByText(/Bấm Thử lại/)).toBeTruthy()
   })
 })

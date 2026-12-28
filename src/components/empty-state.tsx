@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Button } from './ui/button'
 import { formatClock } from '../lib/format'
+import { isGlass } from '../lib/colours'
 import { cn } from '../lib/cn'
 
 /** Nothing here yet (V5.1 TN-08, trong_lan_dau): what is missing, who does what about it, and one button to begin. */
@@ -8,17 +9,17 @@ export function EmptyState({ title, children, action, className }: { title: stri
   return (
     <div className={cn('flex flex-col items-center gap-2 px-4 py-10 text-center', className)}>
       <p className="m-0 text-md font-semibold text-heading">{title}</p>
-      {children ? <div className="max-w-prose text-sm text-secondary">{children}</div> : null}
+      {children ? <div className={cn('max-w-prose text-sm', !isGlass() && 'text-secondary')}>{children}</div> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   )
 }
 
 /** No row matches the filters (trong_do_loc): one sentence and the button that takes the filters off. */
-export function NoMatch({ onClear, className }: { onClear?: () => void; className?: string }) {
+export function NoMatch({ onClear, className, children = 'Không có dòng nào khớp.' }: { onClear?: () => void; className?: string; children?: ReactNode }) {
   return (
-    <div className={cn('flex flex-col items-center gap-3 px-4 py-10 text-center text-sm text-secondary', className)}>
-      <p className="m-0">Không có dòng nào khớp.</p>
+    <div className={cn('flex flex-col items-center gap-3 px-4 py-10 text-center text-sm', !isGlass() && 'text-secondary', className)}>
+      <p className="m-0">{children}</p>
       {onClear ? <Button onClick={onClear}>Xoá lọc</Button> : null}
     </div>
   )

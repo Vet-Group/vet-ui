@@ -150,6 +150,8 @@
      set have names of their own: h-control, h-row, h-table-header, h-topbar, w-sidebar, w-sidebar-collapsed, p-page. */
   --spacing: var(--vet-space-1);
   --spacing-control: var(--vet-control-height);
+  --height-8: var(--vet-control-height-sm, calc(var(--spacing) * 8));
+  --height-9: var(--vet-control-height-compact, calc(var(--spacing) * 9));
   --spacing-control-touch: var(--vet-control-height-touch);
   --spacing-row: var(--vet-table-row-height);
   --spacing-table-header: var(--vet-table-header-height);
@@ -173,6 +175,7 @@
   --shadow-md: var(--vet-shadow-md);
   --shadow-dropdown: var(--vet-shadow-dropdown);
   --shadow-modal: var(--vet-shadow-modal);
+  --shadow-tag: var(--vet-shadow-tag, 0 0 transparent);
   --shadow-card: var(--vet-shadow-card);
   --shadow-raised: var(--vet-shadow-raised);
   --shadow-pop: var(--vet-shadow-pop);
@@ -257,7 +260,8 @@
    class of its own; the link of the screen in view (aria-current="page") is the red block of V5 with a gold
    marker (GD-04.1).
    The older names are set again too: an alias of :root is resolved there and would keep the page colour. */
-.vet-nav {
+.vet-nav,
+:root[data-look='glass'] :is([data-frame='tab'], [data-frame='sheet']) {
   --vet-surface: var(--vet-sidebar);
   --vet-bg-surface: var(--vet-sidebar);
   --vet-bg-selected: var(--vet-sidebar-hover);
@@ -641,4 +645,478 @@ table[data-wrap] [data-store-badge] {
 /* The red of the main action is a fill; written as text on the dark navy it would be too dark (under 4.5:1). */
 :root[data-theme='dark'] .text-accent {
   color: var(--vet-accent-text);
+}
+
+/*
+ * The look "glass" (tokens.css, <html data-look="glass">): what a token alone cannot say. A rule names an element, a role,
+ * a mark of a shared component (data-*) or a class this file defines (bg-surface, rounded-card, shadow-pop), never one
+ * of a screen.
+ */
+:root[data-look='glass'] {
+  /* Titles and the heads of a table. */
+  #main h1 {
+    font-weight: var(--vet-font-weight-title);
+  }
+  :is(#main, [role='dialog']) h2 {
+    font-size: var(--vet-font-size-lg);
+    font-weight: var(--vet-font-weight-section);
+    line-height: 1.45;
+    letter-spacing: normal;
+  }
+  :is(#main, [role='dialog']) thead th {
+    color: var(--vet-text);
+  }
+  .text-accent {
+    color: var(--vet-accent-text);
+  }
+
+  body::before {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    background: var(--vet-page);
+    content: '';
+  }
+
+  /* Panes: in the page a surface is glass; what stays while the rest scrolls, and what opens over it, is almost solid. */
+  #main {
+    --vet-surface: var(--vet-glass-control);
+    --vet-background: var(--vet-glass-tile);
+  }
+  #main .sticky {
+    --vet-surface: var(--vet-glass-solid);
+    --vet-background: var(--vet-glass-solid);
+    --vet-bg-selected: var(--vet-glass-solid);
+  }
+  :is(.shadow-pop, .shadow-raised, [popover], [role='dialog']):not([data-frame]) {
+    --vet-surface: var(--vet-glass-over);
+    backdrop-filter: var(--vet-glass-blur);
+  }
+  #main .rounded-card.bg-surface {
+    background-color: var(--vet-glass-card);
+    box-shadow: var(--vet-shadow-card);
+  }
+  #main table {
+    background: var(--vet-glass-row);
+  }
+  :is(#main, [role='dialog']) thead th {
+    background: var(--vet-glass-head);
+  }
+  #main :is(button, a, select).bg-surface:not(.rounded-card, :disabled) {
+    box-shadow: var(--vet-edge);
+  }
+  :is(button, a).bg-accent {
+    box-shadow: var(--vet-edge-main);
+  }
+
+  /* What a person types in, and a box to tick: a pane almost white with the line of a field (3:1). */
+  :is(input, textarea, [role='checkbox'], [role='radio']) {
+    --vet-surface: var(--vet-glass-field);
+    --vet-control-border: var(--vet-field-border);
+    --vet-border-control: var(--vet-field-border);
+  }
+  ::placeholder {
+    color: var(--vet-text-secondary);
+  }
+  /* Locked is grey, as a locked button; blue is for what is chosen. */
+  :is(input, select, textarea):disabled {
+    --vet-background: var(--vet-divider);
+  }
+  /* On ink (the bar of ticked rows, a toast) the ground is the other way round: a control there is solid, never glass. */
+  .bg-ink,
+  .bg-ink :is(input, textarea) {
+    --vet-surface: var(--vet-glass-solid);
+    --vet-bg-selected: var(--vet-glass-head);
+    --vet-navy-100: var(--vet-glass-head);
+    --vet-navy-200: var(--vet-glass-head);
+    --vet-divider: var(--vet-glass-locked);
+    --vet-link: var(--vet-on-ink);
+  }
+  /* The tick is white on its red in both themes. */
+  [role='checkbox'][class*='checked]:bg-accent'] {
+    --vet-on-ink: var(--vet-on-accent);
+  }
+  select:not([multiple], [size]) {
+    padding-right: calc(var(--vet-space-8) + var(--vet-space-1));
+    background-image: var(--vet-chevron);
+    background-repeat: no-repeat;
+    background-position: right var(--vet-space-3) center;
+    appearance: none;
+  }
+
+  /* The frame: the bar over the page, the menu beside it, the bar and the sheets of a phone. */
+  [data-frame='top'] {
+    --vet-surface: var(--vet-glass-frame);
+    box-shadow: var(--vet-shadow-card);
+    backdrop-filter: var(--vet-glass-blur);
+  }
+  [data-frame='nav'] {
+    --vet-surface: transparent;
+    --vet-sidebar-hover: var(--vet-glass-nav-tint);
+    top: var(--vet-frame-gap);
+    height: calc(100dvh - 2 * var(--vet-frame-gap));
+    margin: var(--vet-frame-gap) 0 var(--vet-frame-gap) var(--vet-frame-gap);
+    border-right-width: 0;
+    border-radius: var(--vet-radius-frame);
+    background: var(--vet-glass-nav);
+    box-shadow: var(--vet-edge-nav);
+  }
+
+  /* Heights: 40px in a row of the page, 32px inside a table, a card, a list that opens and the frame. */
+  :is(table, .rounded-card, .shadow-pop, [data-frame]) {
+    --vet-control-height-sm: var(--vet-space-8);
+    --vet-control-height-compact: var(--vet-space-8);
+  }
+  [role='dialog'] {
+    --vet-control-height-sm: var(--vet-space-8);
+  }
+  #main :is(button, a).rounded-pill:not([role='switch']) {
+    min-height: var(--vet-control-height-sm);
+    padding-inline: calc(var(--vet-space-1) * 2.5);
+  }
+
+  /* A bar that stays over the page while the list scrolls is a pane as wide as the list. */
+  #main .sticky.bg-app.flex-col {
+    --vet-surface: var(--vet-glass-control);
+    --vet-background: var(--vet-glass-tile);
+    padding-inline: var(--vet-space-3);
+    border-width: 0;
+    border-radius: var(--vet-radius-lg);
+    background: var(--vet-glass-frame);
+    box-shadow: var(--vet-shadow-card);
+    backdrop-filter: var(--vet-glass-blur);
+  }
+
+  /*
+   * Type (V5 F2): a size has one line height, and from 15px up one weight. `:where` keeps every rule at one weight of its
+   * own, so the later one wins: text, then a control or a cell, then the small sizes, then the titles.
+   */
+  :where(.text-sm, .text-base) {
+    line-height: var(--vet-line-text);
+  }
+  :where(button, a, td, th, label, select, input, [role='tab'], .vet-nav, b, strong, .font-medium, .font-semibold, .font-bold),
+  :where(button, a, td, th, label, [role='tab'], .vet-nav) :where(.text-sm, .text-base),
+  :where(.text-label) {
+    line-height: var(--vet-line-control);
+  }
+  :where(.text-xs) {
+    line-height: var(--vet-line-note);
+  }
+  /* Words picked out of a line keep the line height of that line. */
+  :where(.text-xs, .text-secondary, .text-metric) :where(a, label, b, strong, .sr-only, .font-medium, .font-semibold):where(:not(.text-xs, .text-sm, .text-base, .text-label, .text-secondary)) {
+    line-height: inherit;
+  }
+  :where(b, strong) {
+    font-weight: var(--vet-font-weight-medium);
+  }
+  thead .text-xs {
+    font-weight: var(--vet-font-weight-medium);
+  }
+  :where(.text-md),
+  #main h3,
+  #main h3 a {
+    font-weight: var(--vet-font-weight-section);
+    line-height: var(--vet-line-text);
+  }
+  :where(.text-lg, #main h2, [role='dialog'] h2) {
+    font-weight: var(--vet-font-weight-section);
+    line-height: var(--vet-line-section);
+  }
+  :where(.text-xl) {
+    font-weight: var(--vet-font-weight-section);
+    line-height: var(--vet-line-heading);
+  }
+  :where(.text-metric) {
+    font-weight: var(--vet-font-weight-title);
+    line-height: var(--vet-line-figure);
+  }
+  :where(.text-page) {
+    font-weight: var(--vet-font-weight-title);
+    line-height: var(--vet-line-page);
+  }
+  #main h1 {
+    line-height: var(--vet-line-title);
+  }
+  :is(#main, [role='dialog']) thead th {
+    font-weight: var(--vet-font-weight-section);
+    line-height: var(--vet-line-control);
+  }
+  thead th :is(button, .font-medium, .font-semibold):not(.text-xs) {
+    font-weight: inherit;
+  }
+  /* A cell is text: only what names its row, a link, a button and a tag are bolder. */
+  #main tbody td:not(:first-child, td:first-child:has([role='checkbox']) + td) :is(.font-medium, .font-semibold, .font-bold):not(a, button, a *, button *, .shadow-tag, .bg-neutral-bg) {
+    font-weight: var(--vet-font-weight-regular);
+  }
+  .vet-nav,
+  .vet-nav :is(.text-sm, .text-base, .text-md) {
+    font-size: var(--vet-font-size-sm);
+    line-height: var(--vet-line-control);
+  }
+  .vet-nav [aria-current='page'] {
+    font-weight: var(--vet-font-weight-section);
+  }
+  /* Grey text is a note, 12px; with text-label it is needed for the work and stays 13px. */
+  .text-secondary:not(.text-label, button, a, label, dt, th, input, select, textarea, [role='tab'], svg) {
+    font-size: var(--vet-font-size-xs);
+    font-weight: var(--vet-font-weight-regular);
+    line-height: var(--vet-line-note);
+  }
+  /* The only words of a cell, or a sentence in a card or a dialog ("Chưa có việc nào"), are content: 13px is the least. */
+  :is(td > .text-secondary:only-child, :is(.rounded-card, [role='dialog']) p.text-secondary):not(.text-xs, button, a) {
+    font-size: var(--vet-font-size-sm);
+    line-height: var(--vet-line-control);
+  }
+  :is(label, dt).text-secondary {
+    font-size: var(--vet-font-size-sm);
+    font-weight: var(--vet-font-weight-medium);
+    line-height: var(--vet-line-control);
+  }
+
+  /* No icon is under 16px. */
+  svg.lucide {
+    min-width: var(--vet-space-4);
+    min-height: var(--vet-space-4);
+  }
+}
+
+@media (min-width: 821px) {
+  :root[data-look='glass'] [data-frame='top'] {
+    top: var(--vet-frame-gap);
+    margin: var(--vet-frame-gap) var(--vet-main-pad-x) 0;
+    padding: 0 var(--vet-space-4);
+    border-width: 1px;
+    border-radius: var(--vet-radius-frame);
+  }
+}
+
+/* The marks of the look. `:where` keeps the weight of each selector what it says itself. */
+:where(:root[data-look='glass']) {
+  /*
+   * The marks of the shared parts, one look for every area: a figure card and its level, a cell
+   * with nothing in it, a side action of a row, a button that adds, the frame of the search and the filters.
+   */
+  :is(#main, [role='dialog']) [data-figure] {
+    border-top: var(--vet-figure-edge) solid var(--vet-figure-normal);
+  }
+  :is(#main, [role='dialog']) [data-figure][data-tone='act'] {
+    border-top-color: var(--vet-figure-act);
+  }
+  :is(#main, [role='dialog']) [data-figure][data-tone='miss'] {
+    border-top-color: var(--vet-figure-miss);
+  }
+  :is(#main, [role='dialog']) [data-figure] [data-figure-value] {
+    font-size: var(--vet-font-size-metric);
+    font-weight: var(--vet-font-weight-title);
+    line-height: var(--vet-line-figure);
+    overflow-wrap: anywhere;
+  }
+  :is(#main, [role='dialog']) :is([data-empty], [data-empty] *) {
+    color: var(--vet-text-muted);
+  }
+  :is(#main, [role='dialog']) [data-side]:not(:disabled) {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none !important;
+    color: var(--vet-text-secondary);
+  }
+  :is(#main, [role='dialog']) :is(tr, [data-row]):is(:hover, :focus-within) [data-side]:not(:disabled) {
+    border-color: var(--vet-control-border);
+    background: var(--vet-surface);
+    color: var(--vet-heading);
+  }
+  /* A touch screen has no pointer to rest on a row: the actions are always clear. */
+  @media (hover: none) {
+    :is(#main, [role='dialog']) [data-side]:not(:disabled) {
+      border-color: var(--vet-control-border);
+      background: var(--vet-surface);
+      color: var(--vet-heading);
+    }
+  }
+  /* A button that adds is white with a thin line; the button that finishes a form or a step stays red. */
+  #main :is(a, button).bg-accent:is([data-add], :has(> svg.lucide-plus)):not(:disabled) {
+    border-color: var(--vet-control-border);
+    background: var(--vet-surface);
+    box-shadow: var(--vet-edge);
+    color: var(--vet-heading);
+  }
+  #main :is([role='group'][aria-label='Bộ lọc'], [data-filters]) {
+    border: 1px solid var(--vet-border);
+    border-radius: var(--vet-radius-card);
+    background: var(--vet-glass-card);
+    box-shadow: var(--vet-shadow-card);
+    padding: var(--vet-space-3);
+  }
+  /*
+   * Colour that helps find things. An area, a kind and a series take a chart token; red and
+   * orange are not among them. A word or an icon always says the same thing as the colour.
+   */
+  [data-hue='1'], #main:has(h1[data-hue='1']) {
+    --hue: var(--vet-chart-1);
+  }
+  [data-hue='2'], #main:has(h1[data-hue='2']) {
+    --hue: var(--vet-chart-2);
+  }
+  [data-hue='3'], #main:has(h1[data-hue='3']) {
+    --hue: var(--vet-chart-3);
+  }
+  [data-hue='4'], #main:has(h1[data-hue='4']) {
+    --hue: var(--vet-chart-4);
+  }
+  [data-hue='5'], #main:has(h1[data-hue='5']) {
+    --hue: var(--vet-chart-5);
+  }
+  [data-hue='6'], #main:has(h1[data-hue='6']) {
+    --hue: var(--vet-chart-6);
+  }
+  [data-hue='0'], #main {
+    --hue: var(--vet-text-secondary);
+  }
+  [data-series='1'] {
+    --series: var(--vet-chart-1);
+  }
+  [data-series='2'] {
+    --series: var(--vet-chart-2);
+  }
+  [data-series='3'] {
+    --series: var(--vet-chart-3);
+  }
+  [data-series='4'] {
+    --series: var(--vet-chart-4);
+  }
+  [data-series='5'] {
+    --series: var(--vet-chart-5);
+  }
+  [data-series='6'] {
+    --series: var(--vet-chart-6);
+  }
+  /* the menu: a small filled tile on an area, a square before an area inside one */
+  [role='tab'][data-hue] > svg {
+    box-sizing: content-box;
+    padding: var(--vet-space-1);
+    border-radius: var(--vet-radius-sm);
+    background: var(--hue);
+    color: var(--vet-on-accent);
+  }
+  [data-area][data-hue]::before,
+  :is(#main, [role='dialog']) [data-square]::before {
+    content: '';
+    display: inline-block;
+    flex: none;
+    width: var(--vet-space-2);
+    height: var(--vet-space-2);
+    margin-right: var(--vet-space-2);
+    border-radius: calc(var(--vet-radius-sm) / 2);
+    background: var(--series, var(--hue));
+  }
+  /* the icon tile of a title or a card */
+  #main [data-mark] {
+    display: inline-grid;
+    place-items: center;
+    width: var(--vet-space-8);
+    height: var(--vet-space-8);
+    margin-right: var(--vet-space-3);
+    flex: none;
+    vertical-align: -6px;
+    border-radius: var(--vet-radius-md);
+    background: color-mix(in srgb, var(--series, var(--hue)) var(--vet-tint-tile), var(--vet-surface));
+    color: var(--series, var(--hue));
+  }
+  /* a thin accent on a section heading and under the heads of a table */
+  #main :is(h2, h3):not(.sr-only) {
+    border-left: 3px solid var(--series, var(--hue));
+    padding-left: var(--vet-space-2);
+  }
+  #main thead th {
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--hue) 70%, transparent);
+  }
+  /* a figure card: a light tint of its level and a small tile with the level's sign */
+  #main [data-figure] {
+    position: relative;
+    --level: var(--vet-figure-normal);
+    --glyph: var(--vet-figure-glyph-normal);
+  }
+  #main [data-figure][data-tone='act'] {
+    --level: var(--vet-figure-act);
+    --glyph: var(--vet-figure-glyph-act);
+  }
+  #main [data-figure][data-tone='miss'] {
+    --level: var(--vet-figure-miss);
+    --glyph: var(--vet-figure-glyph-miss);
+  }
+  #main [data-figure]:not(:hover, [aria-current='true']) {
+    background: color-mix(in srgb, var(--level) var(--vet-tint-card), var(--vet-surface));
+  }
+  #main [data-figure]::before,
+  #main [data-figure]::after {
+    content: '';
+    position: absolute;
+    right: var(--vet-space-2);
+    bottom: var(--vet-space-2);
+    width: var(--vet-figure-tile);
+    height: var(--vet-figure-tile);
+    border-radius: var(--vet-radius-md);
+    background: color-mix(in srgb, var(--level) var(--vet-tint-tile), transparent);
+    pointer-events: none;
+  }
+  #main [data-figure]::after {
+    border-radius: 0;
+    background: var(--level);
+    -webkit-mask: var(--glyph) center / var(--vet-space-4) no-repeat;
+    mask: var(--glyph) center / var(--vet-space-4) no-repeat;
+  }
+  /* status tags by kind of step; the normal state (green dot, grey words) and the severities are as they were */
+  [data-step='new'] {
+    --series: var(--vet-chart-1);
+  }
+  [data-step='doing'] {
+    --series: var(--vet-chart-4);
+  }
+  [data-step='wait'] {
+    --series: var(--vet-chart-3);
+  }
+  [data-step] {
+    background: color-mix(in srgb, var(--series) var(--vet-tint-tag), var(--vet-surface));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--series) 45%, transparent);
+    color: var(--vet-heading);
+  }
+  /* a kind chip, and a store badge that names its platform */
+  [data-kind],
+  [data-store-badge][data-series] {
+    border-radius: var(--vet-radius-sm);
+    background: color-mix(in srgb, var(--series, var(--vet-text-secondary)) var(--vet-tint-tag), var(--vet-surface));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--series, var(--vet-text-secondary)) 40%, transparent);
+    color: var(--vet-heading);
+  }
+  [data-kind] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--vet-space-1);
+    padding: 0 var(--vet-space-2);
+    white-space: nowrap;
+  }
+  [data-kind]::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: calc(var(--vet-radius-sm) / 2);
+    background: var(--series, var(--vet-text-secondary));
+  }
+  /* bars and lines of an area or a series */
+  [data-hue] [data-bar] {
+    background: var(--hue);
+  }
+  [data-series] [data-bar] {
+    background: var(--series);
+  }
+  [data-series] path[data-reached] {
+    stroke: var(--series);
+  }
+}
+
+/* The secondary grey is for white ground: on a tinted pane a second line takes the content colour. */
+/* A tinted chip or tab is a label to read, so it takes it too; a locked one stays grey. */
+:root[data-look='glass']:not([data-theme='dark']) :is(#main, [role='dialog']) :is(tbody, dl, header, [data-figure], [data-column], [role='tab'], .bg-selected, button:not(:disabled, [aria-disabled='true'])) {
+  --vet-text-secondary: var(--vet-text);
+  --vet-text-muted: var(--vet-text);
 }

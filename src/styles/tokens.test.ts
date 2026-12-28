@@ -377,3 +377,69 @@ describe('names of 0.1.16', () => {
     }
   })
 })
+
+/** Every rule of a stylesheet with its declarations; a rule inside @media carries the query. */
+function rulesOf(css: string): { media: string; sel: string; set: Record<string, string> }[] {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const out: { media: string; sel: string; set: Record<string, string> }[] = []
+  const walk = (from: number, to: number, media: string) => {
+    let head = ''
+    for (let i = from; i < to; i++) {
+      if (text[i] === ';') head = ''
+      else if (text[i] !== '{') head += text[i]
+      else {
+        let depth = 1
+        let end = i + 1
+        for (; depth; end++) depth += text[end] === '{' ? 1 : text[end] === '}' ? -1 : 0
+        const sel = head.trim().replace(/\s+/g, ' ')
+        if (sel.startsWith('@media')) walk(i + 1, end - 1, sel)
+        else {
+          const set: Record<string, string> = {}
+          // a `;` inside url("data:...") or a bracket is part of the value
+          for (const line of text.slice(i + 1, end - 1).match(/(?:"[^"]*"|'[^']*'|\([^()]*\)|[^;"'])+/g) ?? []) {
+            const colon = line.indexOf(':')
+            if (colon > 0) set[line.slice(0, colon).trim()] = line.slice(colon + 1).trim().replace(/\s+/g, ' ')
+          }
+          out.push({ media, sel, set })
+        }
+        head = ''
+        i = end - 1
+      }
+    }
+  }
+  walk(0, text.length, '')
+  return out
+}
+
+describe('the look "glass"', () => {
+  const rules = rulesOf(tokensCss)
+  /** The codes of a rule: its colours and aliases; a tint mixed on the glass is left to the eye. */
+  const codes = (selector: string) => readTokens(block(selector).replace(/--vet-[\w-]+:\s*(?:color-mix|linear-gradient|radial-gradient)[^;]*;/g, ''))
+  const light = new Map([...LIGHT, ...codes(":root[data-look='glass']")])
+  const dark = new Map([...DARK, ...codes(":root[data-look='glass']"), ...codes(":root[data-look='glass'][data-theme='dark']")])
+
+  it('leaves every token as it was in 0.1.19 while the attribute is not set, in both themes', () => {
+    const before = JSON.parse(readFileSync(join(styles, 'tokens-0.1.19.json'), 'utf8')) as ReturnType<typeof rulesOf>
+    expect(rules.filter((rule) => !rule.sel.includes('[data-look'))).toEqual(before)
+  })
+
+  it('keeps 4.5:1 for the text pairs, but the four the chosen codes leave just under it', () => {
+    // the screens write such words in the text colour
+    expect(lowContrast(light).map(({ fg, bg }) => `${fg} on ${bg}`)).toEqual(['text-secondary on background', 'text-secondary on bg-selected', 'warning-text on warning-bg', 'text-secondary on navy-50'])
+  })
+
+  it('keeps the initials of a person at 5.5:1 on their disc, in both themes', () => {
+    const low: string[] = []
+    for (const [theme, tokens] of [['light', light], ['dark', dark]] as const) {
+      for (let tone = 1; tone <= 36; tone++) {
+        const ratio = contrast(hex(`person-${tone}`, tokens), hex(`person-${tone}-bg`, tokens))
+        if (ratio < 5.5) low.push(`${theme} ${tone}: ${ratio.toFixed(2)}`)
+      }
+    }
+    expect(low).toEqual([])
+  })
+
+  it('has chart series that are marks of 3:1 on a card in both themes', () => {
+    for (const tokens of [light, dark]) for (let n = 1; n <= 6; n++) expect(contrast(hex(`chart-${n}`, tokens), hex('surface', tokens))).toBeGreaterThanOrEqual(3)
+  })
+})
