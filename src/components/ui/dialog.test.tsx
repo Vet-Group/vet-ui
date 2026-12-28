@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -56,6 +56,36 @@ describe('DialogContent', () => {
     await userEvent.setup().keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByText('closed')).toBeTruthy()
+  })
+
+  it.each([
+    ['stays in the page', false],
+    ['is taken out of the page as it closes', true],
+  ])('gives the focus back to the button that opened it, when it %s', async (_name, leaves) => {
+    function Screen() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button type="button">Trước</button>
+          <button type="button" onClick={() => setOpen(true)}>
+            Mở
+          </button>
+          {open || !leaves ? (
+            <Dialog open={open} onOpenChange={setOpen}>
+              <DialogContent title="Trả lại">
+                <input aria-label="Lý do" />
+              </DialogContent>
+            </Dialog>
+          ) : null}
+        </>
+      )
+    }
+    render(<Screen />)
+    const opener = screen.getByRole('button', { name: 'Mở' })
+    await userEvent.click(opener)
+    expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true)
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(document.activeElement).toBe(opener))
   })
 
   it('leaves a sheet at the side the width it had', () => {

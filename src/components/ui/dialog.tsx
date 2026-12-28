@@ -1,6 +1,6 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
-import type { ComponentProps, ReactNode } from 'react'
+import { useRef, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 
 export const Dialog = DialogPrimitive.Root
@@ -38,9 +38,11 @@ const placements = {
 /**
  * Dialog and sheets share one Radix dialog, so focus trap, Escape and aria wiring come for free. A dialog is one layer:
  * a confirmation it needs shows inside it (`DialogBody`), never as a second dialog on top. The head carries the title,
- * an optional line under it and the close button.
+ * an optional line under it and the close button. Closed, it gives the focus back to what had it: Radix does so only for
+ * a `DialogTrigger`, and most screens open a dialog from their own state.
  */
-export function DialogContent({ title, description, placement = 'center', size = 'normal', className, children, ...props }: ContentProps) {
+export function DialogContent({ title, description, placement = 'center', size = 'normal', className, children, onOpenAutoFocus, onCloseAutoFocus, ...props }: ContentProps) {
+  const opener = useRef<Element | null>(null)
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={overlay} />
@@ -52,6 +54,17 @@ export function DialogContent({ title, description, placement = 'center', size =
           placement === 'center' && sizes[size],
           className,
         )}
+        onOpenAutoFocus={(event) => {
+          opener.current = document.activeElement
+          onOpenAutoFocus?.(event)
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          const back = opener.current
+          if (event.defaultPrevented || !(back instanceof HTMLElement) || back === document.body || !back.isConnected) return
+          event.preventDefault()
+          back.focus()
+        }}
         {...props}
       >
         {placement === 'bottom' ? <div className="mx-auto mb-2.5 mt-1 h-1 w-9 rounded-pill bg-line" aria-hidden /> : null}
