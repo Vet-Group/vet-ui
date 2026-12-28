@@ -1,6 +1,6 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
-import type { ComponentProps, ReactNode } from 'react'
+import { useLayoutEffect, useState, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 
 export const Dialog = DialogPrimitive.Root
@@ -36,11 +36,23 @@ const placements = {
 } as const
 
 /**
+ * Hands over what has the focus as the dialog opens. It reads that while it renders, as the first child: an `autoFocus`
+ * field has taken the focus before any effect runs, and Radix then calls no `onOpenAutoFocus`.
+ */
+function Opener({ onRead }: { onRead: (element: Element | null) => void }) {
+  const [element] = useState(() => document.activeElement)
+  useLayoutEffect(() => onRead(element), [element, onRead])
+  return null
+}
+
+/**
  * Dialog and sheets share one Radix dialog, so focus trap, Escape and aria wiring come for free. A dialog is one layer:
  * a confirmation it needs shows inside it (`DialogBody`), never as a second dialog on top. The head carries the title,
- * an optional line under it and the close button.
+ * an optional line under it and the close button. Closed, it gives the focus back to what had it: Radix does so only for
+ * a `DialogTrigger`, and most screens open a dialog from their own state.
  */
-export function DialogContent({ title, description, placement = 'center', size = 'normal', className, children, ...props }: ContentProps) {
+export function DialogContent({ title, description, placement = 'center', size = 'normal', className, children, onCloseAutoFocus, ...props }: ContentProps) {
+  const [opener, setOpener] = useState<Element | null>(null)
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={overlay} />
@@ -52,8 +64,16 @@ export function DialogContent({ title, description, placement = 'center', size =
           placement === 'center' && sizes[size],
           className,
         )}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          if (event.defaultPrevented || !(opener instanceof HTMLElement) || opener === document.body || !opener.isConnected) return
+          event.preventDefault()
+          // A screen that put the focus somewhere itself as the dialog closed keeps it there.
+          if (document.activeElement === document.body) opener.focus({ preventScroll: true })
+        }}
         {...props}
       >
+        <Opener onRead={setOpener} />
         {placement === 'bottom' ? <div className="mx-auto mb-2.5 mt-1 h-1 w-9 rounded-pill bg-line" aria-hidden /> : null}
         <div className="sticky top-0 z-10 flex items-start gap-3 border-b border-divider bg-surface px-4 py-4">
           <div className="min-w-0 flex-1">
