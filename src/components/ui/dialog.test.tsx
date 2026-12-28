@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Dialog, DialogBody, DialogContent, DialogFooter } from './dialog'
 
@@ -59,9 +59,10 @@ describe('DialogContent', () => {
   })
 
   it.each([
-    ['stays in the page', false],
-    ['is taken out of the page as it closes', true],
-  ])('gives the focus back to the button that opened it, when it %s', async (_name, leaves) => {
+    ['stays in the page', false, false],
+    ['is taken out of the page as it closes', true, false],
+    ['has a field that takes the focus by itself', false, true],
+  ])('gives the focus back to the button that opened it, when it %s', async (_name, leaves, autoFocus) => {
     function Screen() {
       const [open, setOpen] = useState(false)
       return (
@@ -73,7 +74,7 @@ describe('DialogContent', () => {
           {open || !leaves ? (
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogContent title="Trả lại">
-                <input aria-label="Lý do" />
+                <input aria-label="Lý do" autoFocus={autoFocus} />
               </DialogContent>
             </Dialog>
           ) : null}
@@ -86,6 +87,33 @@ describe('DialogContent', () => {
     expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true)
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(document.activeElement).toBe(opener))
+  })
+
+  it('leaves the focus where the screen put it as the dialog closed', async () => {
+    function Screen() {
+      const [open, setOpen] = useState(false)
+      const next = useRef<HTMLInputElement>(null)
+      const change = (value: boolean) => {
+        setOpen(value)
+        if (!value) queueMicrotask(() => next.current?.focus())
+      }
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Mở
+          </button>
+          <input aria-label="Tiếp theo" ref={next} />
+          <Dialog open={open} onOpenChange={change}>
+            <DialogContent title="Trả lại">Nội dung</DialogContent>
+          </Dialog>
+        </>
+      )
+    }
+    render(<Screen />)
+    await userEvent.click(screen.getByRole('button', { name: 'Mở' }))
+    await userEvent.keyboard('{Escape}')
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(document.activeElement).toBe(screen.getByLabelText('Tiếp theo'))
   })
 
   it('leaves a sheet at the side the width it had', () => {
