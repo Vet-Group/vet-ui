@@ -15,6 +15,7 @@ import { Checkbox } from '../ui/checkbox'
 import { Select } from '../ui/field'
 import { NoMatch } from '../empty-state'
 import { Skeleton } from '../ui/skeleton'
+import { isGlass } from '../../lib/colours'
 import { cn } from '../../lib/cn'
 import type { Density } from '../../lib/density'
 import { formatNumber } from '../../lib/format'
@@ -357,7 +358,7 @@ export function DataTable<T>({
     </div>
   ) : shown.length === 0 ? (
     empty ? (
-      <div className="flex flex-col items-center gap-3 px-4 py-10 text-center text-sm text-secondary">
+      <div className={cn('flex flex-col items-center gap-3 px-4 py-10 text-center text-sm', !isGlass() && 'text-secondary')}>
         <div>{empty}</div>
         {onClearFilters ? <Button onClick={onClearFilters}>Xoá lọc</Button> : null}
       </div>

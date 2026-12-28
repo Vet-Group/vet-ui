@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { formatNumber } from '../../lib/format'
 import { SERIES_FILL, share } from './series'
+import { isGlass, lookRules } from '../../lib/colours'
 
 export interface RankedRow {
   key: string
@@ -44,6 +45,7 @@ export function RankedBars({
         <li
           key={row.key}
           title={`${row.label}: ${format(row.value)} ${unit}`}
+          data-hue={isGlass() ? lookRules().markOf?.(row.label)?.series : undefined}
           className="relative grid h-12 grid-cols-[1.25rem_auto_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-divider last:border-b-0"
         >
           <span className="text-right font-mono text-xs text-secondary">{index + 1}</span>
@@ -51,7 +53,7 @@ export function RankedBars({
           <span className="flex min-w-0 flex-col gap-1">
             {/* On a phone the whole row (48px) opens the link of its label. */}
             <span className="truncate font-mono text-sm font-medium mobile:[&>a]:after:absolute mobile:[&>a]:after:inset-0 mobile:[&>a]:after:content-['']">{renderLabel ? renderLabel(row) : row.label}</span>
-            <span aria-hidden className={cn('block h-1.5 rounded-r-sm', SERIES_FILL[1])} style={{ width: share(row.value, max, 3) }} />
+            <span aria-hidden data-bar="" className={cn('block h-1.5 rounded-r-sm', SERIES_FILL[1])} style={{ width: share(row.value, max, 3) }} />
           </span>
           <span className="font-mono text-sm font-semibold">
             {format(row.value)}

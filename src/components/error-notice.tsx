@@ -8,7 +8,7 @@ import { LOGIN_URL } from '../lib/session'
  * action left anything behind: every action here is all or nothing, so the default is that nothing was written. After a
  * write with no answer that is not known, and pressing again could write twice: the notice asks to look first.
  */
-export function ErrorNotice({ error, written = false }: { error: UiError; written?: boolean }) {
+export function ErrorNotice({ error, written = false, onRetry }: { error: UiError; written?: boolean; onRetry?: () => void }) {
   const needsLogin = error.kind === 'session'
   const unknown = !written && isOutcomeUnknown(error)
   return (
@@ -20,6 +20,8 @@ export function ErrorNotice({ error, written = false }: { error: UiError; writte
           <Button size="sm" asChild>
             <a href={LOGIN_URL}>Đăng nhập lại</a>
           </Button>
+        ) : onRetry ? (
+          <Button size="sm" onClick={onRetry}>Thử lại</Button>
         ) : undefined
       }
     >
@@ -31,6 +33,8 @@ export function ErrorNotice({ error, written = false }: { error: UiError; writte
           ? 'Một phần đã được ghi. Tải lại danh sách để xem tình trạng hiện tại rồi báo người quản trị.'
           : unknown
           ? 'Chưa rõ thao tác đã được ghi hay chưa. Kiểm tra lại trong danh sách trước khi bấm lại.'
+          : onRetry
+          ? 'Chưa có gì được ghi. Bấm Thử lại; nếu vẫn lỗi, báo người quản trị kèm giờ xảy ra.'
           : 'Chưa có gì được ghi. Sửa rồi bấm lại; nếu vẫn lỗi, báo người quản trị kèm giờ xảy ra.'}
       </span>
     </Notice>

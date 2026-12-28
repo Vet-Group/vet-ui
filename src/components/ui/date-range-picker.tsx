@@ -1,5 +1,6 @@
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { isGlass } from '../../lib/colours'
 import { cn } from '../../lib/cn'
 import { addDays } from '../../lib/format'
 import { Button } from './button'
@@ -96,7 +97,8 @@ export function DateRangePicker({
               disabled={tooLong(preset)}
               onClick={() => onChange({ from: preset.from, to: preset.to })}
               className={cn(
-                'flex min-h-8 items-center justify-between gap-2 rounded-control px-2.5 text-left disabled:cursor-not-allowed disabled:opacity-40',
+                'flex min-h-8 items-center justify-between gap-2 rounded-control px-2.5 text-left disabled:cursor-not-allowed',
+                isGlass() ? 'disabled:text-secondary' : 'disabled:opacity-40',
                 'mobile:min-h-10 mobile:rounded-pill mobile:border mobile:border-line',
                 on ? 'bg-selected font-semibold text-heading mobile:border-heading' : 'text-fg hover:bg-selected hover:text-heading',
               )}
@@ -149,7 +151,8 @@ export function DateRangePicker({
                   onMouseEnter={() => setHover(day)}
                   className={cn(
                     'h-9 min-w-9 rounded-control tabular-nums mobile:h-10',
-                    'disabled:cursor-not-allowed disabled:text-secondary disabled:opacity-40',
+                    'disabled:cursor-not-allowed disabled:text-secondary',
+                    !isGlass() && 'disabled:opacity-40',
                     edge ? 'bg-accent font-semibold text-on-accent' : inside ? 'rounded-none bg-accent-soft text-heading' : 'hover:bg-selected',
                     day === today && !edge && 'font-semibold text-accent-text underline underline-offset-4',
                   )}
