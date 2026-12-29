@@ -827,6 +827,67 @@ table[data-wrap] [data-store-badge] {
     background-image: var(--vet-chevron), var(--vet-control-sheen);
   }
 
+  /*
+   * The open list of a select as a pane of glass, where the browser can (appearance: base-select) and with a mouse; a phone
+   * and other browsers keep their own list. Such a select is as wide as its chosen option, so one of automatic width
+   * (w-auto, or in a part of a wrapping row that takes the width of its content) keeps the browser's list, or its row
+   * would move with every choice.
+   */
+  @supports (appearance: base-select) {
+    @media (hover: hover) and (pointer: fine) {
+      select:not([multiple], [size], .w-auto, .flex-wrap > :not(.flex-1, .grow, .w-full, [class*='basis-']) *) {
+        align-items: center;
+        overflow: clip;
+        overflow-clip-margin: content-box;
+        white-space: nowrap;
+        appearance: base-select;
+      }
+      select::picker-icon {
+        display: none;
+      }
+      ::picker(select) {
+        min-width: anchor-size(width);
+        max-width: min(32rem, 100vw - 2rem);
+        max-height: min(22rem, 45vh);
+        margin-block: var(--vet-space-1);
+        padding: var(--vet-space-1);
+        border: 1px solid var(--vet-control-line);
+        border-radius: var(--vet-radius-lg);
+        background: var(--vet-control-sheen), var(--vet-control-list);
+        box-shadow: var(--vet-shadow-dropdown);
+        backdrop-filter: var(--vet-glass-blur);
+        color: var(--vet-heading);
+        position-try-order: normal;
+        appearance: base-select;
+      }
+      select:not([multiple], [size], .w-auto, .flex-wrap > :not(.flex-1, .grow, .w-full, [class*='basis-']) *) option {
+        min-height: var(--vet-space-8);
+        padding: var(--vet-space-1) var(--vet-space-3);
+        border-radius: var(--vet-radius-sm);
+        align-items: center;
+        font-weight: var(--vet-font-weight-regular);
+      }
+      option::checkmark {
+        display: none;
+      }
+      select:not([multiple], [size], .w-auto, .flex-wrap > :not(.flex-1, .grow, .w-full, [class*='basis-']) *) optgroup {
+        padding: 0;
+        font-weight: var(--vet-font-weight-medium);
+      }
+      select:not([multiple], [size], .w-auto, .flex-wrap > :not(.flex-1, .grow, .w-full, [class*='basis-']) *) option:is(:hover, :focus-visible):not(:disabled) {
+        background: var(--vet-control-hover);
+        outline: none;
+      }
+      select:not([multiple], [size], .w-auto, .flex-wrap > :not(.flex-1, .grow, .w-full, [class*='basis-']) *) option:checked {
+        background: var(--vet-navy-100);
+        font-weight: var(--vet-font-weight-medium);
+      }
+      select:not([multiple], [size], .w-auto, .flex-wrap > :not(.flex-1, .grow, .w-full, [class*='basis-']) *) option:disabled {
+        color: var(--vet-text-secondary);
+      }
+    }
+  }
+
   /* The frame: the bar over the page, the menu beside it, the bar and the sheets of a phone. */
   [data-frame='top'] {
     --vet-surface: var(--vet-glass-frame);

@@ -653,6 +653,7 @@
   --vet-control-wrong: color-mix(in srgb, var(--vet-error) 9%, transparent);
   --vet-control-hint: color-mix(in srgb, var(--vet-text-secondary) 45%, var(--vet-text));
   --vet-control-sheen: linear-gradient(180deg, color-mix(in srgb, var(--vet-on-accent) 75%, transparent), transparent 55%);
+  --vet-control-list: color-mix(in srgb, var(--vet-control-hue) 7%, color-mix(in srgb, var(--vet-surface) 92%, transparent));
   --vet-control-edge: inset 0 1px 0 var(--vet-glass-light), 0 1px 3px color-mix(in srgb, var(--vet-sidebar) 16%, transparent);
   --vet-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
   --vet-tick-some: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
