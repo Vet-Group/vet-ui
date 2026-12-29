@@ -609,12 +609,11 @@
   --vet-person-20: #226775;
   --vet-person-21: #266381;
 
-  /* Glass: the frame, a card (a table adds a second pane to it), a control, a field, what opens over the page */
+  /* Glass: the frame, a card (a table adds a second pane to it), a white button, what opens over the page */
   --vet-glass-frame: color-mix(in srgb, var(--vet-surface) 72%, transparent);
   --vet-glass-card: color-mix(in srgb, var(--vet-surface) 70%, transparent);
   --vet-glass-row: color-mix(in srgb, var(--vet-surface) 60%, transparent);
   --vet-glass-control: color-mix(in srgb, var(--vet-surface) 74%, transparent);
-  --vet-glass-field: color-mix(in srgb, var(--vet-surface) 86%, transparent);
   --vet-glass-over: var(--vet-surface);
   --vet-glass-solid: color-mix(in srgb, var(--vet-info) 10%, var(--vet-surface));
   --vet-glass-head: color-mix(in srgb, var(--vet-info) 18%, var(--vet-surface));
@@ -640,6 +639,24 @@
   --vet-shadow-dropdown: inset 1px 1px 0 var(--vet-glass-light), 0 14px 40px color-mix(in srgb, var(--vet-sidebar) 24%, transparent);
   --vet-shadow-modal: inset 1px 1px 0 var(--vet-glass-light), 0 20px 60px color-mix(in srgb, var(--vet-sidebar) 32%, transparent);
   --vet-overlay: color-mix(in srgb, var(--vet-sidebar) 42%, transparent);
+
+  /*
+   * A control (a field, a select, a button, a box to tick): one recipe, seen on every ground. A tint of navy and blue, a
+   * line of 3:1, a light on its upper edge and a soft shadow; no blur, so a table full of them scrolls as before.
+   */
+  --vet-control-hue: color-mix(in srgb, var(--vet-info) 78%, var(--vet-heading));
+  --vet-control-fill: color-mix(in srgb, var(--vet-control-hue) 11%, transparent);
+  --vet-control-hover: color-mix(in srgb, var(--vet-control-hue) 18%, transparent);
+  --vet-control-line: color-mix(in srgb, color-mix(in srgb, var(--vet-control-hue) 45%, var(--vet-attention-dot)) 84%, var(--vet-surface));
+  --vet-control-focus: var(--vet-surface);
+  --vet-control-add: var(--vet-surface);
+  --vet-control-wrong: color-mix(in srgb, var(--vet-error) 9%, transparent);
+  --vet-control-hint: color-mix(in srgb, var(--vet-text-secondary) 45%, var(--vet-text));
+  --vet-control-sheen: linear-gradient(180deg, color-mix(in srgb, var(--vet-on-accent) 75%, transparent), transparent 55%);
+  --vet-control-list: color-mix(in srgb, var(--vet-control-hue) 7%, color-mix(in srgb, var(--vet-surface) 92%, transparent));
+  --vet-control-edge: inset 0 1px 0 var(--vet-glass-light), 0 1px 3px color-mix(in srgb, var(--vet-sidebar) 16%, transparent);
+  --vet-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
+  --vet-tick-some: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
 
   /* A state is a tint of a solid pane, in the colour of its dot: its words read the same wherever it lies */
   --vet-bg-selected: color-mix(in srgb, var(--vet-info) 10%, transparent);
@@ -744,8 +761,14 @@
   --vet-glass-card: color-mix(in srgb, var(--vet-info) 12%, transparent);
   --vet-glass-row: color-mix(in srgb, var(--vet-background) 40%, transparent);
   --vet-glass-control: color-mix(in srgb, var(--vet-info) 14%, transparent);
-  --vet-glass-field: color-mix(in srgb, var(--vet-sidebar) 50%, transparent);
   --vet-glass-tile: var(--vet-navy-50);
+  --vet-control-fill: color-mix(in srgb, var(--vet-control-hue) 15%, transparent);
+  --vet-control-hover: color-mix(in srgb, var(--vet-control-hue) 23%, transparent);
+  --vet-control-add: var(--vet-glass-control);
+  --vet-control-wrong: color-mix(in srgb, var(--vet-error) 20%, transparent);
+  --vet-control-sheen: linear-gradient(180deg, color-mix(in srgb, var(--vet-on-accent) 9%, transparent), transparent 55%);
+  --vet-control-hint: var(--vet-text-secondary);
+  --vet-control-line: color-mix(in srgb, color-mix(in srgb, var(--vet-control-hue) 45%, var(--vet-attention-dot)) 74%, var(--vet-surface));
   --vet-glass-light: color-mix(in srgb, var(--vet-on-accent) 16%, transparent);
   --vet-page: linear-gradient(165deg, color-mix(in srgb, var(--vet-info) 10%, var(--vet-background)), var(--vet-background));
   --vet-navy-100: color-mix(in srgb, var(--vet-info) 30%, transparent);
