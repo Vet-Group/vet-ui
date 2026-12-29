@@ -791,6 +791,10 @@ table[data-wrap] [data-store-badge] {
   [role='checkbox'].bg-surface:is([aria-checked='true'], [aria-checked='mixed']) {
     background-image: none;
   }
+  /* Chosen: the blue ground with a line of its own blue, beside the others with theirs. */
+  :is(button, a).bg-navy-100:not(:disabled) {
+    border-color: var(--vet-info);
+  }
   ::placeholder {
     color: var(--vet-control-hint);
   }
