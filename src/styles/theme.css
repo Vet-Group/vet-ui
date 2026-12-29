@@ -238,6 +238,48 @@
   }
 
 
+  /*
+   * The browser's own box to tick and round choice, drawn as the shared Checkbox. In the base layer, so the size a screen
+   * gives (size-5) still counts.
+   */
+  :root[data-look='glass'] input:is([type='checkbox'], [type='radio']) {
+    flex: none;
+    width: var(--vet-space-4);
+    height: var(--vet-space-4);
+    border: 1px solid var(--vet-control-line);
+    border-radius: calc(var(--vet-radius-sm) * 2 / 3);
+    background: var(--vet-control-fill) center / 100% no-repeat;
+    box-shadow: var(--vet-control-edge);
+    appearance: none;
+  }
+
+  :root[data-look='glass'] input[type='radio'] {
+    border-radius: var(--vet-radius-pill);
+  }
+
+  :root[data-look='glass'] input:is([type='checkbox'], [type='radio']):hover:not(:disabled) {
+    background-color: var(--vet-control-hover);
+  }
+
+  :root[data-look='glass'] input:is([type='checkbox']:is(:checked, :indeterminate), [type='radio']:checked) {
+    border-color: var(--vet-accent);
+    background-color: var(--vet-accent);
+    background-image: var(--vet-tick);
+  }
+
+  :root[data-look='glass'] input[type='checkbox']:indeterminate {
+    background-image: var(--vet-tick-some);
+  }
+
+  :root[data-look='glass'] input[type='radio']:checked {
+    background-image: radial-gradient(var(--vet-on-accent) 32%, transparent 38%);
+  }
+
+  :root[data-look='glass'] input:is([type='checkbox'], [type='radio']):disabled {
+    box-shadow: none;
+    opacity: 0.5;
+  }
+
   ::-webkit-scrollbar {
     width: var(--vet-space-2);
     height: var(--vet-space-2);
@@ -702,21 +744,55 @@ table[data-wrap] [data-store-badge] {
   :is(#main, [role='dialog']) thead th {
     background: var(--vet-glass-head);
   }
-  #main :is(button, a, select).bg-surface:not(.rounded-card, :disabled) {
-    box-shadow: var(--vet-edge);
-  }
   :is(button, a).bg-accent {
     box-shadow: var(--vet-edge-main);
   }
 
-  /* What a person types in, and a box to tick: a pane almost white with the line of a field (3:1). */
-  :is(input, textarea, [role='checkbox'], [role='radio']) {
-    --vet-surface: var(--vet-glass-field);
-    --vet-control-border: var(--vet-field-border);
-    --vet-border-control: var(--vet-field-border);
+  /*
+   * A control: the one recipe of tokens.css, on the page and in what opens over it. Only the names change here, so a class
+   * for a state (hover:bg-selected, border-accent) still says what it says. On ink and in the menu a control is of that ground.
+   */
+  :is(input, select, textarea, button, a).bg-surface:not(.rounded-card, .bg-ink *, .vet-nav *) {
+    --vet-surface: var(--vet-control-fill);
+    --vet-bg-selected: var(--vet-control-hover);
+    --vet-control-border: var(--vet-control-line);
+    --vet-border-control: var(--vet-control-line);
+    --vet-border: var(--vet-control-line);
+    --vet-border-strong: var(--vet-control-line);
+    background-image: var(--vet-control-sheen);
+    box-shadow: var(--vet-control-edge);
+  }
+  /* Notes in a button (a count, a key): the grey for white is too pale on the blue fill. */
+  :is(button, a).bg-surface:not(.rounded-card, .bg-ink *, .vet-nav *, :disabled) {
+    --vet-text-secondary: var(--vet-control-hint);
+    --vet-text-muted: var(--vet-control-hint);
+  }
+  :is(input, select, textarea).bg-surface:is(:hover, :open):not(:disabled, [readonly], :focus-visible) {
+    --vet-surface: var(--vet-control-hover);
+  }
+  :is(input, select, textarea).bg-surface:focus-visible {
+    --vet-surface: var(--vet-control-focus);
+  }
+  :is(input, select, textarea).bg-surface[aria-invalid='true'] {
+    --vet-surface: var(--vet-control-wrong);
+  }
+  /* Read only: words in a thin frame, no pane to press. Locked: flat and grey. */
+  :is(input, textarea).bg-surface[readonly] {
+    --vet-surface: transparent;
+    --vet-control-border: var(--vet-glass-locked);
+    background-image: none;
+    box-shadow: none;
+  }
+  :is(input, select, textarea, button, a).bg-surface:disabled {
+    --vet-control-border: var(--vet-divider);
+    background-image: none;
+    box-shadow: none;
+  }
+  [role='checkbox'].bg-surface:is([aria-checked='true'], [aria-checked='mixed']) {
+    background-image: none;
   }
   ::placeholder {
-    color: var(--vet-text-secondary);
+    color: var(--vet-control-hint);
   }
   /* Locked is grey, as a locked button; blue is for what is chosen. */
   :is(input, select, textarea):disabled {
@@ -740,8 +816,11 @@ table[data-wrap] [data-store-badge] {
     padding-right: calc(var(--vet-space-8) + var(--vet-space-1));
     background-image: var(--vet-chevron);
     background-repeat: no-repeat;
-    background-position: right var(--vet-space-3) center;
+    background-position: right var(--vet-space-3) center, 0 0;
     appearance: none;
+  }
+  select.bg-surface:not([multiple], [size], :disabled, .bg-ink *) {
+    background-image: var(--vet-chevron), var(--vet-control-sheen);
   }
 
   /* The frame: the bar over the page, the menu beside it, the bar and the sheets of a phone. */
@@ -935,9 +1014,9 @@ table[data-wrap] [data-store-badge] {
   }
   /* A button that adds is white with a thin line; the button that finishes a form or a step stays red. */
   #main :is(a, button).bg-accent:is([data-add], :has(> svg.lucide-plus)):not(:disabled) {
-    border-color: var(--vet-control-border);
+    border-color: var(--vet-control-line);
     background: var(--vet-surface);
-    box-shadow: var(--vet-edge);
+    box-shadow: var(--vet-control-edge);
     color: var(--vet-heading);
   }
   #main :is([role='group'][aria-label='Bộ lọc'], [data-filters]) {
