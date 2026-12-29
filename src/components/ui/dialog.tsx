@@ -2,6 +2,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { useLayoutEffect, useState, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
+import { useEscapeForOpenList } from '../../lib/open-list'
 
 export const Dialog = DialogPrimitive.Root
 export const DialogTrigger = DialogPrimitive.Trigger
@@ -15,7 +16,7 @@ interface ContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
   /** `center` is a modal, `right` the detail sheet used at 1180px and below, `bottom` the mobile "Thêm" sheet. */
   placement?: 'center' | 'right' | 'bottom'
   /**
-   * The width of a `center` modal: `normal` (480px) for a short form, `wide` (640px) for the work of an order (its items,
+   * The width of a `center` modal: `normal` (560px) for a short form, `wide` (880px) for the work of an order (its items,
    * files and address). At 820px and below both slide up from the foot of the screen, as wide as it (V5.1 F3).
    */
   size?: 'normal' | 'wide'
@@ -23,8 +24,8 @@ interface ContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
 }
 
 const sizes = {
-  normal: 'max-h-[85dvh] w-[min(480px,calc(100vw-32px))]',
-  wide: 'max-h-[90dvh] w-[min(640px,calc(100vw-32px))]',
+  normal: 'max-h-[85dvh] w-[min(560px,calc(100vw-32px))]',
+  wide: 'max-h-[90dvh] w-[min(880px,calc(100vw-32px))]',
 } as const
 
 const placements = {
@@ -53,6 +54,7 @@ function Opener({ onRead }: { onRead: (element: Element | null) => void }) {
  */
 export function DialogContent({ title, description, placement = 'center', size = 'normal', className, children, onCloseAutoFocus, ...props }: ContentProps) {
   const [opener, setOpener] = useState<Element | null>(null)
+  useEscapeForOpenList()
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={overlay} />
