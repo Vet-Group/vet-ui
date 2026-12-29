@@ -649,6 +649,7 @@
   --vet-control-hover: color-mix(in srgb, var(--vet-control-hue) 18%, transparent);
   --vet-control-line: color-mix(in srgb, color-mix(in srgb, var(--vet-control-hue) 45%, var(--vet-attention-dot)) 84%, var(--vet-surface));
   --vet-control-focus: var(--vet-surface);
+  --vet-control-add: var(--vet-surface);
   --vet-control-wrong: color-mix(in srgb, var(--vet-error) 9%, transparent);
   --vet-control-hint: color-mix(in srgb, var(--vet-text-secondary) 45%, var(--vet-text));
   --vet-control-sheen: linear-gradient(180deg, color-mix(in srgb, var(--vet-on-accent) 75%, transparent), transparent 55%);
@@ -762,6 +763,7 @@
   --vet-glass-tile: var(--vet-navy-50);
   --vet-control-fill: color-mix(in srgb, var(--vet-control-hue) 15%, transparent);
   --vet-control-hover: color-mix(in srgb, var(--vet-control-hue) 23%, transparent);
+  --vet-control-add: var(--vet-glass-control);
   --vet-control-wrong: color-mix(in srgb, var(--vet-error) 20%, transparent);
   --vet-control-sheen: linear-gradient(180deg, color-mix(in srgb, var(--vet-on-accent) 9%, transparent), transparent 55%);
   --vet-control-hint: var(--vet-text-secondary);

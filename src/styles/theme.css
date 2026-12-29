@@ -1016,12 +1016,18 @@ table[data-wrap] [data-store-badge] {
       color: var(--vet-heading);
     }
   }
-  /* A button that adds is white with a thin line; the button that finishes a form or a step stays red. */
-  #main :is(a, button).bg-accent:is([data-add], :has(> svg.lucide-plus)):not(:disabled) {
+  /*
+   * A button that adds (data-add, or a plus before its words) is white with the line and the light of a control, in the page
+   * and in what opens over it; the button that finishes a form or a step stays red.
+   */
+  :is(#main .bg-accent, :is(#main, [role='dialog']) .bg-surface):is(a, button):is([data-add], :has(> svg.lucide-plus)):not(:disabled) {
     border-color: var(--vet-control-line);
-    background: var(--vet-surface);
+    background: var(--vet-control-sheen), var(--vet-control-add);
     box-shadow: var(--vet-control-edge);
     color: var(--vet-heading);
+    &:hover {
+      background: var(--vet-control-sheen), var(--vet-control-hover);
+    }
   }
   #main :is([role='group'][aria-label='Bộ lọc'], [data-filters]) {
     border: 1px solid var(--vet-border);
