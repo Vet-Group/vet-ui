@@ -132,10 +132,10 @@ describe('design tokens (PRD 7.2)', () => {
   })
 
   it('keep the older names as aliases of the set, with no value of their own', () => {
-    const aliases = ['bg-app', 'bg-surface', 'text-faint', 'ink', 'accent', 'critical', 'danger', 'warn', 'nav-bg', 'focus-ring',
-      'sidebar-w', 'header-h', 'control-h', 'row-h', 'radius-control', 'radius-card', 'shadow-pop']
+    const aliases = ['text-faint', 'ink', 'accent', 'critical', 'danger', 'warn', 'focus-ring',
+      'sidebar-w', 'header-h', 'radius-control', 'radius-card', 'shadow-pop']
     expect(aliases.filter((name) => !/^var\(--vet-[\w-]+\)$/.test(tokens.get(name) ?? ''))).toEqual([])
-    expect(hex('bg-app', tokens)).toBe('#f3f6fa')
+    expect(hex('background', tokens)).toBe('#f3f6fa')
     expect(hex('ink', tokens)).toBe('#20354e')
     expect(hex('critical', tokens)).toBe('#b42318')
     expect(hex('blocked', tokens)).toBe('#8a540b')
@@ -173,7 +173,7 @@ describe('chart series', () => {
 
   it('are marks of 3:1 on a card in both themes, but the two V5 itself lists under it, which always carry words', () => {
     const faint = (tokens: Map<string, string>) =>
-      Object.keys(V5).filter((name) => contrast(hex(`chart-${name}`, tokens), hex('bg-surface', tokens)) < 3)
+      Object.keys(V5).filter((name) => contrast(hex(`chart-${name}`, tokens), hex('surface', tokens)) < 3)
     expect(faint(LIGHT)).toEqual(['3', 'other'])
     expect(faint(DARK)).toEqual([])
   })
@@ -200,11 +200,11 @@ describe('dark tokens', () => {
   })
 
   it('are the two navies of V5: the page and the card, the menu apart from both, the main button and the gold as in the light set', () => {
-    expect(hex('bg-app', DARK)).toBe(hex('sidebar', LIGHT))
-    expect(hex('bg-surface', DARK)).toBe(hex('sidebar-hover', LIGHT))
+    expect(hex('background', DARK)).toBe(hex('sidebar', LIGHT))
+    expect(hex('surface', DARK)).toBe(hex('sidebar-hover', LIGHT))
     for (const name of ['primary', 'primary-hover', 'gold']) expect(hex(name, DARK), name).toBe(hex(name, LIGHT))
-    expect(new Set(['bg-app', 'bg-surface', 'nav-bg'].map((name) => hex(name, DARK))).size).toBe(3)
-    expect(contrast(hex('bg-surface', DARK), hex('bg-app', DARK))).toBeGreaterThan(1.2)
+    expect(new Set(['background', 'surface', 'sidebar'].map((name) => hex(name, DARK))).size).toBe(3)
+    expect(contrast(hex('surface', DARK), hex('background', DARK))).toBeGreaterThan(1.2)
     expect(hex('danger', DARK)).toBe(hex('critical', DARK))
     expect(hex('ink', DARK)).not.toBe(hex('accent', DARK))
   })
@@ -216,7 +216,7 @@ describe('dark tokens', () => {
   it('keep the focus ring at 3:1 or more against every background, in both themes (WCAG 2.1 1.4.11)', () => {
     for (const tokens of [LIGHT, DARK]) {
       const ring = hex('focus-ring', tokens)
-      const faint = ['bg-app', 'bg-surface', 'bg-selected'].filter((bg) => contrast(ring, hex(bg, tokens)) < 3)
+      const faint = ['background', 'surface', 'bg-selected'].filter((bg) => contrast(ring, hex(bg, tokens)) < 3)
       expect(faint).toEqual([])
     }
   })
@@ -224,13 +224,13 @@ describe('dark tokens', () => {
 
 describe('names of 0.1.16', () => {
   it('draws the edge of a form control at 3:1 or more on the surfaces it sits on, in both themes (WCAG 2.1 AA, 1.4.11)', () => {
-    for (const tokens of [LIGHT, DARK]) for (const bg of ['bg-app', 'bg-surface', 'bg-selected']) expect(contrast(hex('border-control', tokens), hex(bg, tokens)), bg).toBeGreaterThanOrEqual(3)
+    for (const tokens of [LIGHT, DARK]) for (const bg of ['background', 'surface', 'bg-selected']) expect(contrast(hex('border-control', tokens), hex(bg, tokens)), bg).toBeGreaterThanOrEqual(3)
   })
 
   it('writes text-muted, text-fg-2 and text-faint, the first two at 4.5:1 or more', () => {
     const theme = readFileSync(join(styles, 'theme.css'), 'utf8')
     const of = (name: string) => new RegExp(`--color-${name}: var\\(--vet-([\\w-]+)\\);`).exec(theme)?.[1] ?? ''
-    for (const tokens of [LIGHT, DARK]) for (const name of ['muted', 'fg-2']) expect(contrast(hex(of(name), tokens), hex('bg-surface', tokens)), name).toBeGreaterThanOrEqual(4.5)
+    for (const tokens of [LIGHT, DARK]) for (const name of ['muted', 'fg-2']) expect(contrast(hex(of(name), tokens), hex('surface', tokens)), name).toBeGreaterThanOrEqual(4.5)
     expect(of('faint')).toBe('text-faint')
   })
 })
@@ -245,7 +245,7 @@ describe('menu (sidebar)', () => {
   })
 
   it('stays a darker frame than the page and its surfaces in dark', () => {
-    for (const bg of ['bg-app', 'bg-surface', 'bg-selected']) expect(luminance(hex('sidebar-bg', DARK))).toBeLessThan(luminance(hex(bg, DARK)))
+    for (const bg of ['background', 'surface', 'bg-selected']) expect(luminance(hex('sidebar-bg', DARK))).toBeLessThan(luminance(hex(bg, DARK)))
   })
 })
 
@@ -392,7 +392,7 @@ function rulesOf(css: string): { media: string; sel: string; set: Record<string,
         let end = i + 1
         for (; depth; end++) depth += text[end] === '{' ? 1 : text[end] === '}' ? -1 : 0
         const sel = head.trim().replace(/\s+/g, ' ')
-        if (sel.startsWith('@media')) walk(i + 1, end - 1, sel)
+        if (/^@(media|supports)/.test(sel)) walk(i + 1, end - 1, sel)
         else {
           const set: Record<string, string> = {}
           // a `;` inside url("data:...") or a bracket is part of the value
@@ -423,9 +423,8 @@ describe('the look "glass"', () => {
     expect(rules.filter((rule) => !rule.sel.includes('[data-look'))).toEqual(before)
   })
 
-  it('keeps 4.5:1 for the text pairs, but the four the chosen codes leave just under it', () => {
-    // the screens write such words in the text colour
-    expect(lowContrast(light).map(({ fg, bg }) => `${fg} on ${bg}`)).toEqual(['text-secondary on background', 'text-secondary on bg-selected', 'warning-text on warning-bg', 'text-secondary on navy-50'])
+  it('keeps 4.5:1 for the text pairs', () => {
+    expect(lowContrast(light).map(({ fg, bg }) => `${fg} on ${bg}`)).toEqual([])
   })
 
   it('keeps the initials of a person at 5.5:1 on their disc, in both themes', () => {

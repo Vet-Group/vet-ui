@@ -65,6 +65,8 @@ npm test
 - `src/lib/display-words.test.ts`: words people read (a line of an order is never called by its English name).
 - `src/styles/tokens.test.ts`: design token values, WCAG contrast of every text/background pair in both themes, no colour
   literal outside `tokens.css`, the colour ESLint rule, and Tailwind colour names that `theme.css` defines.
+- `src/styles/table-heads.test.ts`: which cell of a table with frozen columns is on top while it scrolls, in the Chrome that
+  is installed on the machine (nothing is downloaded).
 
 The library imports only its own files (relative) and npm packages; it has no `@/` path, so reaching into an app is a
 `tsc` error.

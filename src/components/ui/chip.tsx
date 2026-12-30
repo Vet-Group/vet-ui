@@ -6,7 +6,7 @@ import { cn } from '../../lib/cn'
  */
 export function chipClass(on: boolean, className?: string): string {
   return cn(
-    'inline-flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill border px-3 text-sm transition-colors hover:no-underline disabled:cursor-not-allowed disabled:opacity-50 mobile:min-h-11',
+    'inline-flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill border px-3 text-sm font-medium transition-colors hover:no-underline disabled:cursor-not-allowed disabled:border-divider disabled:bg-divider disabled:text-fg mobile:min-h-11',
     on ? 'border-navy-100 bg-navy-100 font-semibold text-heading' : 'border-control-line bg-surface text-heading hover:bg-selected',
     className,
   )
