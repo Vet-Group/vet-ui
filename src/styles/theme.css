@@ -473,9 +473,23 @@
 :is(#main, [role='dialog']) thead tr:first-child > th {
   position: sticky;
   top: var(--vet-sticky-top, 0px);
-  z-index: 3;
+  z-index: 30;
   background: var(--vet-bg-selected);
   box-shadow: inset 0 -1px 0 var(--vet-border);
+}
+/*
+ * Three layers inside a table, whatever its screen asks for: the body (frozen cells of the screens go up to 20), the
+ * heads over it, and over those the head of a frozen column, by the class or the style that places it. They count inside
+ * the table alone, so a bar of the page and the title of a dialog stay over it.
+ */
+:is(#main, [role='dialog']) table {
+  isolation: isolate;
+}
+:is(#main, [role='dialog'])
+  thead
+  tr:first-child
+  > th:is([data-wide] :first-child, [class~='left-0'], [class~='right-0'], [style^='left:'], [style*=' left:'], [style^='right:'], [style*=' right:']) {
+  z-index: 31;
 }
 [data-cut] {
   overflow: hidden;
@@ -577,9 +591,6 @@ table[data-wrap] [data-store-badge] {
 }
 [data-wide] tbody > tr:is([data-open='true'], .bg-accent-soft) > :is(td, th):first-child {
   background: var(--vet-bg-chosen);
-}
-[data-wide] thead tr:first-child > th:first-child {
-  z-index: 4;
 }
 
 @media (max-width: 820px) {
