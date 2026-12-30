@@ -65,19 +65,13 @@ function asCards(table: HTMLTableElement, phone: boolean): boolean {
 
 const DASH = /^(—|–|-)$/
 
-/** `data-empty` on a cell with nothing in it, `data-side` on a side action of a row or a card (the look "glass"). */
+/** `data-empty` on a cell with nothing in it (the look "glass"). */
 export function markCells(page: ParentNode): void {
-  const { sideAction, emptyCell } = lookRules()
+  const { emptyCell } = lookRules()
   for (const cell of page.querySelectorAll<HTMLElement>('td')) {
     const words = (cell.textContent ?? '').trim()
     const empty = !cell.querySelector('a, button, input, select, img, .rounded-sm') && (DASH.test(words) || emptyCell?.test(words) === true)
     setMark(cell, 'data-empty', empty ? '' : null)
-  }
-  for (const action of page.querySelectorAll<HTMLElement>(':is(td, [data-row]) :is(button, a.rounded-control)')) {
-    const words = (action.textContent ?? '').trim()
-    // Words the app calls a side action, or a "more" button that is only its three dots; never the filled next step.
-    const side = !action.classList.contains('bg-accent') && (words && words !== '⋯' ? sideAction?.test(words) === true : words === '⋯' || action.querySelector('svg.lucide-ellipsis, svg.lucide-ellipsis-vertical') !== null)
-    setMark(action, 'data-side', side ? '' : null)
   }
 }
 

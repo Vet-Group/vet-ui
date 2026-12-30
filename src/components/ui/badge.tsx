@@ -34,9 +34,8 @@ export type Tone = NonNullable<VariantProps<typeof badge>['tone']>
 /** The tones a status of work is said in; a severity, a finished state and a plain fact keep their own look. */
 const STEPPED: Tone[] = ['neutral', 'info', 'review', 'warn', 'attention']
 
-/* The look "glass": a tag is a lined chip, and the normal state is a dot with grey words. */
+/* The look "glass": theme.css draws a tag from its tone (`data-tag`), whatever ground a screen gave it. */
 const GLASS = 'py-0.5 shadow-tag'
-const GLASS_SUCCESS = "bg-transparent px-0 text-secondary shadow-none! before:size-2 before:shrink-0 before:rounded-full before:bg-success-dot before:content-['']"
 
 export function Badge({ className, tone, children, ...props }: HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badge>) {
   const glass = isGlass()
@@ -44,7 +43,7 @@ export function Badge({ className, tone, children, ...props }: HTMLAttributes<HT
   const words = parts.every((part) => typeof part === 'string' || typeof part === 'number') ? parts.join('') : ''
   const step = glass && STEPPED.includes(tone ?? 'neutral') ? lookRules().stepOf?.(words) : undefined
   return (
-    <span className={cn(badge({ tone: step === 'off' ? 'neutral' : tone }), glass && GLASS, glass && tone === 'success' && GLASS_SUCCESS, className)} data-step={step === 'off' ? undefined : step} {...props}>
+    <span className={cn(badge({ tone: step === 'off' ? 'neutral' : tone }), glass && GLASS, className)} data-tag={glass ? (step === 'off' ? 'neutral' : (tone ?? 'neutral')) : undefined} data-step={step === 'off' ? undefined : step} {...props}>
       {children}
     </span>
   )
