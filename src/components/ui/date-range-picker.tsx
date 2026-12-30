@@ -170,7 +170,7 @@ export function DateRangePicker({
           <Button size="sm" variant="ghost" className="mobile:h-10" onClick={() => onChange({ from: '', to: '' })}>
             Xoá
           </Button>
-          <Button size="sm" variant="primary" className="mobile:h-10" disabled={!start || tooLong(picked)} onClick={() => onChange(picked)}>
+          <Button size="sm" variant="lead" className="mobile:h-10" disabled={!start || tooLong(picked)} onClick={() => onChange(picked)}>
             Áp dụng
           </Button>
         </div>

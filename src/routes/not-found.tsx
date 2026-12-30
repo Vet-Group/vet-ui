@@ -6,7 +6,7 @@ export function NotFound() {
   return (
     <div>
       <PageHeader title="Không tìm thấy màn này" subtitle="Đường dẫn không tồn tại hoặc chưa có trong VET Workspace." />
-      <Button variant="primary" asChild>
+      <Button variant="lead" asChild>
         <Link to="/">Về Trang chủ</Link>
       </Button>
     </div>
