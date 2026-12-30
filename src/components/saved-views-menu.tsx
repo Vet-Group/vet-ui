@@ -171,7 +171,7 @@ export function SavedViewsMenu({ list, skipDefault = false, fixedParams = NO_PAR
                 <DialogClose asChild>
                   <Button>Huỷ</Button>
                 </DialogClose>
-                <Button type="submit" variant={asks ? 'primary' : 'danger'} disabled={busy || (asks && !title.trim())}>
+                <Button type="submit" variant={asks ? 'lead' : 'danger'} disabled={busy || (asks && !title.trim())}>
                   {asks ? 'Lưu' : step.kind === 'delete' ? 'Xoá' : 'Bỏ mặc định'}
                 </Button>
               </DialogFooter>

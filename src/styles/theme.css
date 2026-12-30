@@ -644,6 +644,10 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
     min-height: var(--vet-control-height-touch);
     min-width: var(--vet-control-height-touch);
   }
+  /* A tray round such buttons is as tall as they are and its own edge. */
+  :is(#main, [role='dialog']) [class~='mobile:h-11']:has(> button) {
+    height: auto;
+  }
   /* A link alone in its cell or at the end of a head is as tall as a thumb; one inside a sentence stays in its line. */
   #main :is(td, th, [class~='ml-auto'], [class~='ml-auto'] > span) > a:only-child:not([class*='min-h-'], [class*='absolute']) {
     display: inline-flex;
@@ -862,6 +866,7 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       :is([aria-pressed='true'], [aria-selected='true'], [role='radio'][aria-checked='true'], [aria-current]:not([aria-current='false'])):is(.btn, .bg-accent, .bg-accent-soft, .bg-ink, .shadow-raised)
       ):not(:disabled, [data-frame] *) {
       --vet-heading: var(--vet-on-accent);
+      --vet-on-ink: var(--vet-on-accent);
       --vet-text: var(--vet-on-accent);
       --vet-button-text: var(--vet-on-accent);
       --vet-button-line: var(--vet-button-chosen-line);
@@ -1256,7 +1261,8 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
     :where(button, a, td, th, label, select, input, [role='tab'], .vet-nav, b, strong, .font-medium, .font-semibold, .font-bold),
     :where(button, a, td, th, label, [role='tab'], .vet-nav) :where(.text-sm, .text-base),
     :where(.text-label) {
-      line-height: var(--vet-line-control);
+      /* Large figures are half bold too: never lower than their own letters. */
+      line-height: max(var(--vet-line-control), 1.15em);
     }
     :where(.text-xs) {
       line-height: var(--vet-line-note);
