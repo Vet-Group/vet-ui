@@ -479,16 +479,15 @@
 }
 /*
  * Three layers inside a table, whatever its screen asks for: the body (frozen cells of the screens go up to 20), the
- * heads over it, and over those the head of a frozen column, by the class or the style that places it. They count inside
- * the table alone, so a bar of the page and the title of a dialog stay over it.
+ * heads over it, and over those the head of a column frozen on the left, known by a plain `left-0` or an inline `left`
+ * (`mobile:left-0`, `start-0` and `left-[0px]` are not seen). A column frozen on the right comes later in the row, so it
+ * is over the others already. The layers count inside the table alone: a bar of the page and the title of a dialog stay
+ * over it.
  */
 :is(#main, [role='dialog']) table {
   isolation: isolate;
 }
-:is(#main, [role='dialog'])
-  thead
-  tr:first-child
-  > th:is([data-wide] :first-child, [class~='left-0'], [class~='right-0'], [style^='left:'], [style*=' left:'], [style^='right:'], [style*=' right:']) {
+:is(#main, [role='dialog']) thead tr:first-child > th:is([data-wide] :first-child, [class~='left-0'], [style^='left:'], [style*=' left:']) {
   z-index: 31;
 }
 [data-cut] {

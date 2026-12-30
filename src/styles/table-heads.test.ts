@@ -54,7 +54,7 @@ beforeAll(async () => {
       return { path, base: dirname(path), content: readFileSync(path, 'utf8') }
     },
   })
-  const all = Object.values(TABLES).join('') + STACKED
+  const all = [...Object.values(TABLES), RAISED, ...STACKED.map(([, html]) => html)].join('')
   css = compiler.build([...new Set([...all.matchAll(/class="([^"]+)"/g)].flatMap((match) => (match[1] as string).split(' ')))])
   browser = await chromium.launch({ channel: 'chrome' })
 }, 60_000)
@@ -77,13 +77,19 @@ const seen = (tab: Page) =>
     }),
   )
 
-// The title of a dialog and a bar of a page stay over a table that scrolls under them.
-const STACKED = `
+// The title of a dialog and a bar of a page stay over a table that scrolls under them; both stick with the layer named here.
+const stacked = (layer: string) => `
   <div style="height: 200px; overflow: auto" id="page">
-    <div id="bar" class="sticky top-0 z-[2] bg-surface" style="height: 60px">Bar</div>
+    <div id="bar" class="sticky top-0 ${layer} bg-surface" style="height: 60px">Bar</div>
     ${table('under', 'class="sticky left-0 z-10 bg-surface"', 'class="sticky left-0 z-10 bg-surface"')}
     <div style="height: 600px"></div>
   </div>`
+const STACKED = [
+  ['a bar of the page', stacked('z-[2]')],
+  ['the title of a dialog', `<div role="dialog">${stacked('z-10')}</div>`],
+] as const
+// A cell in the middle of the body that asks for the highest layer a screen uses.
+const RAISED = table('raised', 'class="sticky left-0"', 'class="sticky left-0"').replaceAll('<td class="', '<td class="relative z-20 bg-surface ')
 
 describe.each([
   ['today', ''],
@@ -99,8 +105,19 @@ describe.each([
     await tab.close()
   })
 
-  it('leaves what sticks on the page over the head of a table', async () => {
-    const tab = await open(page(look, STACKED))
+  it('keeps an ordinary head over a raised cell of the body', async () => {
+    const tab = await open(page(look, RAISED))
+    await tab.evaluate(() => document.querySelector('#raised')?.scrollTo(0, 300))
+    expect(await tab.evaluate(() => {
+      const head = document.querySelectorAll('#raised thead th')[1] as HTMLElement
+      const { left, top, width, height } = head.getBoundingClientRect()
+      return [0.2, 0.5, 0.8].every((y) => head.contains(document.elementFromPoint(left + width / 2, top + height * y)))
+    })).toBe(true)
+    await tab.close()
+  })
+
+  it.each(STACKED)('leaves %s over the head of a table', async (_name, html) => {
+    const tab = await open(page(look, html))
     await tab.evaluate(() => document.querySelector('#page')?.scrollTo(0, 80))
     expect(await tab.evaluate(() => {
       const bar = document.querySelector('#bar') as HTMLElement
