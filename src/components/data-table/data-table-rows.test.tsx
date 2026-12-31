@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router-dom'
@@ -123,11 +123,25 @@ function pageWhen(name: string): () => number | undefined {
   return () => seen
 }
 
-it('shows the first 40 rows of a new list before it draws the rest', () => {
-  const at = pageWhen('M40')
+/** Until the rows after the first ones are drawn too. */
+const whole = () => waitFor(() => expect(inPage()).toBe(100))
+
+it('shows the first 30 rows of a new list before it draws the rest', async () => {
+  const at = pageWhen('M30')
   render(<Long rows={many(0, 100)} />)
-  expect(at()).toBe(40)
-  expect(inPage()).toBe(100)
+  await whole()
+  expect(at()).toBe(30)
+})
+
+it('draws the first rows once: the rest coming in leaves them alone', async () => {
+  render(<Long rows={many(0, 100)} />)
+  await whole()
+  expect(names()).toHaveLength(100)
+})
+
+it('draws the rest of a very long list too', async () => {
+  render(<Long rows={many(0, 400)} />)
+  await waitFor(() => expect(inPage()).toBe(400))
 })
 
 it('draws a list of 60 rows whole', () => {
@@ -136,20 +150,23 @@ it('draws a list of 60 rows whole', () => {
   expect(at()).toBe(0)
 })
 
-it('starts another page with its first rows too, and a list after loading', () => {
+it('starts another page with its first rows too, and a list after loading', async () => {
   const { rerender } = render(<Long rows={many(0, 100)} />)
+  await whole()
   const next = pageWhen('M140')
   rerender(<Long rows={many(100, 100)} page={2} />)
-  expect(next()).toBe(40)
+  await whole()
+  expect(next()).toBe(30)
   rerender(<Long rows={many(100, 100)} page={2} loading />)
   const again = pageWhen('M140')
   rerender(<Long rows={many(100, 100)} page={2} />)
-  expect(again()).toBe(40)
-  expect(inPage()).toBe(100)
+  await whole()
+  expect(again()).toBe(30)
 })
 
-it('never takes rows away from a list that is read again', () => {
+it('never takes rows away from a list that is read again', async () => {
   const { rerender } = render(<Long rows={many(0, 100)} />)
+  await whole()
   const at = pageWhen('M99')
   rerender(<Long rows={many(1, 100)} />)
   expect(at()).toBe(100)

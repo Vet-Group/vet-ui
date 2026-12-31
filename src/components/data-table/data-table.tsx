@@ -245,13 +245,15 @@ function useSteadyRows<T>(rows: T[], getRowId: (row: T) => string, on: boolean):
 }
 
 /** The rows a new list shows at once: more than a screen holds. */
-const FIRST_ROWS = 40
+const FIRST_ROWS = 30
 /** A list up to this long is drawn whole: two steps would only bring its last rows later. */
 const SHORT_LIST = 60
+/** The rest of a list up to this long is drawn in one go, which has it on the page soonest; more would hold up the keys. */
+const LONG_LIST = 300
 
 /**
  * How many of `ids` to draw now. A list that has none of the rows of the one before it (the first of a screen, another page)
- * starts with `FIRST_ROWS`, so it is seen and can be used at once, and the rest follows without holding up a key or a click. A
+ * starts with `FIRST_ROWS`, so it is seen at once, and the rest follows as soon as these are on the screen. A
  * list that keeps rows, as one read again does, is drawn whole.
  */
 function useFirstRows(ids: string[]): number {
@@ -263,7 +265,17 @@ function useFirstRows(ids: string[]): number {
     setList({ ids, whole })
   }
   useEffect(() => {
-    if (!whole) startTransition(() => setList({ ids, whole: true }))
+    if (whole) return
+    const drawRest = () => setList({ ids, whole: true })
+    if (ids.length > LONG_LIST) return startTransition(drawRest)
+    let timer: number | undefined
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(drawRest)
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
+    }
   }, [whole, ids])
   return whole ? ids.length : FIRST_ROWS
 }
@@ -441,41 +453,42 @@ const SteadyRow = memo(PlainRow, (before, after) => {
  * Server-paged table (FE-07, UX-12). It renders what it is given and never sorts, filters or slices:
  * TanStack Table runs in manual mode, so `total` is the server's count under permission and store scope.
  */
-export function DataTable<T>({
-  label,
-  columns,
-  rows,
-  total,
-  page,
-  pageSize,
-  onPageChange,
-  getRowId,
-  density,
-  loading = false,
-  sort,
-  onSortChange,
-  selected,
-  onSelectedChange,
-  canSelect,
-  hideUnselectable = false,
-  openRow,
-  onOpenRow,
-  rowHref,
-  openOnRowClick = false,
-  rowClassName,
-  renderCard,
-  selectCards = false,
-  onLoadMore,
-  empty,
-  onClearFilters,
-  onPageSizeChange,
-  footerEnd,
-  maxHeight,
-  briefPager = false,
-  totalNoun,
-  pager = true,
-  steadyRows = false,
-}: DataTableProps<T>) {
+export function DataTable<T>(props: DataTableProps<T>) {
+  const {
+    label,
+    columns,
+    rows,
+    total,
+    page,
+    pageSize,
+    onPageChange,
+    getRowId,
+    density,
+    loading = false,
+    sort,
+    onSortChange,
+    selected,
+    onSelectedChange,
+    canSelect,
+    hideUnselectable = false,
+    openRow,
+    onOpenRow,
+    rowHref,
+    openOnRowClick = false,
+    rowClassName,
+    renderCard,
+    selectCards = false,
+    onLoadMore,
+    empty,
+    onClearFilters,
+    onPageSizeChange,
+    footerEnd,
+    maxHeight,
+    briefPager = false,
+    totalNoun,
+    pager = true,
+    steadyRows = false,
+  } = props
   const phone = useMediaQuery(MOBILE_QUERY)
   const scroller = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -551,11 +564,13 @@ export function DataTable<T>({
     does.current = { open: (name) => onOpenRow?.(name), pick, newTab }
   })
   // A cell may read what the table cannot see (the names of stores, the time), so every draw of the table draws every row,
-  // but for the one that comes with a tick or a row opened: that one leaves the other rows alone.
-  const before = useRef({ selected, openRow, pass: 0 })
+  // but for the one that comes with a tick or a row opened, and the table's own second step (nothing given to it changed):
+  // those leave the other rows alone.
+  const before = useRef({ props, pass: 0 })
   // A draw that React throws away only costs one more draw of the rows.
-  const pass = steadyRows ? 0 : before.current.pass + (before.current.selected === selected && before.current.openRow === openRow ? 1 : 0)
-  before.current = { selected, openRow, pass }
+  const last = before.current.props
+  const pass = steadyRows ? 0 : before.current.pass + (last !== props && last.selected === selected && last.openRow === openRow ? 1 : 0)
+  before.current = { props, pass }
   const RowPart = steadyRows ? SteadyRow : TableRow
   const loadMore = phone && renderCard && onLoadMore
   const cardTicks = selectable && selectCards

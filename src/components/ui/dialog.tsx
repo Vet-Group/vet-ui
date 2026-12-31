@@ -1,6 +1,7 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { useLayoutEffect, useState, type ComponentProps, type ReactNode } from 'react'
+import { useClosingLayer } from '../../lib/closing-layer'
 import { cn } from '../../lib/cn'
 import { useEscapeForOpenList } from '../../lib/open-list'
 
@@ -54,11 +55,13 @@ function Opener({ onRead }: { onRead: (element: Element | null) => void }) {
  */
 export function DialogContent({ title, description, placement = 'center', size = 'normal', className, children, onCloseAutoFocus, ...props }: ContentProps) {
   const [opener, setOpener] = useState<Element | null>(null)
+  const { layerRef } = useClosingLayer()
   useEscapeForOpenList()
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={overlay} />
       <DialogPrimitive.Content
+        ref={layerRef}
         {...(description ? {} : { 'aria-describedby': undefined })}
         className={cn(
           'fixed z-50 flex min-w-0 flex-col overflow-y-auto border border-line bg-surface [--vet-sticky-top:calc(var(--vet-space-1)*15)]',

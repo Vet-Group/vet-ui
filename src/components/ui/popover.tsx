@@ -1,5 +1,6 @@
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import type { ComponentProps } from 'react'
+import { useClosingLayer } from '../../lib/closing-layer'
 import { cn } from '../../lib/cn'
 
 /**
@@ -10,10 +11,16 @@ export const Popover = PopoverPrimitive.Root
 export const PopoverTrigger = PopoverPrimitive.Trigger
 export const PopoverClose = PopoverPrimitive.Close
 
-export function PopoverContent({ className, align = 'start', sideOffset = 6, ...props }: ComponentProps<typeof PopoverPrimitive.Content>) {
+export function PopoverContent({ className, align = 'start', sideOffset = 6, onCloseAutoFocus, ...props }: ComponentProps<typeof PopoverPrimitive.Content>) {
+  const { layerRef, onCloseAutoFocus: onceOnly } = useClosingLayer({ giveBack: true })
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
+        ref={layerRef}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          onceOnly(event)
+        }}
         align={align}
         sideOffset={sideOffset}
         collisionPadding={16}

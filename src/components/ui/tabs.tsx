@@ -24,7 +24,8 @@ export interface TabItem<K extends string> {
 
 /**
  * A bar of tabs. The Tab key stops on the one in view; Left and Right go to the next tab, round the ends, Home and End to the
- * first and the last, and the tab reached is shown at once. With an `id` each tab names its panel, which takes
+ * first and the last, and the tab reached is shown at once; with `loads` it is shown by Enter, Space or a click, so passing a
+ * tab reads nothing. With an `id` each tab names its panel, which takes
  * `tabIds(id, key).panel` and `role="tabpanel"`.
  */
 export function Tabs<K extends string>({
@@ -32,6 +33,7 @@ export function Tabs<K extends string>({
   tabs,
   value,
   onChange,
+  loads = false,
   id,
   className,
 }: {
@@ -40,6 +42,8 @@ export function Tabs<K extends string>({
   tabs: readonly TabItem<K>[]
   value: K
   onChange: (key: K) => void
+  /** A panel reads its data as it is shown. */
+  loads?: boolean
   id?: string
   className?: string
 }) {
@@ -52,7 +56,7 @@ export function Tabs<K extends string>({
     if (to === undefined || !next) return
     event.preventDefault()
     event.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')[to]?.focus()
-    if (next.key !== value) onChange(next.key)
+    if (!loads && next.key !== value) onChange(next.key)
   }
   return (
     <div role="tablist" aria-label={label} className={cn(tabBarClass, className)}>

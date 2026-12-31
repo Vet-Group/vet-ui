@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { tabIds, Tabs } from './tabs'
 
 afterEach(cleanup)
@@ -36,4 +36,16 @@ it('is one stop of the Tab key, and the arrows, Home and End show the tab they r
   expect(document.activeElement).toBe(document.body)
   await userEvent.click(screen.getByRole('tab', { name: 'Một' }))
   expect(screen.getByRole('tabpanel', { name: 'Một' }).id).toBe(screen.getByRole('tab', { name: 'Một' }).getAttribute('aria-controls'))
+})
+
+it('with `loads` passes the tabs without showing them, until Enter, Space or a click', async () => {
+  const show = vi.fn()
+  render(<Tabs label="Phần mẫu" tabs={TABS} value="one" onChange={show} loads />)
+  await userEvent.tab()
+  await userEvent.keyboard('{ArrowRight}{ArrowRight}')
+  expect(document.activeElement?.textContent).toBe('Ba')
+  expect(show).not.toHaveBeenCalled()
+  await userEvent.keyboard('{Enter}')
+  await userEvent.keyboard('{ArrowLeft} ')
+  expect(show.mock.calls).toEqual([['three'], ['two']])
 })
