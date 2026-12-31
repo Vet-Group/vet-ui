@@ -2,13 +2,15 @@ import {
   flexRender,
   getCoreRowModel,
   useReactTable,
+  type Cell,
   type ColumnDef,
+  type Row,
   type RowSelectionState,
   type SortingState,
   type Updater,
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react'
-import { useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useHref } from 'react-router-dom'
 import { Button } from '../ui/button'
 import { Checkbox } from '../ui/checkbox'
@@ -209,6 +211,156 @@ export function nextSort(current: string | undefined, id: string): string {
   return active.desc ? '' : `${id} desc`
 }
 
+// The start of a column that stays put: its cell has a background so the columns scrolling under it do not show through.
+const stays = 'sticky left-0 z-[2] shadow-[inset_-1px_0_0_var(--color-divider)]'
+
+/** The list as it was first given, while a new one holds the very same things: a screen may make its list anew each time. */
+function useSameList<I>(list: I[]): I[] {
+  const [kept, setKept] = useState(list)
+  if (kept === list || (kept.length === list.length && kept.every((item, at) => item === list[at]))) return kept
+  setKept(list)
+  return list
+}
+
+/** What a row asks of its table. Read when it is used, so the table may draw again without its rows. */
+interface RowDoes {
+  open: (name: string) => void
+  pick: (name: string, value: boolean, shift: boolean) => void
+  newTab: (name: string) => void
+}
+
+interface TableRowProps<T> {
+  row: Row<T>
+  /** The same list until the data or the columns change. */
+  cells: Cell<T, unknown>[]
+  /** Not read: another number draws the row again. */
+  pass: number
+  does: RefObject<RowDoes>
+  ticked: boolean
+  tickable: boolean
+  open: boolean
+  selectable: boolean
+  hideUnselectable: boolean
+  opens: boolean
+  rowOpens: boolean
+  linked: boolean
+  rowPadding: string
+  className?: string
+}
+
+/** A part of its own, so that a tick on one of 100 rows leaves 99 alone. */
+function PlainRow<T>({ row, cells, does, ticked, tickable, open, selectable, hideUnselectable, opens, rowOpens, linked, rowPadding, className }: TableRowProps<T>) {
+  // The compiler would keep the cells of a row that is drawn again for another `pass`.
+  'use no memo'
+  const shiftHeld = useRef(false)
+  return (
+    <tr
+      aria-selected={ticked || undefined}
+      data-open={open ? 'true' : undefined}
+      tabIndex={rowOpens ? 0 : undefined}
+      onClick={
+        rowOpens
+          ? (event) => {
+              if (inControl(event.target)) return
+              if (linked && (event.ctrlKey || event.metaKey || event.shiftKey)) does.current.newTab(row.id)
+              else does.current.open(row.id)
+            }
+          : undefined
+      }
+      onAuxClick={
+        rowOpens && linked
+          ? (event) => {
+              if (event.button !== 1 || inControl(event.target)) return
+              event.preventDefault()
+              does.current.newTab(row.id)
+            }
+          : undefined
+      }
+      onKeyDown={
+        rowOpens
+          ? (event) => {
+              if (event.target !== event.currentTarget) return
+              if (event.key === 'Enter') return does.current.open(row.id)
+              // j/k or the arrows move to the next or previous row; Enter opens it.
+              const step = event.ctrlKey || event.metaKey || event.altKey ? undefined : ROW_STEP[event.key]
+              const next = step ? event.currentTarget[step] : null
+              if (next instanceof HTMLElement) {
+                event.preventDefault()
+                next.focus()
+              }
+            }
+          : undefined
+      }
+      className={cn(
+        'group/row border-b border-divider last:border-b-0',
+        // The order just seen: the row's tone with the accent bar at its start, as is the row the keyboard is on.
+        open ? 'bg-chosen [&>td:first-child]:shadow-[inset_3px_0_0_var(--vet-accent)]' : 'hover:bg-selected',
+        rowOpens &&
+          'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring focus-visible:bg-selected focus-visible:[&>td:first-child]:shadow-[inset_3px_0_0_var(--vet-accent)]',
+        // A ticked row is pink, so the choice is still seen when the table is scrolled sideways.
+        ticked && 'bg-accent-soft hover:bg-accent-soft',
+        className,
+      )}
+    >
+      {selectable ? (
+        // The whole cell is the checkbox's: a click beside the box chooses the row, it does not open it.
+        <td
+          data-control=""
+          className={cn('px-4', rowPadding, rowOpens && 'cursor-default')}
+          // Shift with a click would also mark the text between the two rows.
+          onMouseDown={(event) => {
+            if (event.shiftKey) event.preventDefault()
+          }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget && tickable) does.current.pick(row.id, !ticked, event.shiftKey)
+          }}
+        >
+          {hideUnselectable && !tickable ? (
+            <span aria-hidden className="block size-5" />
+          ) : (
+            <Checkbox
+              aria-label={`Chọn ${row.id}`}
+              disabled={!tickable}
+              checked={ticked}
+              onClick={(event) => {
+                shiftHeld.current = event.shiftKey
+              }}
+              onCheckedChange={(value) => does.current.pick(row.id, value === true, shiftHeld.current)}
+            />
+          )}
+        </td>
+      ) : null}
+      {cells.map((cell, index) => (
+        <td
+          key={cell.id}
+          className={cn(
+            cell.column.columnDef.meta?.tight ? 'px-2' : 'px-4',
+            rowPadding,
+            // A cell of no width of its own in a table as wide as its box takes what is left, and no more.
+            cell.column.columnDef.meta?.grow && 'w-full max-w-0',
+            cell.column.columnDef.meta?.sticky &&
+              cn(stays, 'bg-surface group-hover/row:bg-selected group-focus-visible/row:bg-selected group-data-[open=true]/row:bg-chosen'),
+          )}
+        >
+          {index === 0 && opens && !cell.column.columnDef.meta?.selfOpens ? (
+            <button
+              type="button"
+              aria-current={open ? 'true' : undefined}
+              onClick={() => does.current.open(row.id)}
+              className={OPEN_ROW_CLASS}
+            >
+              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            </button>
+          ) : (
+            flexRender(cell.column.columnDef.cell, cell.getContext())
+          )}
+        </td>
+      ))}
+    </tr>
+  )
+}
+const TableRow = memo(PlainRow) as typeof PlainRow
+
 /**
  * Server-paged table (FE-07, UX-12). It renders what it is given and never sorts, filters or slices:
  * TanStack Table runs in manual mode, so `total` is the server's count under permission and store scope.
@@ -261,11 +413,14 @@ export function DataTable<T>({
     [selected],
   )
 
+  const data = useSameList(rows)
+  const shownColumns = useSameList(columns)
+
   // TanStack Table hands back one stable table object; the React Compiler skips memoizing this component, which is expected.
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
-    data: rows,
-    columns,
+    data,
+    columns: shownColumns,
     getRowId,
     getCoreRowModel: getCoreRowModel(),
     manualPagination: true,
@@ -287,8 +442,6 @@ export function DataTable<T>({
   const rowPadding = density === 'compact' ? 'h-10 py-1' : density === 'roomy' ? 'h-14 py-2' : 'h-row py-2'
   // A collapsed border does not travel with a sticky cell, so the line under the header is drawn on the cell.
   const headStays = maxHeight ? 'sticky top-0 z-[1] bg-selected shadow-[inset_0_-1px_0_var(--color-line)]' : ''
-  // The start of a column that stays put: its cell has a background so the columns scrolling under it do not show through.
-  const stays = 'sticky left-0 z-[2] shadow-[inset_-1px_0_0_var(--color-divider)]'
   const rowOpens = openOnRowClick && Boolean(onOpenRow)
   const headerGroups = table.getHeaderGroups()
   // Under a heading over several columns (`columns` of a ColumnDef), a column outside any group spans every header row
@@ -298,7 +451,6 @@ export function DataTable<T>({
   // The row last ticked or unticked on this page. With Shift held, the next tick gives every row from that one to the
   // clicked one the same tick, so a run of rows is chosen from its first and its last.
   const anchor = useRef<string | null>(null)
-  const shiftHeld = useRef(false)
   const pick = (name: string, value: boolean, shift: boolean) => {
     const from = shift && anchor.current !== null ? shown.findIndex((row) => row.id === anchor.current) : -1
     const to = shown.findIndex((row) => row.id === name)
@@ -314,6 +466,16 @@ export function DataTable<T>({
     onSelectedChange(next)
   }
   const newTab = (name: string) => window.open(`${root}${rowHref?.(name)}`, '_blank', 'noopener')
+  const does = useRef<RowDoes>({ open: () => {}, pick, newTab })
+  useLayoutEffect(() => {
+    does.current = { open: (name) => onOpenRow?.(name), pick, newTab }
+  })
+  // A cell may read what the table cannot see (the names of stores, the time), so every draw of the table draws every row,
+  // but for the one that comes with a tick or a row opened: that one leaves the other rows alone.
+  const before = useRef({ selected, openRow, pass: 0 })
+  // A draw that React throws away only costs one more draw of the rows.
+  const pass = before.current.pass + (before.current.selected === selected && before.current.openRow === openRow ? 1 : 0)
+  before.current = { selected, openRow, pass }
   const loadMore = phone && renderCard && onLoadMore
   const cardTicks = selectable && selectCards
   const footer = loadMore ? (
@@ -472,110 +634,23 @@ export function DataTable<T>({
         </thead>
         <tbody>
           {shown.map((row) => (
-            <tr
+            <TableRow
               key={row.id}
-              aria-selected={row.getIsSelected() || undefined}
-              data-open={openRow === row.id ? 'true' : undefined}
-              tabIndex={rowOpens ? 0 : undefined}
-              onClick={
-                rowOpens
-                  ? (event) => {
-                      if (inControl(event.target)) return
-                      if (rowHref && (event.ctrlKey || event.metaKey || event.shiftKey)) newTab(row.id)
-                      else onOpenRow?.(row.id)
-                    }
-                  : undefined
-              }
-              onAuxClick={
-                rowOpens && rowHref
-                  ? (event) => {
-                      if (event.button !== 1 || inControl(event.target)) return
-                      event.preventDefault()
-                      newTab(row.id)
-                    }
-                  : undefined
-              }
-              onKeyDown={
-                rowOpens
-                  ? (event) => {
-                      if (event.target !== event.currentTarget) return
-                      if (event.key === 'Enter') return onOpenRow?.(row.id)
-                      // j/k or the arrows move to the next or previous row; Enter opens it.
-                      const step = event.ctrlKey || event.metaKey || event.altKey ? undefined : ROW_STEP[event.key]
-                      const next = step ? event.currentTarget[step] : null
-                      if (next instanceof HTMLElement) {
-                        event.preventDefault()
-                        next.focus()
-                      }
-                    }
-                  : undefined
-              }
-              className={cn(
-                'group/row border-b border-divider last:border-b-0',
-                // The order just seen: the row's tone with the accent bar at its start, as is the row the keyboard is on.
-                openRow === row.id ? 'bg-chosen [&>td:first-child]:shadow-[inset_3px_0_0_var(--vet-accent)]' : 'hover:bg-selected',
-                rowOpens &&
-                  'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring focus-visible:bg-selected focus-visible:[&>td:first-child]:shadow-[inset_3px_0_0_var(--vet-accent)]',
-                // A ticked row is pink, so the choice is still seen when the table is scrolled sideways.
-                row.getIsSelected() && 'bg-accent-soft hover:bg-accent-soft',
-                rowClassName?.(row.original),
-              )}
-            >
-              {selectable ? (
-                // The whole cell is the checkbox's: a click beside the box chooses the row, it does not open it.
-                <td
-                  data-control=""
-                  className={cn('px-4', rowPadding, rowOpens && 'cursor-default')}
-                  // Shift with a click would also mark the text between the two rows.
-                  onMouseDown={(event) => {
-                    if (event.shiftKey) event.preventDefault()
-                  }}
-                  onClick={(event) => {
-                    if (event.target === event.currentTarget && row.getCanSelect()) pick(row.id, !row.getIsSelected(), event.shiftKey)
-                  }}
-                >
-                  {hideUnselectable && !row.getCanSelect() ? (
-                    <span aria-hidden className="block size-5" />
-                  ) : (
-                    <Checkbox
-                      aria-label={`Chọn ${row.id}`}
-                      disabled={!row.getCanSelect()}
-                      checked={row.getIsSelected()}
-                      onClick={(event) => {
-                        shiftHeld.current = event.shiftKey
-                      }}
-                      onCheckedChange={(value) => pick(row.id, value === true, shiftHeld.current)}
-                    />
-                  )}
-                </td>
-              ) : null}
-              {row.getVisibleCells().map((cell, index) => (
-                <td
-                  key={cell.id}
-                  className={cn(
-                    cell.column.columnDef.meta?.tight ? 'px-2' : 'px-4',
-                    rowPadding,
-                    // A cell of no width of its own in a table as wide as its box takes what is left, and no more.
-                    cell.column.columnDef.meta?.grow && 'w-full max-w-0',
-                    cell.column.columnDef.meta?.sticky &&
-                      cn(stays, 'bg-surface group-hover/row:bg-selected group-focus-visible/row:bg-selected group-data-[open=true]/row:bg-chosen'),
-                  )}
-                >
-                  {index === 0 && onOpenRow && !cell.column.columnDef.meta?.selfOpens ? (
-                    <button
-                      type="button"
-                      aria-current={openRow === row.id ? 'true' : undefined}
-                      onClick={() => onOpenRow(row.id)}
-                      className={OPEN_ROW_CLASS}
-                    >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </button>
-                  ) : (
-                    flexRender(cell.column.columnDef.cell, cell.getContext())
-                  )}
-                </td>
-              ))}
-            </tr>
+              row={row}
+              cells={row.getVisibleCells()}
+              does={does}
+              pass={pass}
+              ticked={row.getIsSelected()}
+              tickable={row.getCanSelect()}
+              open={openRow === row.id}
+              selectable={selectable}
+              hideUnselectable={hideUnselectable}
+              opens={Boolean(onOpenRow)}
+              rowOpens={rowOpens}
+              linked={Boolean(rowHref)}
+              rowPadding={rowPadding}
+              className={rowClassName?.(row.original)}
+            />
           ))}
         </tbody>
       </table>
