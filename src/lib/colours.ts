@@ -6,6 +6,7 @@
  * Which series a title, a path or a name has is the app's to say, in one call: `setupLook`.
  */
 import type { LucideIcon } from 'lucide-react'
+import { watchPageMarks } from './page-marks'
 
 export const isGlass = (): boolean => typeof document !== 'undefined' && document.documentElement.dataset.look === 'glass'
 
@@ -36,6 +37,7 @@ let rules: LookRules = {}
 /** Once, before the first render. A second call replaces the first. */
 export function setupLook(next: LookRules): void {
   rules = next
+  watchPageMarks()
 }
 
 export const lookRules = (): LookRules => rules

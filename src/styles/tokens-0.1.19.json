@@ -471,7 +471,7 @@
  },
  {
   "media": "@media (min-width: 1440px)",
-  "sel": ":root:has(.vet-board-wide)",
+  "sel": ":root[data-board-wide]",
   "set": {
    "--vet-content-max": "1760px"
   }
