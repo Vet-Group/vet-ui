@@ -989,10 +989,10 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
         }
       }
     }
-    [data-wide] tbody > tr:is([tabindex], [class*='hover:bg-']):not([data-open='true'], .bg-accent-soft):hover > :is(td, th):first-child {
+    [data-wide] tbody > tr:is([tabindex], [class*='hover:bg-']):not([data-open='true'], .bg-accent-soft):hover > :is(td, th):first-child:not(.sticky) {
       background: var(--vet-row-hover);
     }
-    [data-wide] tbody > tr:is([tabindex], [class*='hover:bg-']):not([data-open='true'], .bg-accent-soft):active > :is(td, th):first-child {
+    [data-wide] tbody > tr:is([tabindex], [class*='hover:bg-']):not([data-open='true'], .bg-accent-soft):active > :is(td, th):first-child:not(.sticky) {
       background: var(--vet-row-press);
     }
     /* A set of tabs: a tray, and the one in view sunk into it as whatever else is chosen. */
