@@ -960,11 +960,11 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
         :is(.text-secondary, .text-muted, .text-icon, .text-link, [data-empty]):not(.btn, .btn *, :root:not([data-theme='dark']) :is(button:not(:disabled), button:not(:disabled) *, .bg-selected, .bg-selected *)) {
           color: var(--vet-button-text);
         }
-        :is(.bg-selected, .group-hover\:bg-selected, .group-hover\/row\:bg-selected) {
+        :is(.bg-selected, .group-hover\:bg-selected, .group-hover\/row\:bg-selected):not(#main .sticky) {
           background-color: var(--vet-row-hover);
         }
       }
-      &:is([tabindex], [class*='hover:bg-']):active :is(.bg-selected, .group-hover\:bg-selected, .group-hover\/row\:bg-selected) {
+      &:is([tabindex], [class*='hover:bg-']):active :is(.bg-selected, .group-hover\:bg-selected, .group-hover\/row\:bg-selected):not(#main .sticky) {
         background-color: var(--vet-row-press);
       }
       &[class*='hover:bg-']:hover {
