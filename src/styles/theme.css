@@ -228,6 +228,11 @@
     text-decoration: underline;
   }
 
+  /* The look "glass": a link without a colour of its own is as dark as the other words of the row under the pointer. */
+  :root[data-look='glass'] :is(#main, [role='dialog']) tbody > tr:is([tabindex], [class*='hover:bg-']):hover a {
+    color: var(--vet-button-text);
+  }
+
   :focus-visible {
     outline: 2px solid var(--vet-focus);
     outline-offset: 2px;
@@ -687,7 +692,7 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
     box-shadow: var(--shadow-pop);
   }
 
-  #main:has([data-main])::after {
+  #main[data-has-main]::after {
     display: block;
     height: calc(var(--vet-space-12) + var(--vet-space-4));
     content: '';
@@ -749,6 +754,7 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       background-color: var(--vet-glass-card);
       box-shadow: var(--vet-shadow-card);
     }
+    /* Solid: seen through, the ground of a long table costs Chrome time in every frame in which anything moves over it. */
     #main table {
       background: var(--vet-glass-row);
     }
@@ -897,10 +903,10 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
     }
     /* Everything else that is pressed keeps its own shape and takes the same grounds: `hover:bg-selected` names this one. */
     :is(#main, [data-frame='top'], [role='dialog'], .shadow-pop, [popover]) {
-      :is(button, a, label, li, summary, [role='option'], [role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'], [tabindex]):is(:hover, [data-highlighted]) {
+      :is(button, a, label, li, summary, [role='option'], [role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'], [tabindex]:not(tr)):is(:hover, [data-highlighted]) {
         --vet-bg-selected: var(--vet-hover);
       }
-      :is(button, a, label, li, summary, [role='option'], [tabindex]):active {
+      :is(button, a, label, li, summary, [role='option'], [tabindex]:not(tr)):active {
         --vet-bg-selected: var(--vet-press);
       }
       :is(button, a):not([class*='bg-']:not(.bg-transparent), .btn-quiet, .vet-tab, :disabled, :has(img)) {
@@ -940,17 +946,26 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
     }
     /* A row: under the pointer, pressed, chosen or open; the chosen one is darker and has a bar at its start. */
     :is(#main, [role='dialog']) tbody > tr {
+      /*
+       * The grounds and the words are set where they are drawn, not as names on the row: a name on the row is handed down to
+       * everything in it, and the browser computes the whole row again each time the pointer or the scrolling passes it.
+       */
       &:is([tabindex], [class*='hover:bg-']):hover {
-        --vet-bg-selected: var(--vet-row-hover);
-        --vet-text-secondary: var(--vet-button-text);
-        --vet-text-muted: var(--vet-button-text);
-        --vet-link: var(--vet-button-text);
+        :is(.text-secondary, .text-muted, .text-icon, .text-link, [data-empty]):not(.btn, .btn *, :root:not([data-theme='dark']) :is(button:not(:disabled), button:not(:disabled) *, .bg-selected, .bg-selected *)) {
+          color: var(--vet-button-text);
+        }
+        :is(.bg-selected, .group-hover\:bg-selected, .group-hover\/row\:bg-selected):not(#main .sticky) {
+          background-color: var(--vet-row-hover);
+        }
       }
-      &:is([tabindex], [class*='hover:bg-']):active {
-        --vet-bg-selected: var(--vet-row-press);
+      &:is([tabindex], [class*='hover:bg-']):active :is(.bg-selected, .group-hover\:bg-selected, .group-hover\/row\:bg-selected):not(#main .sticky) {
+        background-color: var(--vet-row-press);
       }
       &[class*='hover:bg-']:hover {
-        background-color: var(--vet-bg-selected);
+        background-color: var(--vet-row-hover);
+      }
+      &[class*='hover:bg-']:active {
+        background-color: var(--vet-row-press);
       }
       &:is([data-open='true'], .bg-accent-soft, .bg-chosen, [aria-selected='true']) {
         --vet-accent-soft: var(--vet-row-chosen);
@@ -967,6 +982,12 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
           --vet-bg-chosen: var(--vet-row-chosen-hover);
         }
       }
+    }
+    [data-wide] tbody > tr:is([tabindex], [class*='hover:bg-']):not([data-open='true'], .bg-accent-soft):hover > :is(td, th):first-child:not(.sticky) {
+      background: var(--vet-row-hover);
+    }
+    [data-wide] tbody > tr:is([tabindex], [class*='hover:bg-']):not([data-open='true'], .bg-accent-soft):active > :is(td, th):first-child:not(.sticky) {
+      background: var(--vet-row-press);
     }
     /* A set of tabs: a tray, and the one in view sunk into it as whatever else is chosen. */
     .vet-tabs {
@@ -1166,6 +1187,7 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
           min-width: anchor-size(width);
           max-width: min(32rem, 100vw - 2rem);
           max-height: min(22rem, 45vh);
+          max-height: stretch;
           margin-block: var(--vet-space-1);
           padding: var(--vet-space-1);
           border: 1px solid var(--vet-control-line);
@@ -1174,7 +1196,8 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
           box-shadow: var(--vet-shadow-dropdown);
           backdrop-filter: var(--vet-glass-blur);
           color: var(--vet-heading);
-          position-try-order: normal;
+          position-try-order: most-height;
+          scrollbar-color: var(--vet-text-secondary) var(--vet-border);
           appearance: base-select;
         }
         select:not([multiple], [size], .w-auto, .flex-wrap > :not(.flex-1, .grow, .w-full, [class*='basis-']) *) option {
@@ -1376,8 +1399,11 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       line-height: var(--vet-line-figure);
       overflow-wrap: anywhere;
     }
-    :is(#main, [role='dialog']) :is([data-empty], [data-empty] *) {
+    :is(#main, [role='dialog']) [data-empty] {
       color: var(--vet-text-muted);
+    }
+    :is(#main, [role='dialog']) [data-empty] * {
+      color: inherit;
     }
     #main :is([role='group'][aria-label='Bộ lọc'], [data-filters]) {
       border: 1px solid var(--vet-border);
@@ -1390,22 +1416,22 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
      * Colour that helps find things. An area, a kind and a series take a chart token; red and
      * orange are not among them. A word or an icon always says the same thing as the colour.
      */
-    [data-hue='1'], #main:has(h1[data-hue='1']) {
+    [data-hue='1'], #main[data-screen-hue='1'] {
       --hue: var(--vet-chart-1);
     }
-    [data-hue='2'], #main:has(h1[data-hue='2']) {
+    [data-hue='2'], #main[data-screen-hue='2'] {
       --hue: var(--vet-chart-2);
     }
-    [data-hue='3'], #main:has(h1[data-hue='3']) {
+    [data-hue='3'], #main[data-screen-hue='3'] {
       --hue: var(--vet-chart-3);
     }
-    [data-hue='4'], #main:has(h1[data-hue='4']) {
+    [data-hue='4'], #main[data-screen-hue='4'] {
       --hue: var(--vet-chart-4);
     }
-    [data-hue='5'], #main:has(h1[data-hue='5']) {
+    [data-hue='5'], #main[data-screen-hue='5'] {
       --hue: var(--vet-chart-5);
     }
-    [data-hue='6'], #main:has(h1[data-hue='6']) {
+    [data-hue='6'], #main[data-screen-hue='6'] {
       --hue: var(--vet-chart-6);
     }
     [data-hue='0'], #main {

@@ -514,7 +514,7 @@
 
 /* A wide screen gives the design board the room beyond the usual page width. */
 @media (min-width: 1440px) {
-  :root:has(.vet-board-wide) {
+  :root[data-board-wide] {
     --vet-content-max: 1760px;
   }
 }
@@ -592,7 +592,7 @@
     /* Glass: the frame, a card (a table adds a second pane to it), a white button, what opens over the page */
     --vet-glass-frame: color-mix(in srgb, var(--vet-surface) 72%, transparent);
     --vet-glass-card: color-mix(in srgb, var(--vet-surface) 70%, transparent);
-    --vet-glass-row: color-mix(in srgb, var(--vet-surface) 60%, transparent);
+    --vet-glass-row: color-mix(in srgb, var(--vet-info) 1%, var(--vet-surface));
     --vet-glass-control: color-mix(in srgb, var(--vet-surface) 74%, transparent);
     --vet-glass-over: var(--vet-surface);
     --vet-glass-solid: color-mix(in srgb, var(--vet-info) 10%, var(--vet-surface));
@@ -794,7 +794,7 @@
 
     --vet-glass-frame: color-mix(in srgb, var(--vet-surface) 84%, transparent);
     --vet-glass-card: color-mix(in srgb, var(--vet-info) 12%, transparent);
-    --vet-glass-row: color-mix(in srgb, var(--vet-background) 40%, transparent);
+    --vet-glass-row: color-mix(in srgb, var(--vet-info) 10%, var(--vet-background));
     --vet-glass-control: color-mix(in srgb, var(--vet-info) 14%, transparent);
     --vet-glass-tile: var(--vet-navy-50);
     --vet-control-wrong: color-mix(in srgb, var(--vet-error) 20%, transparent);
