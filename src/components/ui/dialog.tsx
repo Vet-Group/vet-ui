@@ -8,7 +8,7 @@ export const Dialog = DialogPrimitive.Root
 export const DialogTrigger = DialogPrimitive.Trigger
 export const DialogClose = DialogPrimitive.Close
 
-const overlay = 'fixed inset-0 z-40 bg-overlay'
+const overlay = 'motion-dim fixed inset-0 z-40 bg-overlay'
 
 interface ContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
   title: string
@@ -61,7 +61,8 @@ export function DialogContent({ title, description, placement = 'center', size =
       <DialogPrimitive.Content
         {...(description ? {} : { 'aria-describedby': undefined })}
         className={cn(
-          'animate-fade-in fixed z-50 flex min-w-0 flex-col overflow-y-auto border border-line bg-surface [--vet-sticky-top:calc(var(--vet-space-1)*15)]',
+          'fixed z-50 flex min-w-0 flex-col overflow-y-auto border border-line bg-surface [--vet-sticky-top:calc(var(--vet-space-1)*15)]',
+          placement === 'right' ? 'motion-sheet' : 'motion-float',
           placements[placement],
           placement === 'center' && sizes[size],
           className,

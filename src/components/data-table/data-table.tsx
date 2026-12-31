@@ -10,7 +10,7 @@ import {
   type Updater,
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react'
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { memo, startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useHref } from 'react-router-dom'
 import { Button } from '../ui/button'
 import { Checkbox } from '../ui/checkbox'
@@ -112,6 +112,12 @@ export interface DataTableProps<T> {
   totalNoun?: string
   /** False for a table that always holds all its rows on one page: no pager at its end. */
   pager?: boolean
+  /**
+   * Draws a row again only when its own data, its tick or its opening changed, for a long table that is read again often. Only
+   * for a table whose cells read nothing but their row: a name of a store that arrives later, or the time, stays as first
+   * drawn until the row changes or `columns` is a new list. `columns` must then be the same list from draw to draw.
+   */
+  steadyRows?: boolean
 }
 
 /** "1–50 trong 1.234" (GD-06.2), with what is counted when the screen says it. */
@@ -220,6 +226,64 @@ function useSameList<I>(list: I[]): I[] {
   if (kept === list || (kept.length === list.length && kept.every((item, at) => item === list[at]))) return kept
   setKept(list)
   return list
+}
+
+/**
+ * The rows with each one that says the same as before kept as it was: a list read again is made of new objects, though most
+ * of them changed nothing.
+ */
+function useSteadyRows<T>(rows: T[], getRowId: (row: T) => string, on: boolean): T[] {
+  const [seen, setSeen] = useState({ given: rows, kept: rows })
+  if (!on || seen.given === rows) return on ? seen.kept : rows
+  const before = new Map(seen.kept.map((row) => [getRowId(row), row]))
+  const kept = rows.map((row) => {
+    const old = before.get(getRowId(row))
+    return old !== undefined && JSON.stringify(old) === JSON.stringify(row) ? old : row
+  })
+  setSeen({ given: rows, kept })
+  return kept
+}
+
+/** The rows a new list shows at once: more than a screen holds. */
+const FIRST_ROWS = 40
+/** A list up to this long is drawn whole: two steps would only bring its last rows later. */
+const SHORT_LIST = 60
+
+/**
+ * How many of `ids` to draw now. A list that has none of the rows of the one before it (the first of a screen, another page)
+ * starts with `FIRST_ROWS`, so it is seen and can be used at once, and the rest follows without holding up a key or a click. A
+ * list that keeps rows, as one read again does, is drawn whole.
+ */
+function useFirstRows(ids: string[]): number {
+  const [list, setList] = useState({ ids, whole: ids.length <= SHORT_LIST })
+  let whole = list.whole
+  if (list.ids !== ids) {
+    const before = new Set(list.ids)
+    whole = ids.length <= SHORT_LIST || ids.some((id) => before.has(id))
+    setList({ ids, whole })
+  }
+  useEffect(() => {
+    if (!whole) startTransition(() => setList({ ids, whole: true }))
+  }, [whole, ids])
+  return whole ? ids.length : FIRST_ROWS
+}
+
+/** More than a row takes, for the moment before the rows are measured. */
+const TALL_ROW = 120
+
+/**
+ * Stands after the first rows and takes the height the others will need, so the page keeps its length and its place. It starts
+ * too tall: measuring lays the page out, and Firefox scrolls a page that is too short at that moment for good.
+ */
+function RoomForRows({ count }: { count: number }) {
+  const room = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const list = room.current?.previousElementSibling
+    if (!room.current || !list) return
+    const rows = list instanceof HTMLTableElement ? list.tBodies[0] : list
+    room.current.style.height = `${((rows?.getBoundingClientRect().height ?? 0) / FIRST_ROWS) * count}px`
+  }, [count])
+  return <div ref={room} aria-hidden style={{ height: count * TALL_ROW }} />
 }
 
 /** What a row asks of its table. Read when it is used, so the table may draw again without its rows. */
@@ -361,6 +425,18 @@ function PlainRow<T>({ row, cells, does, ticked, tickable, open, selectable, hid
 }
 const TableRow = memo(PlainRow) as typeof PlainRow
 
+/** For `steadyRows`: TanStack makes every row anew when one of them changes, so a row is known by its data. */
+const SteadyRow = memo(PlainRow, (before, after) => {
+  const same = (Object.keys(after) as (keyof typeof after)[]).every((key) => key === 'row' || key === 'cells' || before[key] === after[key])
+  return (
+    same &&
+    before.row.original === after.row.original &&
+    before.row.index === after.row.index &&
+    before.cells.length === after.cells.length &&
+    before.cells.every((cell, at) => cell.column.columnDef === after.cells[at]?.column.columnDef)
+  )
+}) as typeof PlainRow
+
 /**
  * Server-paged table (FE-07, UX-12). It renders what it is given and never sorts, filters or slices:
  * TanStack Table runs in manual mode, so `total` is the server's count under permission and store scope.
@@ -398,6 +474,7 @@ export function DataTable<T>({
   briefPager = false,
   totalNoun,
   pager = true,
+  steadyRows = false,
 }: DataTableProps<T>) {
   const phone = useMediaQuery(MOBILE_QUERY)
   const scroller = useRef<HTMLDivElement>(null)
@@ -413,7 +490,7 @@ export function DataTable<T>({
     [selected],
   )
 
-  const data = useSameList(rows)
+  const data = useSameList(useSteadyRows(rows, getRowId, steadyRows))
   const shownColumns = useSameList(columns)
 
   // TanStack Table hands back one stable table object; the React Compiler skips memoizing this component, which is expected.
@@ -448,6 +525,9 @@ export function DataTable<T>({
   // from its first, rather than leaving an empty cell above its heading.
   const headed = new Set<string>()
   const shown = table.getRowModel().rows
+  // While the table shows that it is loading it has no rows on screen, so what comes next is a new list.
+  const drawn = shown.slice(0, useFirstRows(useMemo(() => (loading ? [] : shown.map((row) => row.id)), [loading, shown])))
+  const later = drawn.length < shown.length ? <RoomForRows count={shown.length - drawn.length} /> : null
   // The row last ticked or unticked on this page. With Shift held, the next tick gives every row from that one to the
   // clicked one the same tick, so a run of rows is chosen from its first and its last.
   const anchor = useRef<string | null>(null)
@@ -474,8 +554,9 @@ export function DataTable<T>({
   // but for the one that comes with a tick or a row opened: that one leaves the other rows alone.
   const before = useRef({ selected, openRow, pass: 0 })
   // A draw that React throws away only costs one more draw of the rows.
-  const pass = before.current.pass + (before.current.selected === selected && before.current.openRow === openRow ? 1 : 0)
+  const pass = steadyRows ? 0 : before.current.pass + (before.current.selected === selected && before.current.openRow === openRow ? 1 : 0)
   before.current = { selected, openRow, pass }
+  const RowPart = steadyRows ? SteadyRow : TableRow
   const loadMore = phone && renderCard && onLoadMore
   const cardTicks = selectable && selectCards
   const footer = loadMore ? (
@@ -526,8 +607,9 @@ export function DataTable<T>({
       </div>
     ) : <NoMatch onClear={onClearFilters} />
   ) : phone && renderCard ? (
+    <>
     <ul className="m-0 list-none divide-y divide-divider p-0">
-      {shown.map((row) => (
+      {drawn.map((row) => (
         <li key={row.id} className={cardTicks ? 'flex items-stretch' : undefined}>
           {cardTicks ? (
             // The strip at the start of the card is the checkbox's, the size of a thumb: a tap there chooses, it does not open.
@@ -561,6 +643,8 @@ export function DataTable<T>({
         </li>
       ))}
     </ul>
+    {later}
+    </>
   ) : (
     <div ref={scroller} className={maxHeight ? 'overflow-auto' : 'overflow-x-auto'} style={maxHeight ? { maxHeight } : undefined}>
       <table aria-label={label} className="w-full border-collapse text-left" style={{ fontSize: 'var(--vet-text-table)' }}>
@@ -633,8 +717,8 @@ export function DataTable<T>({
           ))}
         </thead>
         <tbody>
-          {shown.map((row) => (
-            <TableRow
+          {drawn.map((row) => (
+            <RowPart
               key={row.id}
               row={row}
               cells={row.getVisibleCells()}
@@ -654,6 +738,7 @@ export function DataTable<T>({
           ))}
         </tbody>
       </table>
+      {later}
     </div>
   )
 

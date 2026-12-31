@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { DataTable } from './data-table'
+import { DataTable, type DataTableProps } from './data-table'
 
 interface Item {
   name: string
@@ -101,4 +101,82 @@ it('still draws every row for another reason after a tick', () => {
   drawn.mockClear()
   rerender(<List />)
   expect(names()).toEqual(['A', 'B', 'C', 'D'])
+})
+
+const many = (from: number, count: number): Item[] => Array.from({ length: count }, (_, at) => ({ name: `M${from + at}`, title: `Dòng ${from + at}` }))
+const inPage = () => document.querySelectorAll('tbody tr').length
+
+function Long({ rows, page = 1, loading = false, ...rest }: { rows: Item[]; page?: number; loading?: boolean } & Partial<DataTableProps<Item>>) {
+  return (
+    <MemoryRouter>
+      <DataTable<Item> label="Món" columns={columns} rows={rows} total={500} page={page} pageSize={100} onPageChange={nothing} getRowId={nameOf} density="comfortable" loading={loading} {...rest} />
+    </MemoryRouter>
+  )
+}
+
+/** How many rows stood on the page when `name` was first drawn. */
+function pageWhen(name: string): () => number | undefined {
+  let seen: number | undefined
+  drawn.mockImplementation((drawnName) => {
+    if (drawnName === name) seen ??= inPage()
+  })
+  return () => seen
+}
+
+it('shows the first 40 rows of a new list before it draws the rest', () => {
+  const at = pageWhen('M40')
+  render(<Long rows={many(0, 100)} />)
+  expect(at()).toBe(40)
+  expect(inPage()).toBe(100)
+})
+
+it('draws a list of 60 rows whole', () => {
+  const at = pageWhen('M59')
+  render(<Long rows={many(0, 60)} />)
+  expect(at()).toBe(0)
+})
+
+it('starts another page with its first rows too, and a list after loading', () => {
+  const { rerender } = render(<Long rows={many(0, 100)} />)
+  const next = pageWhen('M140')
+  rerender(<Long rows={many(100, 100)} page={2} />)
+  expect(next()).toBe(40)
+  rerender(<Long rows={many(100, 100)} page={2} loading />)
+  const again = pageWhen('M140')
+  rerender(<Long rows={many(100, 100)} page={2} />)
+  expect(again()).toBe(40)
+  expect(inPage()).toBe(100)
+})
+
+it('never takes rows away from a list that is read again', () => {
+  const { rerender } = render(<Long rows={many(0, 100)} />)
+  const at = pageWhen('M99')
+  rerender(<Long rows={many(1, 100)} />)
+  expect(at()).toBe(100)
+})
+
+it('draws a changed row alone with `steadyRows`, and every row without it', () => {
+  const { rerender } = render(<Long rows={many(0, 5)} steadyRows />)
+  drawn.mockClear()
+  const read = many(0, 5).map((item) => (item.name === 'M3' ? { ...item, title: 'Khác' } : item))
+  rerender(<Long rows={read} steadyRows />)
+  expect(names()).toEqual(['M3'])
+  expect(screen.getByText('Khác')).toBeTruthy()
+  drawn.mockClear()
+  rerender(<Long rows={read} steadyRows />)
+  expect(names()).toEqual([])
+  rerender(<Long rows={read} />)
+  expect(names()).toHaveLength(5)
+})
+
+it('draws a row of `steadyRows` that moved, was ticked or was opened', () => {
+  const pick = vi.fn()
+  const rows = many(0, 4)
+  const { rerender } = render(<Long rows={rows} steadyRows selected={new Set()} onSelectedChange={pick} onOpenRow={nothing} />)
+  drawn.mockClear()
+  rerender(<Long rows={rows} steadyRows selected={new Set(['M2'])} onSelectedChange={pick} onOpenRow={nothing} openRow="M1" />)
+  expect(names().sort()).toEqual(['M1', 'M2'])
+  drawn.mockClear()
+  rerender(<Long rows={rows.slice(1)} steadyRows selected={new Set(['M2'])} onSelectedChange={pick} onOpenRow={nothing} openRow="M1" />)
+  expect(names()).toEqual(['M1', 'M2', 'M3'])
 })

@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
+@import './motion.css';
 
 /* Tailwind skips installed packages when it scans for classes: scan this package's sources (src/) explicitly. */
 @source '../';

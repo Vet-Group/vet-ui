@@ -37,7 +37,7 @@ export function DetailPanel({
   return (
     <aside
       aria-label={title}
-      className="sticky top-4 flex max-h-[calc(100vh-32px)] w-[460px] shrink-0 flex-col self-start overflow-y-auto rounded-card border border-line bg-surface shadow-card"
+      className="motion-dim sticky top-4 flex max-h-[calc(100vh-32px)] w-[460px] shrink-0 flex-col self-start overflow-y-auto rounded-card border border-line bg-surface shadow-card"
     >
       <div className="flex items-start gap-3 border-b border-divider px-4 py-3">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">

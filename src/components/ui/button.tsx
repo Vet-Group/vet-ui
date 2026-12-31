@@ -1,7 +1,7 @@
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { LoaderCircle } from 'lucide-react'
-import type { ButtonHTMLAttributes } from 'react'
+import type { ButtonHTMLAttributes, Ref } from 'react'
 import { cn } from '../../lib/cn'
 
 const ACCENT = 'border border-accent bg-accent text-on-accent hover:border-accent-hover hover:bg-accent-hover'
@@ -56,6 +56,7 @@ const button = cva(
 )
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof button> {
+  ref?: Ref<HTMLButtonElement>
   asChild?: boolean
   /** The action is running: a spinner in the button, which takes no second press (GD-05.4, TN-09.5). */
   loading?: boolean
@@ -64,7 +65,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Va
 }
 
 export function Button({ className, variant, size, asChild, type = 'button', loading = false, main = false, disabled, children, ...rest }: ButtonProps) {
-  const props = main ? { ...rest, 'data-main': '' } : rest
+  // `data-danger` lets a theme colour what destroys by its meaning, not by a class.
+  const props = { ...(main ? { 'data-main': '' } : {}), ...(variant === 'danger' || variant === 'destructive' ? { 'data-danger': '' } : {}), ...rest }
   const classes = cn(button({ variant, size }), variant !== 'ghost' && 'hover:no-underline', className)
   if (asChild) {
     return (
