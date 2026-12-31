@@ -592,7 +592,7 @@
     /* Glass: the frame, a card (a table adds a second pane to it), a white button, what opens over the page */
     --vet-glass-frame: color-mix(in srgb, var(--vet-surface) 72%, transparent);
     --vet-glass-card: color-mix(in srgb, var(--vet-surface) 70%, transparent);
-    --vet-glass-row: color-mix(in srgb, var(--vet-surface) 60%, transparent);
+    --vet-glass-row: color-mix(in srgb, var(--vet-info) 1%, var(--vet-surface));
     --vet-glass-control: color-mix(in srgb, var(--vet-surface) 74%, transparent);
     --vet-glass-over: var(--vet-surface);
     --vet-glass-solid: color-mix(in srgb, var(--vet-info) 10%, var(--vet-surface));
@@ -692,8 +692,6 @@
 
     /* A state is a tint of a solid pane, in the colour of its dot: its words read the same wherever it lies */
     --vet-bg-selected: color-mix(in srgb, var(--vet-info) 10%, transparent);
-    /* The same tint on the ground of a row, solid: over a long table a tint seen through costs time in every frame. */
-    --vet-row-tint: color-mix(in srgb, var(--vet-info) 10%, var(--vet-surface));
     --vet-navy-50: color-mix(in srgb, var(--vet-info) 8%, transparent);
     --vet-navy-100: color-mix(in srgb, var(--vet-info) 17%, transparent);
     --vet-attention-bg: color-mix(in srgb, var(--vet-attention-dot) 14%, var(--vet-surface));
@@ -796,7 +794,7 @@
 
     --vet-glass-frame: color-mix(in srgb, var(--vet-surface) 84%, transparent);
     --vet-glass-card: color-mix(in srgb, var(--vet-info) 12%, transparent);
-    --vet-glass-row: color-mix(in srgb, var(--vet-background) 40%, transparent);
+    --vet-glass-row: color-mix(in srgb, var(--vet-info) 10%, var(--vet-background));
     --vet-glass-control: color-mix(in srgb, var(--vet-info) 14%, transparent);
     --vet-glass-tile: var(--vet-navy-50);
     --vet-control-wrong: color-mix(in srgb, var(--vet-error) 20%, transparent);
@@ -836,7 +834,6 @@
     --vet-button-chosen-edge: inset 0 2px 4px rgb(0 0 0 / 0.5);
     --vet-button-off: #22364d;
     --vet-button-off-text: #a5b5c9;
-    --vet-row-tint: color-mix(in srgb, var(--vet-info) 18%, var(--vet-background));
     --vet-hover: #47699a;
     --vet-press: #1a2f4b;
     --vet-row-hover: #3a597f;

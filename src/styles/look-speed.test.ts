@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest'
 /*
  * What made long tables slow under the look "glass" (0.1.27), so that it does not come back:
  * a `:has` on the page itself is asked again after every change on the page; a name set on a row under the pointer is
- * handed down to everything in the row; a line seen through at the head of a table costs time in every frame.
+ * handed down to everything in the row; the ground of a table seen through costs time in
+ * every frame in which a menu, a popup or the page moves over it.
  */
 const css = ['theme.css', 'tokens.css'].map((file) => readFileSync(join(import.meta.dirname, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
 const selectors = [...css.matchAll(/([^{};]+)\{/g)].map((match) => (match[1] ?? '').replace(/\s+/g, ' ').trim()).filter((text) => !text.startsWith('@'))
@@ -28,9 +29,9 @@ describe('speed of the look', () => {
     expect(rule![1]).not.toMatch(/--[\w-]+\s*:/)
   })
 
-  it('draws the lines at the head of a table solid', () => {
-    const head = /:is\(#main, \[role='dialog'\]\) thead \{\s*--vet-border: ([^;]+);/.exec(css)
-    expect(head?.[1]).toContain('var(--vet-glass-head)')
-    expect(head?.[1]).not.toContain('transparent')
+  it('gives a table a solid ground in both themes', () => {
+    const grounds = [...css.matchAll(/--vet-glass-row: ([^;]+);/g)].map((match) => match[1])
+    expect(grounds).toHaveLength(2)
+    for (const ground of grounds) expect(ground).not.toContain('transparent')
   })
 })

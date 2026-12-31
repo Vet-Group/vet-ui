@@ -754,15 +754,9 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       background-color: var(--vet-glass-card);
       box-shadow: var(--vet-shadow-card);
     }
+    /* Solid: seen through, the ground of a long table costs Chrome time in every frame in which anything moves over it. */
     #main table {
       background: var(--vet-glass-row);
-    }
-    /* Solid lines and tints in a table: seen through, they cost Chrome time in every frame in which anything moves over it. */
-    :is(#main, [role='dialog']) thead {
-      --vet-border: color-mix(in srgb, var(--vet-heading) 13%, var(--vet-glass-head));
-    }
-    :is(#main, [role='dialog']) tbody {
-      --vet-bg-selected: var(--vet-row-tint);
     }
     :is(#main, [role='dialog']) thead th {
       background: var(--vet-glass-head);
