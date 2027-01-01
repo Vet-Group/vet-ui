@@ -754,6 +754,36 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       background-color: var(--vet-glass-card);
       box-shadow: var(--vet-shadow-card);
     }
+    /*
+     * What floats over the page is solid, or the words under it show between its own. A pop-up takes the ground of the
+     * menus; a bar that stays while the page scrolls keeps the colour the glass gives on the page.
+     */
+    #main .bg-surface:is(.absolute, .fixed):not(button, a) {
+      background-color: var(--vet-glass-over);
+    }
+    #main .rounded-card.bg-surface.sticky {
+      background-color: var(--vet-glass-pane);
+    }
+    #main .rounded-card.bg-surface:is(.shadow-pop, .shadow-raised:is(.absolute, .fixed)) {
+      background-color: var(--vet-glass-over);
+      box-shadow: var(--vet-shadow-pop);
+    }
+    /* The same for a bar that stays only on a narrow window. */
+    @media (max-width: 1180px) {
+      #main .bg-surface:is([class~='max-[1180px]:sticky'], [class~='mid:sticky']) {
+        background-color: var(--vet-glass-pane);
+      }
+    }
+    @media (max-width: 820px) {
+      #main :is([class~='mobile:sticky'], [class~='mobile:fixed']):is(.bg-surface, [class~='mobile:bg-surface']) {
+        background-color: var(--vet-glass-pane);
+      }
+    }
+    /* Dark: the row of a list under the pointer, or the one the keys chose, is mid blue; its small grey words are white. */
+    &[data-theme='dark'] :is([role='listbox'] [role='option'] > button:hover, [cmdk-item][data-selected='true']):not(:disabled),
+    &[data-theme='dark'] :is([role='listbox'] [role='option'] > button:hover, [cmdk-item][data-selected='true']) :is(.text-muted, .text-secondary) {
+      color: var(--vet-on-accent);
+    }
     /* Solid: seen through, the ground of a long table costs Chrome time in every frame in which anything moves over it. */
     #main table {
       background: var(--vet-glass-row);
