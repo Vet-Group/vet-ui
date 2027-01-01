@@ -1,7 +1,7 @@
 import { cn } from '../../lib/cn'
 
 /**
- * A round button that filters or switches: a control like the others, and blue under dark words while it is chosen, as the
+ * A round button that filters or switches: a control like the others, and pale blue in a navy line while it is chosen, as the
  * chosen option of a toggle (`ink` of Button). The element says so too: `aria-pressed` on a button, `aria-current` on a link.
  */
 export function chipClass(on: boolean, className?: string): string {

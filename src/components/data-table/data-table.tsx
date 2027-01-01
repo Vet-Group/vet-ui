@@ -360,7 +360,7 @@ function PlainRow<T>({ row, cells, does, ticked, tickable, open, selectable, hid
         // The whole cell is the checkbox's: a click beside the box chooses the row, it does not open it.
         <td
           data-control=""
-          className={cn('px-4', rowPadding, rowOpens && 'cursor-default')}
+          className={cn('px-3', rowPadding, rowOpens && 'cursor-default')}
           // Shift with a click would also mark the text between the two rows.
           onMouseDown={(event) => {
             if (event.shiftKey) event.preventDefault()
@@ -388,7 +388,7 @@ function PlainRow<T>({ row, cells, does, ticked, tickable, open, selectable, hid
         <td
           key={cell.id}
           className={cn(
-            cell.column.columnDef.meta?.tight ? 'px-2' : 'px-4',
+            cell.column.columnDef.meta?.tight ? 'px-2' : 'px-3',
             rowPadding,
             // A cell of no width of its own in a table as wide as its box takes what is left, and no more.
             cell.column.columnDef.meta?.grow && 'w-full max-w-0',
@@ -631,7 +631,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
           {headerGroups.map((group, level) => (
             <tr key={group.id} className="border-b border-line bg-selected">
               {selectable && level === 0 ? (
-                <th scope="col" rowSpan={headerGroups.length} className={cn('h-table-header w-13 px-4 py-0', headStays)}>
+                <th scope="col" rowSpan={headerGroups.length} className={cn('h-table-header w-12 px-3 py-0', headStays)}>
                   {hideUnselectable && !shown.some((row) => row.getCanSelect()) ? (
                     <span aria-hidden className="block size-5" />
                   ) : (
@@ -662,7 +662,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                     aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
                     className={cn(
                       'h-table-header whitespace-nowrap py-0 text-label font-semibold text-heading',
-                      header.column.columnDef.meta?.tight ? 'px-2' : 'px-4',
+                      header.column.columnDef.meta?.tight ? 'px-2' : 'px-3',
                       header.column.columnDef.meta?.grow && 'w-full',
                       // A group's heading sits centred over its columns, with a line under it.
                       !leaf && 'border-b border-line text-center',

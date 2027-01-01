@@ -10,12 +10,21 @@ const MORE_WIDTH = 112
 const SHORT_WIDTH = 64
 const CHOSEN = '[aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-pressed="true"]'
 
+interface Fit {
+  hidden: number[]
+  short: boolean
+}
+
+const itemsOf = (bar: HTMLElement) =>
+  [...bar.children].filter((child): child is HTMLElement => child instanceof HTMLElement && !child.hasAttribute('data-more'))
+
 /**
  * Which children of a bar have no room, hidden in place. A bar that may wrap hides nothing. The chosen one always stays,
  * then the others from the first; a word or a line between two groups goes with the group after it.
+ * With them the widths it read: of the bar, and of each child while all of them stood in it.
  */
-export function hideOverflow(bar: HTMLElement): { hidden: number[]; short: boolean } {
-  const items = [...bar.children].filter((child): child is HTMLElement => child instanceof HTMLElement && !child.hasAttribute('data-more'))
+export function hideOverflow(bar: HTMLElement): Fit & { width: number; widths: number[] } {
+  const items = itemsOf(bar)
   const more = bar.querySelector<HTMLElement>(':scope > [data-more]')
   for (const item of items) {
     item.style.removeProperty('display')
@@ -26,14 +35,15 @@ export function hideOverflow(bar: HTMLElement): { hidden: number[]; short: boole
   const style = getComputedStyle(bar)
   const fits = style.flexWrap === 'wrap' || bar.scrollWidth <= bar.clientWidth + 1
   const gap = parseFloat(style.columnGap) || 0
-  const room = bar.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0)
-  const widths = items.map((item) => item.offsetWidth + gap)
+  const width = bar.clientWidth
+  const room = width - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0)
+  const widths = items.map((item) => item.offsetWidth)
   more?.style.removeProperty('display')
-  if (fits) return { hidden: [], short: false }
+  if (fits) return { hidden: [], short: false, width, widths }
 
   const isControl = items.map((item) => item.matches('a, button'))
   const stays = items.map((item) => item.matches(CHOSEN))
-  const chosen = widths.reduce((sum, width, index) => sum + (stays[index] ? width : 0), 0)
+  const chosen = widths.reduce((sum, own, index) => sum + (stays[index] ? own + gap : 0), 0)
   const short = chosen + MORE_WIDTH > room
   // A chosen one wider than the bar is cut, its whole name on hover (theme.css, [data-cut]).
   items.forEach((item, index) => {
@@ -45,7 +55,7 @@ export function hideOverflow(bar: HTMLElement): { hidden: number[]; short: boole
   let used = chosen + (short ? SHORT_WIDTH : MORE_WIDTH)
   for (let index = 0; index < items.length; index++) {
     if (stays[index]) continue
-    used += widths[index]!
+    used += widths[index]! + gap
     if (used > room) break
     stays[index] = true
   }
@@ -56,7 +66,62 @@ export function hideOverflow(bar: HTMLElement): { hidden: number[]; short: boole
     item.style.display = 'none'
     if (isControl[index]) hidden.push(index)
   })
-  return { hidden, short }
+  return { hidden, short, width, widths }
+}
+
+/**
+ * Keeps a bar fitted, and measures only when something that decides who fits has changed: its children, their words or
+ * look, which one is chosen, or a width. A measure makes the browser work out the styles of the whole page, so a render
+ * that changes none of these costs none; what `rendered` compares is read from the elements without any layout.
+ */
+function keepFitted(onFit: (fit: Fit) => void) {
+  let bar: HTMLElement | null = null
+  let items: HTMLElement[] = []
+  let looks: string[] = []
+  let width = 0
+  let widths: number[] = []
+  let watch: ResizeObserver | undefined
+
+  const measure = () => {
+    if (!bar) return
+    const fit = hideOverflow(bar)
+    width = fit.width
+    widths = fit.widths
+    onFit({ hidden: fit.hidden, short: fit.short })
+  }
+  // The observer calls this right after a layout, where reading a width costs nothing. It calls once for every element it
+  // starts to watch too. A child that is hidden or cut does not show its own width.
+  const resized = () => {
+    if (!bar) return
+    const moved = items.some((item, index) => item.style.display !== 'none' && !('cut' in item.dataset) && item.offsetWidth !== widths[index])
+    if (moved || bar.clientWidth !== width) measure()
+  }
+  return {
+    /** After every render. */
+    rendered(element: HTMLElement | null) {
+      if (!element) return
+      const next = itemsOf(element)
+      const nextLooks = [element, ...next].map((item) => (item === element ? item.className : `${item.matches(CHOSEN)} ${item.className} ${item.textContent}`))
+      if (element === bar && next.length === items.length && next.every((item, index) => item === items[index]) && nextLooks.every((look, index) => look === looks[index])) return
+      const before = bar ? [bar, ...items] : []
+      const now = [element, ...next]
+      for (const gone of before) if (!now.includes(gone)) watch?.unobserve(gone)
+      for (const added of now) if (!before.includes(added)) watch?.observe(added)
+      bar = element
+      items = next
+      looks = nextLooks
+      measure()
+    },
+    start() {
+      if (typeof ResizeObserver === 'undefined') return
+      watch = new ResizeObserver(resized)
+      for (const element of bar ? [bar, ...items] : []) watch.observe(element)
+    },
+    stop() {
+      watch?.disconnect()
+      watch = undefined
+    },
+  }
 }
 
 /** The same children again, in the menu: only those the bar has no room for. */
@@ -90,22 +155,14 @@ type OneRowProps = Omit<ComponentProps<'div'>, 'ref'> & {
  */
 export function OneRow({ as: Bar = 'div', look = 'chips', className, children, ...props }: OneRowProps) {
   const bar = useRef<HTMLElement | null>(null)
-  const [{ hidden, short }, setFit] = useState<{ hidden: number[]; short: boolean }>({ hidden: [], short: false })
+  const [{ hidden, short }, setFit] = useState<Fit>({ hidden: [], short: false })
   const [open, setOpen] = useState(false)
-  const [measure] = useState(() => () => {
-    if (!bar.current) return
-    const next = hideOverflow(bar.current)
-    setFit((was) => (was.short === next.short && was.hidden.join() === next.hidden.join() ? was : next))
-  })
-  // After every render: a new count or another chosen tab changes who fits.
-  useLayoutEffect(measure)
+  const [row] = useState(() => keepFitted((next) => setFit((was) => (was.short === next.short && was.hidden.join() === next.hidden.join() ? was : next))))
+  useLayoutEffect(() => row.rendered(bar.current))
   useEffect(() => {
-    if (typeof ResizeObserver === 'undefined' || !bar.current) return
-    const watch = new ResizeObserver(measure)
-    watch.observe(bar.current)
-    for (const child of bar.current.children) watch.observe(child)
-    return () => watch.disconnect()
-  })
+    row.start()
+    return row.stop
+  }, [row])
   return (
     <Bar
       {...props}

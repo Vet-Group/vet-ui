@@ -7,7 +7,7 @@ import { cn } from '../../lib/cn'
 const ACCENT = 'border border-accent bg-accent text-on-accent hover:border-accent-hover hover:bg-accent-hover'
 // The look "glass" draws this one navy (`btn-lead` in theme.css); without the look it is the red of `primary`.
 const LEAD = `btn-lead ${ACCENT}`
-// What is chosen, and the action of a small panel: the ground of information under dark words.
+// What is chosen: the ground of information under dark words; the look "glass" adds a navy line.
 const INK = 'border border-navy-100 bg-navy-100 font-semibold text-heading hover:border-navy-200 hover:bg-navy-200'
 const PLAIN = 'border border-control-line bg-surface text-heading hover:bg-selected'
 const DANGER = 'border border-danger-bg bg-danger-bg text-danger-strong hover:border-danger-line'

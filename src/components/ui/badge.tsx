@@ -37,13 +37,14 @@ const STEPPED: Tone[] = ['neutral', 'info', 'review', 'warn', 'attention']
 /* The look "glass": theme.css draws a tag from its tone (`data-tag`), whatever ground a screen gave it. */
 const GLASS = 'py-0.5 shadow-tag'
 
-export function Badge({ className, tone, children, ...props }: HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badge>) {
+/** `dot`: words after a dot of the tone instead of a filled tag, for a reason that stands beside a state. */
+export function Badge({ className, tone, dot = false, children, ...props }: HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badge> & { dot?: boolean }) {
   const glass = isGlass()
   const parts = Array.isArray(children) ? children : [children]
   const words = parts.every((part) => typeof part === 'string' || typeof part === 'number') ? parts.join('') : ''
-  const step = glass && STEPPED.includes(tone ?? 'neutral') ? lookRules().stepOf?.(words) : undefined
+  const step = glass && !dot && STEPPED.includes(tone ?? 'neutral') ? lookRules().stepOf?.(words) : undefined
   return (
-    <span className={cn(badge({ tone: step === 'off' ? 'neutral' : tone }), glass && GLASS, className)} data-tag={glass ? (step === 'off' ? 'neutral' : (tone ?? 'neutral')) : undefined} data-step={step === 'off' ? undefined : step} {...props}>
+    <span className={cn(badge({ tone: step === 'off' ? 'neutral' : tone }), glass && GLASS, className)} data-tag={glass ? (step === 'off' ? 'neutral' : (tone ?? 'neutral')) : undefined} data-step={step === 'off' ? undefined : step} data-dot={glass && dot ? '' : undefined} {...props}>
       {children}
     </span>
   )
