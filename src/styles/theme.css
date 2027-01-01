@@ -699,6 +699,39 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
   }
 }
 
+/*
+ * A tray: the views of one part of a screen side by side, the one in view raised out of the tray (ui/tray.tsx). The edge of a
+ * choice is see-through, so the tray shows round the chosen one while the whole height takes the press.
+ */
+.vet-tray {
+  border-radius: calc(var(--vet-radius-md) + var(--vet-space-1) / 2);
+  background: var(--vet-tray, var(--vet-bg-selected));
+  scrollbar-width: none;
+}
+.vet-tray-item {
+  min-height: var(--vet-control-height-sm, var(--vet-space-8));
+  border: calc(var(--vet-space-1) * 0.75) solid transparent;
+  border-radius: calc(var(--vet-radius-md) + var(--vet-space-1) / 2);
+  background-clip: padding-box;
+  color: var(--vet-tray-text, var(--vet-text));
+  font-weight: var(--vet-font-weight-control, var(--vet-font-weight-medium));
+  @media (max-width: 820px) {
+    min-height: var(--vet-control-height-touch);
+    min-width: var(--vet-control-height-touch);
+  }
+  &:hover {
+    background-color: var(--vet-tray-hover, var(--vet-divider));
+    color: var(--vet-button-text, var(--vet-heading));
+  }
+  &:is([aria-pressed='true'], [aria-checked='true'], [aria-current]:not([aria-current='false']), .vet-tray-on) {
+    --vet-text-secondary: var(--vet-text);
+    --vet-text-muted: var(--vet-text);
+    background-color: var(--vet-tray-on, var(--vet-surface));
+    color: var(--vet-button-text, var(--vet-heading));
+    font-weight: var(--vet-font-weight-semibold);
+  }
+}
+
 /* The red of the main action is a fill; written as text on the dark navy it would be too dark (under 4.5:1). */
 :root[data-theme='dark'] .text-accent {
   color: var(--vet-accent-text);
@@ -722,7 +755,7 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       letter-spacing: normal;
     }
     :is(#main, [role='dialog']) thead th {
-      color: var(--vet-text);
+      color: var(--vet-head-text);
     }
     .text-accent {
       color: var(--vet-accent-text);
@@ -894,12 +927,28 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       --vet-button-ground-press: var(--vet-button-remove-press);
       --vet-button-ground-busy: var(--vet-button-remove-hover);
     }
-    /* What is chosen (a filter, a tab in a box, a page, a step, a size) is navy under white words, sunk into the page. */
+    /* What is chosen (a filter, a page, a step, a size) is pale blue in a navy line. */
     :is(button, a):is(
       .bg-navy-100,
-      .rounded-icon.bg-ink,
       .text-accent-text.bg-accent-soft,
-      :is([aria-pressed='true'], [aria-selected='true'], [role='radio'][aria-checked='true'], [aria-current]:not([aria-current='false'])):is(.btn, .bg-accent, .bg-accent-soft, .bg-ink, .shadow-raised)
+      :is([aria-pressed='true'], [aria-selected='true'], [role='radio'][aria-checked='true'], [aria-current]:not([aria-current='false'])):is(.btn, .bg-accent, .bg-accent-soft, .shadow-raised)
+      ):not(:disabled, [data-frame] *) {
+      --vet-heading: var(--vet-button-text);
+      --vet-text: var(--vet-button-text);
+      --vet-button-text-hover: var(--vet-button-text);
+      --vet-button-line: var(--vet-pick-line);
+      --vet-button-line-hover: var(--vet-pick-line);
+      --vet-button-ground: var(--vet-pick);
+      --vet-button-ground-hover: var(--vet-pick-hover);
+      --vet-button-ground-press: var(--vet-pick-hover);
+      --vet-button-edge: none;
+      --vet-button-edge-hover: none;
+      font-weight: var(--vet-font-weight-section);
+    }
+    /* A day at either end of a range: navy under white words. */
+    :is(button, a):is(
+      .rounded-icon.bg-ink,
+      .bg-ink:is([aria-pressed='true'], [aria-selected='true'], [role='radio'][aria-checked='true'], [aria-current]:not([aria-current='false']))
       ):not(:disabled, [data-frame] *) {
       --vet-heading: var(--vet-on-accent);
       --vet-on-ink: var(--vet-on-accent);
@@ -912,6 +961,11 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       --vet-button-ground-press: var(--vet-button-chosen);
       --vet-button-edge: var(--vet-button-chosen-edge);
       --vet-button-edge-hover: var(--vet-button-chosen-edge);
+    }
+    /* Only what leads, finishes or is chosen is half bold: the other controls lie back. */
+    .btn:not(.btn-lead, .bg-accent, .btn-quiet, .bg-navy-100, [aria-pressed='true']),
+    :is(button, a).rounded-pill:not(.bg-navy-100, [aria-pressed='true'], [role='switch']) {
+      font-weight: var(--vet-font-weight-control);
     }
     /* Words alone: near black over a thin line, a ground only under the pointer. */
     .btn-quiet:not(:disabled, [data-frame='nav'] *, .bg-ink *, [aria-pressed='true'], [aria-selected='true']) {
@@ -939,7 +993,7 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       :is(button, a, label, li, summary, [role='option'], [tabindex]:not(tr)):active {
         --vet-bg-selected: var(--vet-press);
       }
-      :is(button, a):not([class*='bg-']:not(.bg-transparent), .btn-quiet, .vet-tab, :disabled, :has(img)) {
+      :is(button, a):not([class*='bg-']:not(.bg-transparent), .btn-quiet, .vet-tab, .vet-tray-item, :disabled, :has(img)) {
         &:hover {
           background-color: var(--vet-hover);
         }
@@ -953,6 +1007,10 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       :is(button, a, input, select, textarea, summary, label, [tabindex]):focus-visible {
         outline: 3px solid var(--vet-ring);
         outline-offset: 2px;
+      }
+      /* Inside a bar that scrolls sideways the ring would be cut off. */
+      :is(.vet-tab, .vet-tray-item):focus-visible {
+        outline-offset: -3px;
       }
       tr[tabindex]:focus-visible {
         outline-offset: -3px;
@@ -1013,21 +1071,26 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
         }
       }
     }
+    /* The words that name a row (the code of an order, a link to a record) lead it. */
+    :is(#main, [role='dialog']) tbody td a:is(.font-mono, .font-medium, .font-semibold, .text-link) {
+      color: var(--vet-link-row);
+      font-weight: var(--vet-font-weight-section);
+    }
     [data-wide] tbody > tr:is([tabindex], [class*='hover:bg-']):not([data-open='true'], .bg-accent-soft):hover > :is(td, th):first-child:not(.sticky) {
       background: var(--vet-row-hover);
     }
     [data-wide] tbody > tr:is([tabindex], [class*='hover:bg-']):not([data-open='true'], .bg-accent-soft):active > :is(td, th):first-child:not(.sticky) {
       background: var(--vet-row-press);
     }
-    /* A set of tabs: a tray, and the one in view sunk into it as whatever else is chosen. */
+    /* A set of tabs: words over a line, and under the one in view the line is navy. */
     .vet-tabs {
       box-shadow: inset 0 -1px 0 var(--vet-border);
     }
     .vet-tab {
-      border-block: var(--vet-space-1) solid transparent;
-      border-radius: calc(var(--vet-radius-md) + var(--vet-space-1));
-      background-clip: padding-box;
-      color: var(--vet-button-text);
+      border-block-width: 0;
+      border-radius: var(--vet-radius-sm) var(--vet-radius-sm) 0 0;
+      color: var(--vet-tab-text);
+      font-weight: var(--vet-font-weight-control);
       &:hover {
         background-color: var(--vet-hover);
       }
@@ -1036,14 +1099,13 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       }
     }
     .vet-tab-on {
-      --vet-text-secondary: var(--vet-on-accent);
-      --vet-text-muted: var(--vet-on-accent);
-      background: var(--vet-button-chosen) padding-box;
-      box-shadow: var(--vet-button-chosen-edge);
-      color: var(--vet-on-accent);
+      --vet-text-secondary: var(--vet-text);
+      --vet-text-muted: var(--vet-text);
+      box-shadow: inset 0 calc(-1 * var(--vet-figure-edge)) 0 var(--vet-tab-line);
+      font-weight: var(--vet-font-weight-section);
+      &,
       &:hover {
-        background: var(--vet-button-chosen-hover) padding-box;
-        color: var(--vet-on-accent);
+        color: var(--vet-button-text);
       }
     }
     [role='checkbox']:not(:disabled) {
@@ -1100,18 +1162,18 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
         background: var(--vet-row-chosen-hover);
       }
     }
-    /* A choice in a tray whose radio is not shown: the label is the control. */
-    label.justify-center:has(> input.sr-only[type='radio']) {
+    /* A choice whose radio is not shown: the label is the control. */
+    label.justify-center:has(> input.sr-only[type='radio']):not(.vet-tray-item) {
       &:hover:not(:has(:disabled)) {
         background: var(--vet-hover);
       }
       &:has(> :checked) {
         border-color: transparent;
-        background: var(--vet-button-chosen);
-        box-shadow: var(--vet-button-chosen-edge);
-        color: var(--vet-on-accent);
+        background: var(--vet-pick);
+        box-shadow: inset 0 0 0 1px var(--vet-pick-line);
+        color: var(--vet-button-text);
         &:hover {
-          background: var(--vet-button-chosen-hover);
+          background: var(--vet-pick-hover);
         }
       }
     }
@@ -1157,6 +1219,9 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       cursor: progress;
     }
     /* A tag: near black words, the tone is its ground. */
+    [data-tag] {
+      font-weight: var(--vet-font-weight-control);
+    }
     [data-tag]:not([data-step], [data-tag='line']) {
       --tag: var(--vet-tag-neutral);
       background: color-mix(in srgb, var(--tag) var(--vet-tint-badge), var(--vet-surface));
@@ -1173,6 +1238,21 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       }
       &[data-tag='success'] {
         --tag: var(--vet-success);
+      }
+      /* A reason: words after a dot of the tone, beside the filled tag of the state. */
+      &[data-dot] {
+        gap: var(--vet-space-2);
+        padding-inline: 0;
+        background: none;
+        color: var(--vet-text);
+        &::before {
+          content: '';
+          flex: none;
+          width: var(--vet-space-2);
+          height: var(--vet-space-2);
+          border-radius: var(--vet-radius-pill);
+          background: var(--tag);
+        }
       }
     }
     ::placeholder {
@@ -1355,6 +1435,12 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
     #main h1 {
       line-height: var(--vet-line-title);
     }
+    /* A phone has no room for the sign of a title. */
+    @media (max-width: 820px) {
+      #main h1 [data-mark] {
+        display: none;
+      }
+    }
     :is(#main, [role='dialog']) thead th {
       font-weight: var(--vet-font-weight-section);
       line-height: var(--vet-line-control);
@@ -1412,7 +1498,7 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
   :where(:root[data-look='glass']) {
     /*
      * The marks of the shared parts, one look for every area: a figure card and its level, a cell
-     * with nothing in it, a side action of a row, a button that adds, the frame of the search and the filters.
+     * with nothing in it, a side action of a row, a button that adds.
      */
     :is(#main, [role='dialog']) [data-figure] {
       border-top: var(--vet-figure-edge) solid transparent;
@@ -1435,13 +1521,7 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
     :is(#main, [role='dialog']) [data-empty] * {
       color: inherit;
     }
-    #main :is([role='group'][aria-label='Bộ lọc'], [data-filters]) {
-      border: 1px solid var(--vet-border);
-      border-radius: var(--vet-radius-card);
-      background: var(--vet-glass-card);
-      box-shadow: var(--vet-shadow-card);
-      padding: var(--vet-space-3);
-    }
+
     /*
      * Colour that helps find things. An area, a kind and a series take a chart token; red and
      * orange are not among them. A word or an icon always says the same thing as the colour.
@@ -1573,22 +1653,27 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
     [data-step='wait'] {
       --series: var(--vet-chart-3);
     }
-    /* A tag: near black words, the colour is its ground. A kind of step, a kind of thing and a tone are the same tag. */
-    [data-step],
-    [data-kind],
-    [data-store-badge][data-series] {
+    /* A tag says a state: near black words, the colour is its ground. A kind of step and a tone are the same tag. */
+    [data-step] {
       border-radius: var(--vet-radius-sm);
       background: color-mix(in srgb, var(--series, var(--vet-text-secondary)) var(--vet-tint-badge), var(--vet-surface));
       box-shadow: none;
       color: var(--vet-button-text);
     }
-    [data-kind] {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--vet-space-1);
-      padding: 0 var(--vet-space-2);
+    /* A fact (a store, a platform, a group of products) is words, so that the tag of a state stands out beside it. */
+    [data-kind],
+    [data-store-badge] {
+      padding: 0;
+      background: none;
+      box-shadow: none;
+      color: var(--vet-text-secondary);
+      font-family: inherit;
       font-size: var(--vet-font-size-xs);
+      font-weight: var(--vet-font-weight-control);
       line-height: var(--vet-line-note);
+      letter-spacing: normal;
+    }
+    [data-kind] {
       white-space: nowrap;
     }
     /* bars and lines of an area or a series */
@@ -1608,5 +1693,39 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
   :root[data-look='glass']:not([data-theme='dark']) :is(#main, [role='dialog']) :is(tbody, dl, header, [data-figure], [data-column], [role='tab']:not(.vet-tab-on), .bg-selected, button:not(:disabled, [aria-disabled='true'], .vet-tab-on)) {
     --vet-text-secondary: var(--vet-text);
     --vet-text-muted: var(--vet-text);
+  }
+
+  /*
+   * Touch: a tab, a choice of a tray and a chip never show the look of a pointer over them (a finger leaves the pointer where
+   * it tapped), and each is a layer of its own. Safari on a phone repainted only the words that changed, so the rest kept the
+   * look it had before: several tabs looked chosen at once.
+   */
+  @media (hover: none) {
+    :root[data-look='glass'] {
+      :is(.vet-tab, .vet-tray-item, :is(button, a):is([aria-pressed], [aria-current], [aria-selected], [role='radio'], .rounded-pill), label.justify-center:has(> input.sr-only[type='radio'])):not([data-frame] *) {
+        transform: translateZ(0);
+      }
+      .vet-tab:hover:not(:active) {
+        background-color: transparent;
+        text-decoration-line: none;
+      }
+      .vet-tray-item:not([aria-pressed='true'], [aria-checked='true'], [aria-current]:not([aria-current='false']), .vet-tray-on):hover:not(:active) {
+        background-color: transparent;
+        color: var(--vet-tray-text);
+        text-decoration-line: none;
+      }
+      :is(button, a, label.border-line):hover:not(:active) {
+        --now-line: initial;
+        --now-ground: initial;
+        --now-edge: initial;
+        --now-text: initial;
+      }
+      label.justify-center:has(> input.sr-only[type='radio']:not(:checked)):hover:not(:active, :has(:disabled)) {
+        background: transparent;
+      }
+      label.justify-center:not(.vet-tray-item):has(> input.sr-only[type='radio']:checked):hover:not(:active) {
+        background: var(--vet-pick);
+      }
+    }
   }
 }

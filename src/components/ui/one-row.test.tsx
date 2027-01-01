@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OneRow, TabBar } from './one-row'
 
@@ -66,6 +66,77 @@ describe('OneRow', () => {
     render(<Tabs chosen="Ba" />)
     expect(shown()).toEqual(['Ba'])
     expect(screen.getByRole('button', { name: 'Thêm (4)' }).textContent).toBe('+4')
+  })
+
+  describe('measures the row, which costs a layout of the whole page,', () => {
+    /** Every measure reads how wide the content of the bar is, once. */
+    const measures = () => vi.mocked(Object.getOwnPropertyDescriptor(Element.prototype, 'scrollWidth')!.get!).mock.calls.length
+    let notify: () => void = () => undefined
+    const watched = new Set<Element>()
+
+    beforeEach(() => {
+      room = 330
+      watched.clear()
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: () => void) {
+            notify = callback
+          }
+          observe = (element: Element) => void watched.add(element)
+          unobserve = (element: Element) => void watched.delete(element)
+          disconnect = () => watched.clear()
+        },
+      )
+    })
+    afterEach(() => vi.unstubAllGlobals())
+
+    it('once, and not again when it is rendered with the same tabs or the observer calls for no change', () => {
+      const { rerender } = render(<Tabs chosen="Một" />)
+      expect(measures()).toBe(1)
+      rerender(<Tabs chosen="Một" onPick={() => undefined} />)
+      rerender(<Tabs chosen="Một" onPick={() => undefined} />)
+      act(() => notify())
+      expect(measures()).toBe(1)
+      expect(shown()).toEqual(['Một', 'Hai'])
+    })
+
+    it('again when another tab is chosen', () => {
+      const { rerender } = render(<Tabs chosen="Một" />)
+      rerender(<Tabs chosen="Năm" />)
+      expect(measures()).toBe(2)
+      expect(shown()).toEqual(['Một', 'Năm'])
+    })
+
+    it('again when the words of a tab change, or a tab comes or goes', () => {
+      const row = (words: string[]) => (
+        <TabBar>
+          {words.map((word, index) => (
+            <button key={index} type="button" role="tab">
+              {word}
+            </button>
+          ))}
+        </TabBar>
+      )
+      const { rerender } = render(row(['Một', 'Hai 3', 'Ba', 'Bốn']))
+      rerender(row(['Một', 'Hai 12', 'Ba', 'Bốn']))
+      expect(measures()).toBe(2)
+      const gone = screen.getAllByText('Bốn')[0]!
+      expect(watched.has(gone)).toBe(true)
+      rerender(row(['Một', 'Hai 12', 'Ba']))
+      expect(measures()).toBe(3)
+      expect(watched.has(gone)).toBe(false)
+      expect(shown()).toEqual(['Một', 'Hai 12', 'Ba'])
+      expect(screen.queryByRole('button', { name: /Thêm/ })).toBeNull()
+    })
+
+    it('again when the bar gets another width', () => {
+      render(<Tabs chosen="Một" />)
+      room = 500
+      act(() => notify())
+      expect(measures()).toBe(2)
+      expect(shown()).toEqual(names)
+    })
   })
 
   it('hides nothing in a row that wraps', () => {

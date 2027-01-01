@@ -438,6 +438,18 @@ describe('the look "glass"', () => {
     expect(low).toEqual([])
   })
 
+  it('reads what is chosen, a choice of a tray, a tab and the head of a table at 4.5:1, at rest and under the pointer', () => {
+    const pairs = [['button-text', 'pick'], ['button-text', 'pick-hover'], ['tray-text', 'tray'], ['tray-text', 'tray-hover'], ['button-text', 'tray-hover'], ['button-text', 'tray-on'],
+      ['tab-text', 'page-base'], ['button-text', 'hover'], ['button-text', 'row-chosen'], ['button-text', 'row-chosen-hover'], ['link-row', 'row-chosen'], ['link-row', 'row-chosen-hover'], ['link-row', 'row-hover']]
+    for (const [theme, tokens] of [['light', light], ['dark', dark]] as const) {
+      const low = pairs.map(([fg, bg]) => ({ pair: `${fg} on ${bg}`, ratio: contrast(hex(fg!, tokens), hex(bg!, tokens)) })).filter(({ ratio }) => ratio < 4.5)
+      expect(low, theme).toEqual([])
+      // The line that says "chosen" is a mark of 3:1 on its own ground and on the page (WCAG 2.1 1.4.11).
+      for (const [line, bg] of [['pick-line', 'pick'], ['pick-line', 'page-base'], ['tab-line', 'page-base']] as const) expect(contrast(hex(line, tokens), hex(bg, tokens)), `${theme} ${line}`).toBeGreaterThanOrEqual(3)
+    }
+    expect(contrast(hex('head-text', light), hex('glass-head', light))).toBeGreaterThanOrEqual(4.5)
+  })
+
   it('has chart series that are marks of 3:1 on a card in both themes', () => {
     for (const tokens of [light, dark]) for (let n = 1; n <= 6; n++) expect(contrast(hex(`chart-${n}`, tokens), hex('surface', tokens))).toBeGreaterThanOrEqual(3)
   })
