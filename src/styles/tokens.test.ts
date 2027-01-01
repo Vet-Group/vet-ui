@@ -454,3 +454,12 @@ describe('the look "glass"', () => {
     for (const tokens of [light, dark]) for (let n = 1; n <= 6; n++) expect(contrast(hex(`chart-${n}`, tokens), hex('surface', tokens))).toBeGreaterThanOrEqual(3)
   })
 })
+
+it('a pane of the look "glass" with a fixed colour has one for dark too', () => {
+  const css = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8')
+  const dark = css.slice(css.indexOf(":root[data-look='glass'][data-theme='dark'] {"))
+  const light = css.slice(css.indexOf(":root[data-look='glass'] {"), css.indexOf(":root[data-look='glass'][data-theme='dark'] {"))
+  const fixed = [...light.matchAll(/(--vet-(?:glass|tray|pick|tab|row|link|head)[\w-]*): #/g)].map((match) => match[1]!)
+  expect(fixed.length).toBeGreaterThan(10)
+  expect(fixed.filter((name) => !dark.includes(`${name}:`))).toEqual([])
+})

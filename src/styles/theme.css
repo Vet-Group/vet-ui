@@ -967,6 +967,10 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
     :is(button, a).rounded-pill:not(.bg-navy-100, [aria-pressed='true'], [role='switch']) {
       font-weight: var(--vet-font-weight-control);
     }
+    /* A filter may hold a red count, which a deeper ground under the pointer would drown. */
+    :is(button, a).rounded-pill:not(.bg-navy-100, .bg-accent, .btn-lead, .bg-danger-bg, [aria-pressed='true'], [role='switch']) {
+      --vet-button-ground-hover: var(--vet-pill-hover);
+    }
     /* Words alone: near black over a thin line, a ground only under the pointer. */
     .btn-quiet:not(:disabled, [data-frame='nav'] *, .bg-ink *, [aria-pressed='true'], [aria-selected='true']) {
       color: var(--vet-button-text);
@@ -1009,7 +1013,7 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
         outline-offset: 2px;
       }
       /* Inside a bar that scrolls sideways the ring would be cut off. */
-      :is(.vet-tab, .vet-tray-item):focus-visible {
+      :is(.vet-tabs .vet-tab, .vet-tray .vet-tray-item):focus-visible {
         outline-offset: -3px;
       }
       tr[tabindex]:focus-visible {
@@ -1092,7 +1096,8 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       color: var(--vet-tab-text);
       font-weight: var(--vet-font-weight-control);
       &:hover {
-        background-color: var(--vet-hover);
+        background-color: var(--vet-tray-hover);
+        color: var(--vet-button-text);
       }
       &:active {
         background-color: var(--vet-press);
@@ -1501,7 +1506,7 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
      * with nothing in it, a side action of a row, a button that adds.
      */
     :is(#main, [role='dialog']) [data-figure] {
-      border-top: var(--vet-figure-edge) solid transparent;
+      border-top: var(--vet-figure-edge) solid var(--vet-border);
     }
     :is(#main, [role='dialog']) [data-figure][data-tone='act'] {
       border-top-color: var(--vet-figure-act);

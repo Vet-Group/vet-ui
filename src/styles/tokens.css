@@ -676,6 +676,7 @@
      */
     --vet-pick: #dfe9f8;
     --vet-pick-hover: #cddcf3;
+    --vet-pill-hover: #e3ecfa;
     --vet-pick-line: #17305a;
     --vet-tab-line: #17305a;
     --vet-tab-text: #46566e;
@@ -809,6 +810,8 @@
     --vet-glass-frame: var(--vet-surface);
     --vet-glass-card: color-mix(in srgb, var(--vet-info) 12%, transparent);
     --vet-glass-row: color-mix(in srgb, var(--vet-info) 10%, var(--vet-background));
+    --vet-glass-solid: color-mix(in srgb, var(--vet-info) 10%, var(--vet-surface));
+    --vet-glass-head: color-mix(in srgb, var(--vet-info) 18%, var(--vet-surface));
     --vet-glass-pane: color-mix(in srgb, var(--vet-info) 16%, var(--vet-page-base));
     --vet-glass-control: color-mix(in srgb, var(--vet-info) 14%, transparent);
     --vet-glass-tile: var(--vet-navy-50);
@@ -846,7 +849,8 @@
     --vet-button-chosen-hover: linear-gradient(#3f74c3, #3f74c3);
     --vet-button-chosen-edge: inset 0 2px 4px rgb(0 0 0 / 0.5);
     --vet-pick: #2a4f82;
-    --vet-pick-hover: #34609b;
+    --vet-pick-hover: #2b5184;
+    --vet-pill-hover: #345270;
     --vet-pick-line: #a9ccff;
     --vet-tab-line: #a9ccff;
     --vet-tab-text: #c6d3e3;
@@ -858,12 +862,12 @@
     --vet-head-text: #c6d3e3;
     --vet-button-off: #22364d;
     --vet-button-off-text: #a5b5c9;
-    --vet-hover: #47699a;
+    --vet-hover: #3d5e8c;
     --vet-press: #1a2f4b;
-    --vet-row-hover: #3a597f;
+    --vet-row-hover: #2f4b6d;
     --vet-row-press: #1c3553;
     --vet-row-chosen: #2b4d78;
-    --vet-row-chosen-hover: #345f95;
+    --vet-row-chosen-hover: #2f5484;
     --vet-field-hover: #34567f;
     --vet-ring: #ffd166;
     --vet-tint-badge: 28%;

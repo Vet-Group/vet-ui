@@ -6,7 +6,7 @@ export const trayClass = 'vet-tray inline-flex w-fit max-w-full overflow-x-auto'
 
 /** One choice of a tray. The element says whether it is in view: `aria-pressed`, `aria-checked` or `aria-current`; `on` is for a label, which cannot. */
 export function trayItemClass(on?: boolean, className?: string): string {
-  return cn('vet-tray-item inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap px-2.5 text-sm transition-colors hover:no-underline disabled:cursor-not-allowed disabled:opacity-60', on && 'vet-tray-on', className)
+  return cn('vet-tray-item inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap px-2.5 text-label mobile:px-2 transition-colors hover:no-underline disabled:cursor-not-allowed disabled:opacity-60', on && 'vet-tray-on', className)
 }
 
 export interface TrayOption<K extends string | number> {
