@@ -10,7 +10,7 @@ import {
   type Updater,
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react'
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { memo, startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useHref } from 'react-router-dom'
 import { Button } from '../ui/button'
 import { Checkbox } from '../ui/checkbox'
@@ -222,6 +222,60 @@ function useSameList<I>(list: I[]): I[] {
   return list
 }
 
+/** The rows a new list shows at once: more than a screen holds. */
+const FIRST_ROWS = 30
+/** A list up to this long is drawn whole: two steps would only bring its last rows later. */
+const SHORT_LIST = 60
+/** The rest of a list up to this long is drawn in one go, which has it on the page soonest; more would hold up the keys. */
+const LONG_LIST = 300
+
+/**
+ * How many of `ids` to draw now. A list that has none of the rows of the one before it (the first of a screen, another page)
+ * starts with `FIRST_ROWS`, so it is seen at once, and the rest follows as soon as these are on the screen. A
+ * list that keeps rows, as one read again does, is drawn whole.
+ */
+function useFirstRows(ids: string[]): number {
+  const [list, setList] = useState({ ids, whole: ids.length <= SHORT_LIST })
+  let whole = list.whole
+  if (list.ids !== ids) {
+    const before = new Set(list.ids)
+    whole = ids.length <= SHORT_LIST || ids.some((id) => before.has(id))
+    setList({ ids, whole })
+  }
+  useEffect(() => {
+    if (whole) return
+    const drawRest = () => setList({ ids, whole: true })
+    if (ids.length > LONG_LIST) return startTransition(drawRest)
+    let timer: number | undefined
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(drawRest)
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
+    }
+  }, [whole, ids])
+  return whole ? ids.length : FIRST_ROWS
+}
+
+/** More than a row takes, for the moment before the rows are measured. */
+const TALL_ROW = 120
+
+/**
+ * Stands after the first rows and takes the height the others will need, so the page keeps its length and its place. It starts
+ * too tall: measuring lays the page out, and Firefox scrolls a page that is too short at that moment for good.
+ */
+function RoomForRows({ count }: { count: number }) {
+  const room = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const list = room.current?.previousElementSibling
+    if (!room.current || !list) return
+    const rows = list instanceof HTMLTableElement ? list.tBodies[0] : list
+    room.current.style.height = `${((rows?.getBoundingClientRect().height ?? 0) / FIRST_ROWS) * count}px`
+  }, [count])
+  return <div ref={room} aria-hidden style={{ height: count * TALL_ROW }} />
+}
+
 /** What a row asks of its table. Read when it is used, so the table may draw again without its rows. */
 interface RowDoes {
   open: (name: string) => void
@@ -365,40 +419,41 @@ const TableRow = memo(PlainRow) as typeof PlainRow
  * Server-paged table (FE-07, UX-12). It renders what it is given and never sorts, filters or slices:
  * TanStack Table runs in manual mode, so `total` is the server's count under permission and store scope.
  */
-export function DataTable<T>({
-  label,
-  columns,
-  rows,
-  total,
-  page,
-  pageSize,
-  onPageChange,
-  getRowId,
-  density,
-  loading = false,
-  sort,
-  onSortChange,
-  selected,
-  onSelectedChange,
-  canSelect,
-  hideUnselectable = false,
-  openRow,
-  onOpenRow,
-  rowHref,
-  openOnRowClick = false,
-  rowClassName,
-  renderCard,
-  selectCards = false,
-  onLoadMore,
-  empty,
-  onClearFilters,
-  onPageSizeChange,
-  footerEnd,
-  maxHeight,
-  briefPager = false,
-  totalNoun,
-  pager = true,
-}: DataTableProps<T>) {
+export function DataTable<T>(props: DataTableProps<T>) {
+  const {
+    label,
+    columns,
+    rows,
+    total,
+    page,
+    pageSize,
+    onPageChange,
+    getRowId,
+    density,
+    loading = false,
+    sort,
+    onSortChange,
+    selected,
+    onSelectedChange,
+    canSelect,
+    hideUnselectable = false,
+    openRow,
+    onOpenRow,
+    rowHref,
+    openOnRowClick = false,
+    rowClassName,
+    renderCard,
+    selectCards = false,
+    onLoadMore,
+    empty,
+    onClearFilters,
+    onPageSizeChange,
+    footerEnd,
+    maxHeight,
+    briefPager = false,
+    totalNoun,
+    pager = true,
+  } = props
   const phone = useMediaQuery(MOBILE_QUERY)
   const scroller = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -448,6 +503,9 @@ export function DataTable<T>({
   // from its first, rather than leaving an empty cell above its heading.
   const headed = new Set<string>()
   const shown = table.getRowModel().rows
+  // While the table shows that it is loading it has no rows on screen, so what comes next is a new list.
+  const drawn = shown.slice(0, useFirstRows(useMemo(() => (loading ? [] : shown.map((row) => row.id)), [loading, shown])))
+  const later = drawn.length < shown.length ? <RoomForRows count={shown.length - drawn.length} /> : null
   // The row last ticked or unticked on this page. With Shift held, the next tick gives every row from that one to the
   // clicked one the same tick, so a run of rows is chosen from its first and its last.
   const anchor = useRef<string | null>(null)
@@ -471,11 +529,13 @@ export function DataTable<T>({
     does.current = { open: (name) => onOpenRow?.(name), pick, newTab }
   })
   // A cell may read what the table cannot see (the names of stores, the time), so every draw of the table draws every row,
-  // but for the one that comes with a tick or a row opened: that one leaves the other rows alone.
-  const before = useRef({ selected, openRow, pass: 0 })
+  // but for the one that comes with a tick or a row opened, and the table's own second step (nothing given to it changed):
+  // those leave the other rows alone.
+  const before = useRef({ props, pass: 0 })
   // A draw that React throws away only costs one more draw of the rows.
-  const pass = before.current.pass + (before.current.selected === selected && before.current.openRow === openRow ? 1 : 0)
-  before.current = { selected, openRow, pass }
+  const last = before.current.props
+  const pass = before.current.pass + (last !== props && last.selected === selected && last.openRow === openRow ? 1 : 0)
+  before.current = { props, pass }
   const loadMore = phone && renderCard && onLoadMore
   const cardTicks = selectable && selectCards
   const footer = loadMore ? (
@@ -526,8 +586,9 @@ export function DataTable<T>({
       </div>
     ) : <NoMatch onClear={onClearFilters} />
   ) : phone && renderCard ? (
+    <>
     <ul className="m-0 list-none divide-y divide-divider p-0">
-      {shown.map((row) => (
+      {drawn.map((row) => (
         <li key={row.id} className={cardTicks ? 'flex items-stretch' : undefined}>
           {cardTicks ? (
             // The strip at the start of the card is the checkbox's, the size of a thumb: a tap there chooses, it does not open.
@@ -561,6 +622,8 @@ export function DataTable<T>({
         </li>
       ))}
     </ul>
+    {later}
+    </>
   ) : (
     <div ref={scroller} className={maxHeight ? 'overflow-auto' : 'overflow-x-auto'} style={maxHeight ? { maxHeight } : undefined}>
       <table aria-label={label} className="w-full border-collapse text-left" style={{ fontSize: 'var(--vet-text-table)' }}>
@@ -633,7 +696,7 @@ export function DataTable<T>({
           ))}
         </thead>
         <tbody>
-          {shown.map((row) => (
+          {drawn.map((row) => (
             <TableRow
               key={row.id}
               row={row}
@@ -654,6 +717,7 @@ export function DataTable<T>({
           ))}
         </tbody>
       </table>
+      {later}
     </div>
   )
 

@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { DataTable } from './data-table'
+import { DataTable, type DataTableProps } from './data-table'
 
 interface Item {
   name: string
@@ -101,4 +101,73 @@ it('still draws every row for another reason after a tick', () => {
   drawn.mockClear()
   rerender(<List />)
   expect(names()).toEqual(['A', 'B', 'C', 'D'])
+})
+
+const many = (from: number, count: number): Item[] => Array.from({ length: count }, (_, at) => ({ name: `M${from + at}`, title: `Dòng ${from + at}` }))
+const inPage = () => document.querySelectorAll('tbody tr').length
+
+function Long({ rows, page = 1, loading = false, ...rest }: { rows: Item[]; page?: number; loading?: boolean } & Partial<DataTableProps<Item>>) {
+  return (
+    <MemoryRouter>
+      <DataTable<Item> label="Món" columns={columns} rows={rows} total={500} page={page} pageSize={100} onPageChange={nothing} getRowId={nameOf} density="comfortable" loading={loading} {...rest} />
+    </MemoryRouter>
+  )
+}
+
+/** How many rows stood on the page when `name` was first drawn. */
+function pageWhen(name: string): () => number | undefined {
+  let seen: number | undefined
+  drawn.mockImplementation((drawnName) => {
+    if (drawnName === name) seen ??= inPage()
+  })
+  return () => seen
+}
+
+/** Until the rows after the first ones are drawn too. */
+const whole = () => waitFor(() => expect(inPage()).toBe(100))
+
+it('shows the first 30 rows of a new list before it draws the rest', async () => {
+  const at = pageWhen('M30')
+  render(<Long rows={many(0, 100)} />)
+  await whole()
+  expect(at()).toBe(30)
+})
+
+it('draws the first rows once: the rest coming in leaves them alone', async () => {
+  render(<Long rows={many(0, 100)} />)
+  await whole()
+  expect(names()).toHaveLength(100)
+})
+
+it('draws the rest of a very long list too', async () => {
+  render(<Long rows={many(0, 400)} />)
+  await waitFor(() => expect(inPage()).toBe(400))
+})
+
+it('draws a list of 60 rows whole', () => {
+  const at = pageWhen('M59')
+  render(<Long rows={many(0, 60)} />)
+  expect(at()).toBe(0)
+})
+
+it('starts another page with its first rows too, and a list after loading', async () => {
+  const { rerender } = render(<Long rows={many(0, 100)} />)
+  await whole()
+  const next = pageWhen('M140')
+  rerender(<Long rows={many(100, 100)} page={2} />)
+  await whole()
+  expect(next()).toBe(30)
+  rerender(<Long rows={many(100, 100)} page={2} loading />)
+  const again = pageWhen('M140')
+  rerender(<Long rows={many(100, 100)} page={2} />)
+  await whole()
+  expect(again()).toBe(30)
+})
+
+it('never takes rows away from a list that is read again', async () => {
+  const { rerender } = render(<Long rows={many(0, 100)} />)
+  await whole()
+  const at = pageWhen('M99')
+  rerender(<Long rows={many(1, 100)} />)
+  expect(at()).toBe(100)
 })
