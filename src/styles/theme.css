@@ -878,6 +878,8 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       ):not(:disabled) {
       border-color: var(--now-line, var(--vet-button-line));
       background: var(--now-ground, var(--vet-button-ground));
+      /* Only the words fade: a fade of the line or the ground paints every button the pointer passes while a list scrolls (look-speed.test.ts). */
+      transition-property: color;
       box-shadow: var(--now-edge, var(--vet-button-edge));
       color: var(--now-text, var(--vet-button-text));
       --vet-text-secondary: currentColor;
@@ -945,9 +947,10 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       --vet-button-edge-hover: none;
       font-weight: var(--vet-font-weight-section);
     }
-    /* A day at either end of a range: navy under white words. */
+    /* A chosen day or month of a calendar, and either end of a range: navy under white words. */
     :is(button, a):is(
       .rounded-icon.bg-ink,
+      .bg-accent.text-on-accent:not(.btn):is([aria-pressed='true'], [aria-selected='true'], [aria-checked='true']),
       .bg-ink:is([aria-pressed='true'], [aria-selected='true'], [role='radio'][aria-checked='true'], [aria-current]:not([aria-current='false']))
       ):not(:disabled, [data-frame] *) {
       --vet-heading: var(--vet-on-accent);
@@ -1076,7 +1079,7 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
       }
     }
     /* The words that name a row (the code of an order, a link to a record) lead it. */
-    :is(#main, [role='dialog']) tbody td a:is(.font-mono, .font-medium, .font-semibold, .text-link) {
+    :is(#main, [role='dialog']) tbody td a:is(.font-mono, .font-medium, .font-semibold, .text-link):not(.btn) {
       color: var(--vet-link-row);
       font-weight: var(--vet-font-weight-section);
     }

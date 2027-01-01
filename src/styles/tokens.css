@@ -651,7 +651,7 @@
     --vet-button-lead-line: #1b3a68;
     --vet-button-lead-line-hover: #a9ccff;
     --vet-button-lead: linear-gradient(180deg, #3d6cad, #244d8b 55%, #1f447f);
-    --vet-button-lead-hover: linear-gradient(180deg, #4678c3, #3a6db7 55%, #3567b1);
+    --vet-button-lead-hover: linear-gradient(180deg, #4474be, #3a6db7 55%, #3567b1);
     --vet-button-lead-press: #122a4f;
     --vet-button-main-line: #a81624;
     --vet-button-main-line-hover: #5c0811;
@@ -833,7 +833,7 @@
     --vet-button-lead-line: #a9ccff;
     --vet-button-lead-line-hover: #ffffff;
     --vet-button-lead: linear-gradient(180deg, #2c5a9e, #1d427c);
-    --vet-button-lead-hover: linear-gradient(180deg, #4177c7, #3c71c0);
+    --vet-button-lead-hover: linear-gradient(180deg, #3f74c3, #3c71c0);
     --vet-button-lead-press: #12305f;
     --vet-button-main-line: #f08a93;
     --vet-button-main-line-hover: #ffc2c7;

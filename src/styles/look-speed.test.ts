@@ -29,6 +29,12 @@ describe('speed of the look', () => {
     expect(rule![1]).not.toMatch(/--[\w-]+\s*:/)
   })
 
+  it('fades neither the ground nor the line of a button: a list that scrolls under the pointer would paint each one again and again', () => {
+    const rule = /background: var\(--now-ground, var\(--vet-button-ground\)\);([\s\S]*?)\n {4}\}/.exec(css)
+    expect(rule).not.toBeNull()
+    expect(/transition-property:([^;]*);/.exec(rule![1] as string)?.[1]?.split(',').map((name) => name.trim())).toEqual(['color'])
+  })
+
   it('gives a table a solid ground in both themes', () => {
     const grounds = [...css.matchAll(/--vet-glass-row: ([^;]+);/g)].map((match) => match[1])
     expect(grounds).toHaveLength(2)
