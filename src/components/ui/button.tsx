@@ -65,8 +65,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Va
 }
 
 export function Button({ className, variant, size, asChild, type = 'button', loading = false, main = false, disabled, children, ...rest }: ButtonProps) {
-  // `data-danger` lets a theme colour what destroys by its meaning, not by a class.
-  const props = { ...(main ? { 'data-main': '' } : {}), ...(variant === 'danger' || variant === 'destructive' ? { 'data-danger': '' } : {}), ...rest }
+  const props = main ? { ...rest, 'data-main': '' } : rest
   const classes = cn(button({ variant, size }), variant !== 'ghost' && 'hover:no-underline', className)
   if (asChild) {
     return (

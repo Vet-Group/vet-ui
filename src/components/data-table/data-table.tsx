@@ -112,12 +112,6 @@ export interface DataTableProps<T> {
   totalNoun?: string
   /** False for a table that always holds all its rows on one page: no pager at its end. */
   pager?: boolean
-  /**
-   * Draws a row again only when its own data, its tick or its opening changed, for a long table that is read again often. Only
-   * for a table whose cells read nothing but their row: a name of a store that arrives later, or the time, stays as first
-   * drawn until the row changes or `columns` is a new list. `columns` must then be the same list from draw to draw.
-   */
-  steadyRows?: boolean
 }
 
 /** "1–50 trong 1.234" (GD-06.2), with what is counted when the screen says it. */
@@ -226,22 +220,6 @@ function useSameList<I>(list: I[]): I[] {
   if (kept === list || (kept.length === list.length && kept.every((item, at) => item === list[at]))) return kept
   setKept(list)
   return list
-}
-
-/**
- * The rows with each one that says the same as before kept as it was: a list read again is made of new objects, though most
- * of them changed nothing.
- */
-function useSteadyRows<T>(rows: T[], getRowId: (row: T) => string, on: boolean): T[] {
-  const [seen, setSeen] = useState({ given: rows, kept: rows })
-  if (!on || seen.given === rows) return on ? seen.kept : rows
-  const before = new Map(seen.kept.map((row) => [getRowId(row), row]))
-  const kept = rows.map((row) => {
-    const old = before.get(getRowId(row))
-    return old !== undefined && JSON.stringify(old) === JSON.stringify(row) ? old : row
-  })
-  setSeen({ given: rows, kept })
-  return kept
 }
 
 /** The rows a new list shows at once: more than a screen holds. */
@@ -437,18 +415,6 @@ function PlainRow<T>({ row, cells, does, ticked, tickable, open, selectable, hid
 }
 const TableRow = memo(PlainRow) as typeof PlainRow
 
-/** For `steadyRows`: TanStack makes every row anew when one of them changes, so a row is known by its data. */
-const SteadyRow = memo(PlainRow, (before, after) => {
-  const same = (Object.keys(after) as (keyof typeof after)[]).every((key) => key === 'row' || key === 'cells' || before[key] === after[key])
-  return (
-    same &&
-    before.row.original === after.row.original &&
-    before.row.index === after.row.index &&
-    before.cells.length === after.cells.length &&
-    before.cells.every((cell, at) => cell.column.columnDef === after.cells[at]?.column.columnDef)
-  )
-}) as typeof PlainRow
-
 /**
  * Server-paged table (FE-07, UX-12). It renders what it is given and never sorts, filters or slices:
  * TanStack Table runs in manual mode, so `total` is the server's count under permission and store scope.
@@ -487,7 +453,6 @@ export function DataTable<T>(props: DataTableProps<T>) {
     briefPager = false,
     totalNoun,
     pager = true,
-    steadyRows = false,
   } = props
   const phone = useMediaQuery(MOBILE_QUERY)
   const scroller = useRef<HTMLDivElement>(null)
@@ -503,7 +468,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
     [selected],
   )
 
-  const data = useSameList(useSteadyRows(rows, getRowId, steadyRows))
+  const data = useSameList(rows)
   const shownColumns = useSameList(columns)
 
   // TanStack Table hands back one stable table object; the React Compiler skips memoizing this component, which is expected.
@@ -569,9 +534,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const before = useRef({ props, pass: 0 })
   // A draw that React throws away only costs one more draw of the rows.
   const last = before.current.props
-  const pass = steadyRows ? 0 : before.current.pass + (last !== props && last.selected === selected && last.openRow === openRow ? 1 : 0)
+  const pass = before.current.pass + (last !== props && last.selected === selected && last.openRow === openRow ? 1 : 0)
   before.current = { props, pass }
-  const RowPart = steadyRows ? SteadyRow : TableRow
   const loadMore = phone && renderCard && onLoadMore
   const cardTicks = selectable && selectCards
   const footer = loadMore ? (
@@ -733,7 +697,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
         </thead>
         <tbody>
           {drawn.map((row) => (
-            <RowPart
+            <TableRow
               key={row.id}
               row={row}
               cells={row.getVisibleCells()}

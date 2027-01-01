@@ -8,7 +8,7 @@ export const tabBarClass = 'vet-tabs flex gap-1 overflow-x-auto overflow-y-hidde
 /** One tab: muted words, and the one in view red with a red line under it (V5.1 F3); in the look "glass" navy, sunk into the bar. */
 export function tabClass(active: boolean): string {
   return cn(
-    'vet-tab inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium hover:no-underline focus-visible:-outline-offset-3! mobile:min-h-11',
+    'vet-tab inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium hover:no-underline mobile:min-h-11',
     active ? 'vet-tab-on border-accent text-accent hover:text-accent' : 'border-transparent text-secondary hover:text-heading',
   )
 }

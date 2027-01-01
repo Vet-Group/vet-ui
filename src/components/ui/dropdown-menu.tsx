@@ -1,7 +1,6 @@
 import * as DropdownPrimitive from '@radix-ui/react-dropdown-menu'
 import { Check } from 'lucide-react'
 import type { ComponentProps } from 'react'
-import { useClosingLayer } from '../../lib/closing-layer'
 import { cn } from '../../lib/cn'
 
 /**
@@ -17,14 +16,12 @@ export function DropdownMenuContent({
   sideOffset = 6,
   ...props
 }: ComponentProps<typeof DropdownPrimitive.Content>) {
-  const { layerRef } = useClosingLayer()
   return (
     <DropdownPrimitive.Portal>
       <DropdownPrimitive.Content
-        ref={layerRef}
         sideOffset={sideOffset}
         className={cn(
-          'motion-menu z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[220px] origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto overflow-x-hidden rounded-card border border-line bg-surface p-1 text-sm text-heading shadow-pop',
+          'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[220px] origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto overflow-x-hidden rounded-card border border-line bg-surface p-1 text-sm text-heading shadow-pop',
           className,
         )}
         {...props}

@@ -2,8 +2,8 @@ import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { isGlass } from '../../lib/colours'
 import { cn } from '../../lib/cn'
+import { addDays } from '../../lib/format'
 import { Button } from './button'
-import { dayOff, monthGrid, monthOf, monthText, shiftMonth, spokenDay, WEEKDAYS } from './calendar'
 
 /** A range of whole days, `YYYY-MM-DD`; an empty `from` and `to` is no range. */
 export interface DayRange {
@@ -15,8 +15,29 @@ export interface DayRangePreset extends DayRange {
   label: string
 }
 
+const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
+
+const parts = (day: string) => day.split('-').map(Number) as [number, number, number]
+/** `YYYY-MM` of a day, and the month `step` months away from it. */
+const monthOf = (day: string) => day.slice(0, 7)
+function shiftMonth(month: string, step: number): string {
+  const [year, number] = parts(`${month}-01`)
+  return new Date(Date.UTC(year, number - 1 + step, 1)).toISOString().slice(0, 7)
+}
+/** The days of `month` in weeks starting on Monday, `null` before the first day. */
+function monthGrid(month: string): (string | null)[] {
+  const [year, number] = parts(`${month}-01`)
+  const lead = (new Date(Date.UTC(year, number - 1, 1)).getUTCDay() + 6) % 7
+  const length = new Date(Date.UTC(year, number, 0)).getUTCDate()
+  return [...Array<null>(lead).fill(null), ...Array.from({ length }, (_, index) => addDays(`${month}-01`, index))]
+}
 /** How many days a range holds, both ends counted. */
 export const daysIn = (from: string, to: string): number => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1
+const spoken = (day: string) => {
+  const [year, month, date] = parts(day)
+  return `Ngày ${date} tháng ${month} năm ${year}`
+}
+
 /**
  * A range of whole days: presets on the left (a wrapping row of chips on a phone) and one month of days on the right,
  * weeks starting on Monday. A preset applies at once; days picked on the calendar apply with "Áp dụng" (one day picked
@@ -96,7 +117,7 @@ export function DateRangePicker({
               <ChevronLeft className="size-4" aria-hidden />
             </Button>
             <span aria-live="polite" className="font-semibold">
-              {monthText(month)}
+              Tháng {Number(month.slice(5, 7))}/{month.slice(0, 4)}
             </span>
             <Button
               size="icon"
@@ -122,7 +143,7 @@ export function DateRangePicker({
                 <button
                   key={day}
                   type="button"
-                  aria-label={spokenDay(day)}
+                  aria-label={spoken(day)}
                   aria-pressed={edge}
                   aria-current={day === today ? 'date' : undefined}
                   disabled={day > today}
@@ -131,7 +152,7 @@ export function DateRangePicker({
                   className={cn(
                     'h-9 min-w-9 rounded-control tabular-nums mobile:h-10',
                     'disabled:cursor-not-allowed disabled:text-secondary',
-                    dayOff(),
+                    !isGlass() && 'disabled:opacity-40',
                     edge ? 'bg-accent font-semibold text-on-accent' : inside ? 'rounded-none bg-accent-soft text-heading' : 'hover:bg-selected',
                     day === today && !edge && 'font-semibold text-accent-text underline underline-offset-4',
                   )}

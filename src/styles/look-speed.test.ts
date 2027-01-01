@@ -34,4 +34,10 @@ describe('speed of the look', () => {
     expect(grounds).toHaveLength(2)
     for (const ground of grounds) expect(ground).not.toContain('transparent')
   })
+
+  it('gives a bar that stays over the page a solid ground in both themes', () => {
+    const grounds = [...css.matchAll(/--vet-glass-pane: ([^;]+);/g)].map((match) => match[1])
+    expect(grounds).toHaveLength(2)
+    for (const ground of grounds) expect(ground).not.toContain('transparent')
+  })
 })

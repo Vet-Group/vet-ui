@@ -3,7 +3,6 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { matchesText } from '../lib/search-text'
 import { keepOpenWhileSearching, SearchPicker, useSearchText } from './search-picker'
 
 afterEach(cleanup)
@@ -20,7 +19,7 @@ const ITEMS: Item[] = [
 const asked = vi.fn()
 const useItems = (q: string, enabled: boolean) => {
   asked(q, enabled)
-  return { data: ITEMS.filter((item) => matchesText(item.name, q)), loading: false }
+  return { data: ITEMS.filter((item) => item.name.toLowerCase().includes(q.toLowerCase())), loading: false }
 }
 
 function Picker({ initial = null, onChange = vi.fn(), ...rest }: { initial?: string | null; onChange?: (id: string | null) => void; escapeClears?: boolean }) {
@@ -52,10 +51,10 @@ describe('SearchPicker', () => {
   it('searches once the typing stops, picks with the keyboard, and gives the focus to "Đổi" and back', async () => {
     const onChange = vi.fn()
     render(<Picker onChange={onChange} />)
-    await userEvent.type(box(), 'dong')
+    await userEvent.type(box(), 'đồng')
     expect(await screen.findByRole('option', { name: /Đồng hồ/ })).toBeTruthy()
     await vi.waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1))
-    expect(asked.mock.calls.some(([q]) => q === 'do')).toBe(false)
+    expect(asked.mock.calls.some(([q]) => q === 'đồ')).toBe(false)
     await userEvent.keyboard('{ArrowDown}{Enter}')
     expect(onChange).toHaveBeenLastCalledWith('c')
     expect(screen.getByRole('group', { name: 'Hàng' }).textContent).toContain('Đồng hồ mẫu')
@@ -91,7 +90,7 @@ describe('SearchPicker', () => {
     const around = vi.fn((event: KeyboardEvent) => keepOpenWhileSearching(event))
     document.addEventListener('keydown', around, true)
     render(<Picker escapeClears />)
-    await userEvent.type(box(), 'ao')
+    await userEvent.type(box(), 'áo')
     await userEvent.keyboard('{Escape}')
     expect(around.mock.lastCall?.[0].defaultPrevented).toBe(true)
     expect(box().value).toBe('')

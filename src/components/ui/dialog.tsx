@@ -1,7 +1,6 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { useLayoutEffect, useState, type ComponentProps, type ReactNode } from 'react'
-import { useClosingLayer } from '../../lib/closing-layer'
 import { cn } from '../../lib/cn'
 import { useEscapeForOpenList } from '../../lib/open-list'
 
@@ -9,7 +8,7 @@ export const Dialog = DialogPrimitive.Root
 export const DialogTrigger = DialogPrimitive.Trigger
 export const DialogClose = DialogPrimitive.Close
 
-const overlay = 'motion-dim fixed inset-0 z-40 bg-overlay'
+const overlay = 'fixed inset-0 z-40 bg-overlay'
 
 interface ContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
   title: string
@@ -55,17 +54,14 @@ function Opener({ onRead }: { onRead: (element: Element | null) => void }) {
  */
 export function DialogContent({ title, description, placement = 'center', size = 'normal', className, children, onCloseAutoFocus, ...props }: ContentProps) {
   const [opener, setOpener] = useState<Element | null>(null)
-  const { layerRef } = useClosingLayer()
   useEscapeForOpenList()
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={overlay} />
       <DialogPrimitive.Content
-        ref={layerRef}
         {...(description ? {} : { 'aria-describedby': undefined })}
         className={cn(
-          'fixed z-50 flex min-w-0 flex-col overflow-y-auto border border-line bg-surface [--vet-sticky-top:calc(var(--vet-space-1)*15)]',
-          placement === 'right' ? 'motion-sheet' : 'motion-float',
+          'animate-fade-in fixed z-50 flex min-w-0 flex-col overflow-y-auto border border-line bg-surface [--vet-sticky-top:calc(var(--vet-space-1)*15)]',
           placements[placement],
           placement === 'center' && sizes[size],
           className,

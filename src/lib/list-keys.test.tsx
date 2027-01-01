@@ -33,23 +33,22 @@ it('marks nothing until an arrow, then goes round the ends', () => {
 
 it('leaves every key to an input method that composes a word', () => {
   const onPick = vi.fn()
-  render(<List count={3} start={0} onPick={onPick} />)
+  render(<List count={3} onPick={onPick} />)
+  key('ArrowDown')
   for (const composing of [{ isComposing: true }, { keyCode: 229 }]) for (const name of ['ArrowDown', 'Enter', 'Escape']) expect(key(name, composing)).toBe(true)
   expect(at()).toBe('0')
   expect(onPick).not.toHaveBeenCalled()
 })
 
-it('keeps Home and End for the text, and Escape for what is around, unless the list asks for them', () => {
+it('keeps Home and End for the text, and Escape for what is around unless the list uses it', () => {
   const { rerender } = render(<List count={3} onPick={vi.fn()} />)
   expect(key('End')).toBe(true)
   expect(key('Escape')).toBe(true)
-  rerender(<List count={3} onPick={vi.fn()} ends onEscape={() => true} />)
-  expect(key('End')).toBe(false)
-  expect(at()).toBe('2')
+  rerender(<List count={3} onPick={vi.fn()} onEscape={() => true} />)
   expect(key('Escape')).toBe(false)
 })
 
-it('falls back to its start when the list gets shorter than the mark', () => {
+it('marks nothing when the list gets shorter than the mark', () => {
   const { rerender } = render(<List count={3} onPick={vi.fn()} />)
   key('ArrowUp')
   rerender(<List count={1} onPick={vi.fn()} />)

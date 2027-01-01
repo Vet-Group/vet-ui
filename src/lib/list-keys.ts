@@ -5,10 +5,6 @@ export interface ListKeysOptions {
   count: number
   /** Takes the option at `index`: Enter on the marked one. */
   onPick: (index: number) => void
-  /** The option marked before a key moves the mark: the first of a list that opens to choose, none (-1) of one that is always there. */
-  start?: number
-  /** Home and End go to the ends of the list. Without it they stay with the text of the search box. */
-  ends?: boolean
   /** Escape; true when the list used the key, so nothing around it closes. */
   onEscape?: () => boolean
 }
@@ -19,11 +15,10 @@ export interface ListKeysOptions {
  * `listId` and its options `optionId(index)`. A key that belongs to an input method composing a word (Vietnamese Telex,
  * Chinese, Japanese) is left to it.
  */
-export function useListKeys({ count, onPick, start = -1, ends = false, onEscape }: ListKeysOptions) {
+export function useListKeys({ count, onPick, onEscape }: ListKeysOptions) {
   const listId = useId()
-  // null: nobody moved the mark yet.
-  const [marked, setMarked] = useState<number | null>(null)
-  const current = marked !== null && marked < count ? marked : start < count ? start : -1
+  const [marked, setMarked] = useState(-1)
+  const current = marked < count ? marked : -1
   const optionId = (index: number) => `${listId}-${index}`
   const markedId = current >= 0 ? `${listId}-${current}` : undefined
 
@@ -38,7 +33,7 @@ export function useListKeys({ count, onPick, start = -1, ends = false, onEscape 
     if ((key === 'ArrowDown' || key === 'ArrowUp') && count) {
       const step = key === 'ArrowDown' ? 1 : -1
       setMarked(current < 0 ? (step > 0 ? 0 : count - 1) : (current + step + count) % count)
-    } else if (ends && (key === 'Home' || key === 'End') && count) setMarked(key === 'Home' ? 0 : count - 1)
+    }
     // Enter never sends the form around the box, with or without a marked option.
     else if (key === 'Enter') {
       if (current >= 0) onPick(current)
@@ -48,9 +43,8 @@ export function useListKeys({ count, onPick, start = -1, ends = false, onEscape 
 
   return {
     current,
-    mark: setMarked,
-    /** Back to where the mark starts, as when other letters are typed. */
-    reset: () => setMarked(null),
+    /** No option marked, as when other letters are typed. */
+    reset: () => setMarked(-1),
     listId,
     optionId,
     inputProps: {
