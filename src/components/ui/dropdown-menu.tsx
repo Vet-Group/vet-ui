@@ -5,7 +5,7 @@ import { cn } from '../../lib/cn'
 
 /**
  * Dropdown menu of shadcn/ui (`npx shadcn add dropdown-menu`) on the Radix primitive, in the Workspace's tokens:
- * surface with a line border, radius 8px, the selected tone on the highlighted row.
+ * the pane of what opens over the page (`.vet-float`), a pale fill on the highlighted row.
  */
 export const DropdownMenu = DropdownPrimitive.Root
 export const DropdownMenuTrigger = DropdownPrimitive.Trigger
@@ -21,7 +21,7 @@ export function DropdownMenuContent({
       <DropdownPrimitive.Content
         sideOffset={sideOffset}
         className={cn(
-          'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[220px] origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto overflow-x-hidden rounded-card border border-line bg-surface p-1 text-sm text-heading shadow-pop',
+          'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[220px] origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto overflow-x-hidden vet-float p-1.5 text-sm',
           className,
         )}
         {...props}
@@ -31,7 +31,7 @@ export function DropdownMenuContent({
 }
 
 const row =
-  'flex w-full cursor-default select-none items-center gap-2 rounded-md px-2.5 py-1.5 outline-none mobile:min-h-11 hover:no-underline data-[disabled]:opacity-50 data-[highlighted]:bg-selected'
+  'vet-float-row flex w-full cursor-default select-none items-center gap-2 px-2.5 py-1.5 outline-none mobile:min-h-11'
 
 export function DropdownMenuItem({ className, ...props }: ComponentProps<typeof DropdownPrimitive.Item>) {
   return <DropdownPrimitive.Item className={cn(row, className)} {...props} />

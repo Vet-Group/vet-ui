@@ -37,9 +37,9 @@ export function DetailPanel({
   return (
     <aside
       aria-label={title}
-      className="sticky top-4 flex max-h-[calc(100vh-32px)] w-[460px] shrink-0 flex-col self-start overflow-y-auto rounded-card border border-line bg-surface shadow-card"
+      className="sticky top-4 flex max-h-[calc(100vh-32px)] w-[460px] shrink-0 flex-col self-start overflow-y-auto vet-card"
     >
-      <div className="flex items-start gap-3 border-b border-divider px-4 py-3">
+      <div className="flex items-start gap-3 px-4 pt-3 pb-1">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           <h2 className="m-0 font-mono text-md font-semibold">{title}</h2>
           {badges}
@@ -49,7 +49,7 @@ export function DetailPanel({
           title="Đóng"
           aria-label="Đóng"
           onClick={onClose}
-          className="grid size-8 shrink-0 place-items-center rounded-control text-icon hover:bg-divider"
+          className="btn btn-quiet grid size-8 shrink-0 place-items-center p-0 text-icon"
         >
           <X className="size-4" aria-hidden />
         </button>

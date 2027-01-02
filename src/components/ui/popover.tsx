@@ -3,8 +3,8 @@ import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn'
 
 /**
- * Popover of shadcn/ui (`npx shadcn add popover`) on the Radix primitive, in the Workspace's tokens: a surface card with
- * a thin line and the shadow of a pop-up. Radix brings the focus handling, Escape and a click outside to close it.
+ * Popover of shadcn/ui (`npx shadcn add popover`) on the Radix primitive, in the Workspace's tokens: the pane
+ * of what opens over the page (`.vet-float`). Radix brings the focus handling, Escape and a click outside to close it.
  */
 export const Popover = PopoverPrimitive.Root
 export const PopoverTrigger = PopoverPrimitive.Trigger
@@ -17,7 +17,7 @@ export function PopoverContent({ className, align = 'start', sideOffset = 6, ...
         align={align}
         sideOffset={sideOffset}
         collisionPadding={16}
-        className={cn('animate-fade-in z-50 max-h-(--radix-popover-content-available-height) max-w-[calc(100vw-32px)] origin-(--radix-popover-content-transform-origin) overflow-y-auto overflow-x-hidden rounded-card border border-line bg-surface text-heading shadow-pop outline-none', className)}
+        className={cn('vet-float z-50 max-h-(--radix-popover-content-available-height) max-w-[calc(100vw-32px)] origin-(--radix-popover-content-transform-origin) overflow-y-auto overflow-x-hidden outline-none', className)}
         {...props}
       />
     </PopoverPrimitive.Portal>

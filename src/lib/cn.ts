@@ -1,6 +1,5 @@
 import { clsx, type ClassValue } from 'clsx'
 import { extendTailwindMerge } from 'tailwind-merge'
-import { isGlass } from './colours'
 
 /**
  * tailwind-merge with the names theme.css gives the tokens, so `cn('text-heading', 'text-page')` keeps both (a colour
@@ -18,9 +17,6 @@ const mergeWith = (sizes: string[]) =>
     },
   })
 
-const SIZES = ['md', 'page', 'metric', 'input-touch']
-const twMerge = mergeWith(SIZES)
-/* `text-label` is a size too, but told so only in the look "glass": without it the merge stays as it was. */
-const glassMerge = mergeWith(['label', ...SIZES])
+const merge = mergeWith(['label', 'md', 'page', 'metric', 'input-touch'])
 
-export const cn = (...inputs: ClassValue[]): string => (isGlass() ? glassMerge : twMerge)(clsx(inputs))
+export const cn = (...inputs: ClassValue[]): string => merge(clsx(inputs))

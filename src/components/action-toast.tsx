@@ -35,7 +35,7 @@ export function ActionToast({
       {toast ? (
         <div
           key={toast.id}
-          className={cn('animate-fade-in pointer-events-auto flex min-w-0 max-w-[min(520px,100%)] items-center gap-3 rounded-control bg-ink px-3.5 py-2.5 text-sm text-on-ink shadow-pop', toast.next && 'flex-wrap')}
+          className={cn('vet-dark vet-rise pointer-events-auto flex min-w-0 max-w-[min(520px,100%)] items-center gap-3 px-4 py-2.5 text-sm', toast.next && 'flex-wrap')}
         >
           <p className={cn('m-0 min-w-0 flex-1 break-words', toast.next ? 'basis-[240px]' : 'basis-auto')}>{toast.text}</p>
           <span className="flex shrink-0 items-center gap-2">
@@ -49,7 +49,7 @@ export function ActionToast({
               title="Đóng"
               aria-label="Đóng thông báo"
               onClick={onClose}
-              className="grid size-8 shrink-0 place-items-center rounded-control opacity-80 hover:opacity-100 mobile:size-11"
+              className="btn btn-quiet grid size-8 shrink-0 place-items-center p-0 mobile:size-11"
             >
               <X className="size-4" aria-hidden />
             </button>

@@ -22,7 +22,7 @@ const picker = source('ui/date-range-picker.tsx')
 const edge = /edge \? '([^']+)'/.exec(picker)?.[1] ?? ''
 const inside = /inside \? '([^']+)'/.exec(picker)?.[1] ?? ''
 
-const bar = /"(fixed [^"]*bg-ink[^"]*)"/.exec(source('data-table/bulk-bar.tsx'))?.[1] ?? ''
+const bar = /"(fixed [^"]*vet-dark[^"]*)"/.exec(source('data-table/bulk-bar.tsx'))?.[1] ?? ''
 
 const day = (id: string, classes: string, state: string) => `<button id="${id}" type="button" class="h-9 min-w-9 rounded-control tabular-nums ${classes}" ${state}>31</button>`
 /** A button that is a link, as the next step of an order is in its row. */
@@ -58,14 +58,14 @@ beforeAll(async () => {
 afterAll(() => browser?.close(), 60_000)
 
 it('reads the classes out of the components', () => {
-  expect(edge).toContain('bg-accent')
-  expect(inside).toContain('bg-accent-soft')
-  expect(bar).toContain('bg-ink')
+  expect(edge).toContain('btn-lead')
+  expect(inside).toContain('bg-navy-100')
+  expect(bar).toContain('vet-dark')
 })
 
 describe.each([
-  ['light', 'data-look="glass" data-theme="light"'],
-  ['dark', 'data-look="glass" data-theme="dark"'],
+  ['light', 'data-theme="light"'],
+  ['dark', 'data-theme="dark"'],
 ])('words on their ground, %s', (_, look) => {
   it.each(NAMES)('%s: read at 4.5 to 1, also under the pointer', async (name) => {
     const tab = await browser.newPage({ reducedMotion: 'reduce' })

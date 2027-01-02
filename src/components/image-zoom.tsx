@@ -178,7 +178,7 @@ export function ZoomFrame({ url, alt, title, width, height }: { url: string; alt
         title="Bấm để xem lớn"
         style={fitted(size)}
         onClick={() => setOpen(true)}
-        className={cn('relative mx-auto block cursor-zoom-in overflow-hidden rounded-md border border-line p-0 hover:border-line-strong', CHECKER)}
+        className={cn('relative mx-auto block cursor-zoom-in overflow-hidden rounded-md p-0 shadow-card', CHECKER)}
       >
         <img
           src={url}
@@ -233,7 +233,7 @@ export function ZoomThumb({
   const [failed, setFailed] = useState<string | null>(null)
   const [previewFailed, setPreviewFailed] = useState<string | null>(null)
   const src = preview && previewFailed !== preview ? preview : url
-  const box = cn('relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-icon border border-line bg-app', className)
+  const box = cn('relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-icon bg-app shadow-card', className)
   if (!url) {
     return (
       <span title={missing} className={cn(box, 'text-secondary')}>
@@ -249,7 +249,7 @@ export function ZoomThumb({
         aria-label={`Xem lớn: ${alt}`}
         title="Bấm để xem lớn"
         onClick={onOpen ?? (() => setOpen(true))}
-        className={cn(box, 'cursor-zoom-in hover:border-line-strong')}
+        className={cn(box, 'cursor-zoom-in')}
       >
         {failed === url ? (
           <ImageOff className="size-4 text-secondary" aria-hidden />
