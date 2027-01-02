@@ -238,11 +238,16 @@ describe('chart series', () => {
 
 describe('the menu', () => {
   const words: [string, string][] = ['sidebar', 'sidebar-ground', 'sidebar-hover'].flatMap((ground) => ['sidebar-text', 'sidebar-icon', 'sidebar-heading'].map((over): [string, string] => [over, ground]))
-  const marks: [string, string][] = ['sidebar', 'sidebar-ground', 'sidebar-hover'].flatMap((ground): [string, string][] => [['sidebar-focus', ground]])
+  const marks: [string, string][] = ['sidebar', 'sidebar-ground', 'sidebar-hover'].flatMap((ground): [string, string][] => [['sidebar-focus', ground], ['sidebar-mark', ground], ['gold', ground]])
 
-  it.each([['light', LIGHT], ['dark', DARK]])('is read at 4.5:1 and shows the keyboard at 3:1, %s', (_, tokens) => {
+  it.each([['light', LIGHT], ['dark', DARK]])('is read at 4.5:1 and shows its marks and the keyboard at 3:1, %s', (_, tokens) => {
     expect(under(words, 4.5, tokens)).toEqual([])
     expect(under(marks, 3, tokens)).toEqual([])
+  })
+
+  it.each([['light', LIGHT], ['dark', DARK]])('shows the white sign of an area on its colour at 3:1, %s', (_, tokens) => {
+    const tiles = ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'chart-6', 'chart-none'].map((tile): [string, string] => ['on-accent', tile])
+    expect(under(tiles, 3, tokens)).toEqual([])
   })
 
   it('shows the screen in view as the red block with the gold mark, in both themes', () => {
