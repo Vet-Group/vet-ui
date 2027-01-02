@@ -17,6 +17,14 @@ it('keeps the room of the arrow of a select out of reach of a padding utility', 
   expect(rule).toBeGreaterThan(css.indexOf('\n}', css.indexOf('@layer base')))
 })
 
+it('hides the line of a card drawn by hand, but not one that says something', () => {
+  const card = css.slice(css.indexOf('#main .rounded-card.border:not('))
+  const rule = card.slice(0, card.indexOf('\n}'))
+  expect(rule).toContain('&:not(.border-danger, .border-danger-line)')
+  expect(rule).toContain("&:not([class*='border-l-'])")
+  expect(rule).not.toMatch(/border-color:/)
+})
+
 it('draws the bar of a chosen row that is no table row on the row itself', () => {
   expect(selectors).toContain(".vet-row:is([aria-selected='true'], [data-open='true']):not(tr)")
 })

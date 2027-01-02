@@ -279,10 +279,19 @@ select.vet-field:not([multiple], [size]) {
 :root[data-plain] :is(.vet-bar, .vet-foot, .vet-float) {
   backdrop-filter: none;
 }
-/* A card a screen draws by hand (not `.vet-card`): the shadow in place of its line. */
+/*
+ * A card a screen draws by hand (not `.vet-card`): the shadow in place of its line. A line that says something stays: the red of
+ * what failed or is missing, and a left edge with a colour of its own (who wrote a message).
+ */
 #main .rounded-card.border:not(.vet-card, input, select, textarea, label, .border-dashed, [role='combobox']) {
-  border-color: transparent;
   box-shadow: var(--vet-shadow-card);
+  &:not(.border-danger, .border-danger-line) {
+    border-block-color: transparent;
+    border-right-color: transparent;
+    &:not([class*='border-l-']) {
+      border-left-color: transparent;
+    }
+  }
 }
 
 /* What stands in for data while it loads: only a wait of 0.3s or more shows it; the delay stays under reduced motion. */
