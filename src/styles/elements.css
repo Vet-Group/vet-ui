@@ -70,6 +70,14 @@
     --over: var(--vet-pick-hover);
     font-weight: var(--vet-font-weight-medium);
   }
+  /*
+   * A button and a field have no line, so a screen that says something by the colour of one (`border-fg` on a filter that is on,
+   * `border-danger` on a wrong amount) gets the mark of the set for it: here the pale blue, at a field the line at its foot.
+   */
+  .btn:is(.border-fg, .border-ink, .border-heading):not(.btn-lead, .btn-main) {
+    --fill: var(--vet-pick);
+    --over: var(--vet-pick-hover);
+  }
   /* Words or a sign alone, a fill only under the pointer. */
   .btn-quiet {
     --fill: transparent;
@@ -85,7 +93,8 @@
     border: 0;
     border-radius: var(--vet-radius-control);
     background-color: var(--vet-field);
-    box-shadow: var(--vet-shadow-field);
+    /* The line at the foot is drawn here, not in the token: a token takes its colour where it is set, at the root. */
+    box-shadow: var(--vet-shadow-field), inset 0 -1px 0 var(--vet-control-border);
     color: var(--vet-heading);
     &::placeholder {
       color: var(--vet-text-secondary);
@@ -96,7 +105,13 @@
       outline-offset: 0;
       background-color: var(--vet-surface);
     }
-    &[aria-invalid='true'] {
+    &:is(.border-fg, .border-ink, .border-heading) {
+      --vet-control-border: var(--vet-mark);
+    }
+    &.border-warn {
+      --vet-control-border: var(--vet-warning);
+    }
+    &:is([aria-invalid='true'], .border-danger, .border-danger-strong) {
       --vet-control-border: var(--vet-error);
       background-color: var(--vet-field-wrong);
       &:focus-visible {
@@ -614,7 +629,7 @@
       background: var(--over);
       text-decoration: none;
     }
-    .vet-field:hover:not(:focus-visible, :disabled, [readonly], [aria-invalid='true']) {
+    .vet-field:hover:not(:focus-visible, :disabled, [readonly], [aria-invalid='true'], .border-danger, .border-danger-strong) {
       background-color: var(--vet-field-hover);
     }
     .vet-tick:hover:not(:disabled, [aria-checked='true'], [aria-checked='mixed']),

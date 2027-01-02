@@ -20,9 +20,17 @@ it('keeps the room of the arrow of a select out of reach of a padding utility', 
 it('hides the line of a card drawn by hand, but not one that says something', () => {
   const card = css.slice(css.indexOf('#main .rounded-card.border:not('))
   const rule = card.slice(0, card.indexOf('\n}'))
-  expect(rule).toContain('&:not(.border-danger, .border-danger-line)')
+  expect(rule).toContain('&:not(.border-danger, .border-danger-line, [data-selected])')
   expect(rule).toContain("&:not([class*='border-l-'])")
   expect(rule).not.toMatch(/border-color:/)
+})
+
+it('keeps what a screen says by the colour of a line on a button and a field, which have none', () => {
+  const elements = readFileSync(join(import.meta.dirname, 'elements.css'), 'utf8')
+  expect(elements).toContain('.btn:is(.border-fg, .border-ink, .border-heading):not(.btn-lead, .btn-main)')
+  // A token that reads another one has the colour of the root, so the line of a wrong field would never turn red.
+  expect(elements).toContain("box-shadow: var(--vet-shadow-field), inset 0 -1px 0 var(--vet-control-border);")
+  expect(elements).toContain("&:is([aria-invalid='true'], .border-danger, .border-danger-strong)")
 })
 
 it('draws the bar of a chosen row that is no table row on the row itself', () => {

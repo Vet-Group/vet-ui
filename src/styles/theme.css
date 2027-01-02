@@ -281,11 +281,11 @@ select.vet-field:not([multiple], [size]) {
 }
 /*
  * A card a screen draws by hand (not `.vet-card`): the shadow in place of its line. A line that says something stays: the red of
- * what failed or is missing, and a left edge with a colour of its own (who wrote a message).
+ * what failed or is missing, the edge of a chosen card, and a left edge with a colour of its own (who wrote a message).
  */
 #main .rounded-card.border:not(.vet-card, input, select, textarea, label, .border-dashed, [role='combobox']) {
   box-shadow: var(--vet-shadow-card);
-  &:not(.border-danger, .border-danger-line) {
+  &:not(.border-danger, .border-danger-line, [data-selected]) {
     border-block-color: transparent;
     border-right-color: transparent;
     &:not([class*='border-l-']) {
