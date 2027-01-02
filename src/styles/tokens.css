@@ -109,6 +109,7 @@
   --vet-chart-5: #b23f8f;
   --vet-chart-6: #4a3aa7;
   --vet-chart-other: #a9b8cd;
+  --vet-chart-none: #66758e;
   --vet-chart-late: #cf2536;
   --vet-chart-wait: #c77708;
   --vet-chart-good: #12916f;
@@ -119,7 +120,7 @@
   --vet-chart-track: #e4ecf7;
   --vet-chart-grid: #e8eef7;
 
-  /* The menu: three grounds to choose from, the first is the one of the set (elements.css, [data-nav]) */
+  /* The menu: a light ground, dark words, the screen in view as the one red block */
   --vet-sidebar: #f7faff;
   --vet-sidebar-ground: linear-gradient(180deg, #ffffff, #e9f1fc);
   --vet-sidebar-hover: #dde9fa;
@@ -450,6 +451,7 @@
   --vet-chart-5: #d45592;
   --vet-chart-6: #8080ee;
   --vet-chart-other: #6f86a8;
+  --vet-chart-none: #5e7393;
   --vet-chart-late: #ff7a80;
   --vet-chart-wait: #eba73f;
   --vet-chart-good: #3cc79d;
@@ -582,44 +584,6 @@
   --vet-store-11-bg: #3b2414;
   --vet-store-12: #d6d3d1;
   --vet-store-12-bg: #292524;
-}
-
-/*
- * The ground of the menu. The set has one (the values above); these are the two others it was compared with. The attribute
- * goes on <html> or on a box around a menu; the ones not chosen are taken out with the choice.
- */
-[data-nav='blue'] {
-  --vet-sidebar: #3a68a8;
-  --vet-sidebar-ground: linear-gradient(180deg, #4170b1, #335e9c);
-  --vet-sidebar-hover: #2b5491;
-  --vet-sidebar-text: #ffffff;
-  --vet-sidebar-icon: #f2f7ff;
-  --vet-sidebar-heading: #ffffff;
-  --vet-sidebar-mark: #ffffff;
-  --vet-sidebar-focus: #ffffff;
-}
-[data-nav='navy'] {
-  --vet-sidebar: #2b4467;
-  --vet-sidebar-ground: linear-gradient(180deg, #34517a, #263d5e);
-  --vet-sidebar-hover: #46628b;
-  --vet-sidebar-text: #e8effa;
-  --vet-sidebar-icon: #d3deee;
-  --vet-sidebar-heading: #ffffff;
-  --vet-sidebar-mark: #ffffff;
-  --vet-sidebar-focus: #ffffff;
-}
-:root[data-theme='dark'] [data-nav='blue'],
-:root[data-theme='dark'][data-nav='blue'] {
-  --vet-sidebar: #284c80;
-  --vet-sidebar-ground: linear-gradient(180deg, #2e578f, #234473);
-  --vet-sidebar-hover: #375f99;
-  --vet-sidebar-icon: #e6eefb;
-}
-:root[data-theme='dark'] [data-nav='navy'],
-:root[data-theme='dark'][data-nav='navy'] {
-  --vet-sidebar: #0f1d33;
-  --vet-sidebar-ground: linear-gradient(180deg, #14263f, #0d1a2e);
-  --vet-sidebar-hover: #263f63;
 }
 
 /* Phone and upright tablet: 820px and below */

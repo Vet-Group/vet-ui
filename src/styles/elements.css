@@ -51,8 +51,8 @@
     color: var(--vet-on-accent);
     font-weight: var(--vet-font-weight-medium);
   }
-  /* Finishes a step or sends it out. */
-  .btn-main {
+  /* Finishes a step or sends it out. One that adds (its plus, or data-add) only opens something new: it stays the lead. */
+  .btn-main:not([data-add], :has(> .lucide-plus)) {
     --fill: var(--vet-main);
     --over: var(--vet-main-hover);
     --down: var(--vet-main-press);
@@ -537,7 +537,10 @@
   .vet-bar {
     background: var(--vet-bar);
     box-shadow: var(--vet-shadow-card);
-    backdrop-filter: var(--vet-blur);
+    /* Nothing passes under it on a desk, so there is nothing to blur. */
+    @media (max-width: 820px) {
+      backdrop-filter: var(--vet-blur);
+    }
     @media (min-width: 821px) {
       border-radius: var(--vet-radius-frame);
     }

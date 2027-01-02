@@ -393,6 +393,10 @@
 :is([data-hue='6'], [data-series='6']) {
   --hue: var(--vet-chart-6);
 }
+/* An area of no colour of its own. */
+[data-hue='0'] {
+  --hue: var(--vet-chart-none);
+}
 [data-mark=''] {
   display: inline-grid;
   flex: none;
@@ -407,7 +411,8 @@
   margin-right: var(--vet-space-3);
   vertical-align: -6px;
 }
-[role='tab'][data-hue] > svg {
+/* The sign of an area: in a tab, and in the menu. */
+:is([role='tab'], .vet-nav a)[data-hue] > svg {
   box-sizing: content-box;
   padding: var(--vet-space-1);
   border-radius: var(--vet-radius-md);

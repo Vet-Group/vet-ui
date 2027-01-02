@@ -5,7 +5,7 @@ export interface MenuWords {
   brand: string
   group: string
   commons: { label: string; icon: LucideIcon; count?: number }[]
-  areas: { label: string; icon: LucideIcon }[]
+  areas: { label: string; icon: LucideIcon; series: number }[]
   area: string
   screens: { label: string; heading?: string }[]
   foot: string
@@ -19,10 +19,10 @@ export const MENU: MenuWords = {
     { label: 'Công việc', icon: ClipboardList, count: 16 },
   ],
   areas: [
-    { label: 'Bán hàng', icon: ShoppingCart },
-    { label: 'Kho', icon: Boxes },
-    { label: 'Giao hàng', icon: Truck },
-    { label: 'Hỗ trợ', icon: Headset },
+    { label: 'Bán hàng', icon: ShoppingCart, series: 1 },
+    { label: 'Kho', icon: Boxes, series: 2 },
+    { label: 'Giao hàng', icon: Truck, series: 4 },
+    { label: 'Hỗ trợ', icon: Headset, series: 5 },
   ],
   area: 'Bán hàng',
   screens: [{ label: 'Tổng quan' }, { label: 'Đơn hàng' }, { label: 'Khách hàng' }, { label: 'Sản phẩm' }, { label: 'Báo cáo' }],

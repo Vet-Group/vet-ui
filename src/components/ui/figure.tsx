@@ -16,6 +16,7 @@ export function Figure({
   icon: Icon,
   tone,
   to,
+  href,
   className,
 }: {
   label: string
@@ -26,6 +27,8 @@ export function Figure({
   tone?: 'act' | 'miss'
   /** The list behind the number. */
   to?: string
+  /** The same outside the app. */
+  href?: string
   className?: string
 }) {
   const Level = tone ? LEVELS[tone] : null
@@ -44,6 +47,13 @@ export function Figure({
       {hint ? <span className="text-label text-fg">{hint}</span> : null}
     </>
   )
+  if (href) {
+    return (
+      <a href={href} data-tone={tone} className={classes}>
+        {body}
+      </a>
+    )
+  }
   return to ? (
     <Link to={to} data-tone={tone} className={classes}>
       {body}

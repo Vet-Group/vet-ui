@@ -315,24 +315,11 @@ function Charts() {
   )
 }
 
-const NAVS = [
-  ['light', 'Nền sáng, chữ đậm'],
-  ['blue', 'Xanh dịu'],
-  ['navy', 'Navy nhẹ hơn'],
-] as const
-
 function Frames({ theme, onTheme }: { theme: Theme; onTheme: (next: Theme) => void }) {
   return (
     <>
-      <Part name="Thanh bên: ba bản" wide note="Cùng mục, cùng bề rộng, cùng thứ tự. Mục đang mở luôn đỏ.">
-        <div className="flex gap-6 overflow-x-auto pb-4">
-          {NAVS.map(([nav, words]) => (
-            <figure key={nav} data-nav={nav} className="m-0 shrink-0">
-              <figcaption className="pb-2 text-label text-secondary">{words}</figcaption>
-              <Menu at="Đơn hàng" className="static! m-0! flex! h-160!" />
-            </figure>
-          ))}
-        </div>
+      <Part name="Thanh bên" wide note="Nền sáng, chữ đậm. Mục đang mở là khối đỏ duy nhất.">
+        <Menu at="Đơn hàng" className="static! m-0! flex! h-160!" />
       </Part>
       <Part name="Thanh trên và thanh dưới điện thoại" wide>
         <div className="[&_.vet-bar]:static"><Top path={['Bán hàng', 'Đơn hàng']} theme={theme} onTheme={onTheme} /></div>

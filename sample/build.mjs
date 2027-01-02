@@ -59,6 +59,6 @@ const faces = fonts
   : ''
 writeFileSync(
   out,
-  `<!doctype html><html lang="vi" data-look="glass" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bộ element</title><style>${faces}</style><style>${styles[0]}</style><style>${styles[1]}</style></head><body><div id="root"></div><script>${script.replaceAll('</script', '<\\/script')}</script></body></html>`,
+  `<!doctype html><html lang="vi" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bộ element</title><style>${faces}</style><style>${styles[0]}</style><style>${styles[1]}</style></head><body><div id="root"></div><script>${script.replaceAll('</script', '<\\/script')}</script></body></html>`,
 )
 console.log(`${out}: styles ${styles[0].length} bytes`)

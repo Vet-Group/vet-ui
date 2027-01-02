@@ -56,15 +56,16 @@ export function Menu({ at, className, onGo }: { at: string; className?: string; 
       }
     >
       <ul aria-label="Phòng ban" className="m-0 flex w-[84px] shrink-0 list-none flex-col gap-1 overflow-y-auto p-1.5">
-        {MENU.areas.map(({ label, icon: Icon }) => (
+        {MENU.areas.map(({ label, icon: Icon, series }) => (
           <li key={label}>
             <a
               href="#"
               onClick={stop}
               aria-current={label === MENU.area ? 'true' : undefined}
+              data-hue={series}
               className={cn('flex min-h-13 flex-col items-center justify-center gap-1 rounded-control px-1 text-center text-xs text-fg hover:bg-selected hover:no-underline', label === MENU.area && 'bg-selected font-semibold text-heading')}
             >
-              <Icon className={cn('size-5', label === MENU.area ? 'text-heading' : 'text-secondary')} aria-hidden />
+              <Icon className="size-5" aria-hidden />
               {label}
             </a>
           </li>
@@ -94,7 +95,7 @@ export function Menu({ at, className, onGo }: { at: string; className?: string; 
 
 export function Top({ path, theme, onTheme }: { path: string[]; theme: Theme; onTheme: (next: Theme) => void }) {
   return (
-    <TopBar>
+    <TopBar className="mobile:sticky mobile:top-0 mobile:z-20">
       <nav aria-label="Vị trí" className="min-w-0 flex-1">
         <ol className="m-0 flex min-w-0 list-none items-center gap-1.5 p-0 text-sm text-secondary">
           {path.map((word, at) => (

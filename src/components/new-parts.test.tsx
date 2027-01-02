@@ -34,6 +34,11 @@ describe('parts of the set', () => {
     expect(screen.getByText('Đã giao').closest('[data-tone]')).toBeNull()
   })
 
+  it('a number may open a page outside the app', () => {
+    render(<Figure label="Đã trả" value="4" href="https://example.test/paid" />)
+    expect(screen.getByRole('link', { name: /Đã trả/ }).getAttribute('href')).toBe('https://example.test/paid')
+  })
+
   it('a round choice is the input of the browser, named by its words', () => {
     render(<Radio name="a" label="Trả sau" defaultChecked />)
     expect((screen.getByRole('radio', { name: 'Trả sau' }) as HTMLInputElement).checked).toBe(true)

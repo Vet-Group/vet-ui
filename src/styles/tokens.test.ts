@@ -113,15 +113,6 @@ function under(pairs: [string, string][], least: number, tokens: Map<string, str
   })
 }
 
-/** The menu as it is drawn with each of the three grounds it was compared with, in one theme. */
-const menus = (theme: 'light' | 'dark'): [string, Map<string, string>][] => {
-  const tokens = theme === 'light' ? LIGHT : DARK
-  return [
-    ['own', tokens],
-    ...['blue', 'navy'].map((nav): [string, Map<string, string>] => [nav, new Map([...tokens, ...readTokens(block(`\n[data-nav='${nav}']`)), ...(theme === 'dark' ? readTokens(block(`:root[data-theme='dark'][data-nav='${nav}']`)) : [])])]),
-  ]
-}
-
 describe('design tokens', () => {
   const SET: Record<string, string> = {
     'background': '#f5f9ff',
@@ -247,7 +238,7 @@ describe('the menu', () => {
   const words: [string, string][] = ['sidebar', 'sidebar-ground', 'sidebar-hover'].flatMap((ground) => ['sidebar-text', 'sidebar-icon', 'sidebar-heading'].map((over): [string, string] => [over, ground]))
   const marks: [string, string][] = ['sidebar', 'sidebar-ground', 'sidebar-hover'].flatMap((ground): [string, string][] => [['sidebar-focus', ground]])
 
-  it.each((['light', 'dark'] as const).flatMap((theme) => menus(theme).map(([nav, tokens]) => [theme, nav, tokens] as const)))('is read at 4.5:1 and shows the keyboard at 3:1, %s, %s', (_theme, _nav, tokens) => {
+  it.each([['light', LIGHT], ['dark', DARK]])('is read at 4.5:1 and shows the keyboard at 3:1, %s', (_, tokens) => {
     expect(under(words, 4.5, tokens)).toEqual([])
     expect(under(marks, 3, tokens)).toEqual([])
   })

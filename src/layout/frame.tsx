@@ -23,9 +23,12 @@ export function SideMenu({ label, folded = false, head, foot, className, childre
 export const menuEntryClass = (folded = false): string =>
   cn('flex min-h-(--vet-nav-item-h) min-w-0 items-center gap-2.5 rounded-control text-sm text-fg hover:bg-selected hover:no-underline', folded ? 'justify-center' : 'px-3')
 
-/** The bar over the page (`.vet-bar`), the one part of the page that is seen through. */
+/**
+ * The bar over the page (`.vet-bar`). On a desk it leaves with the page; on a phone it stays at the top (`sticky top-0 z-20` of
+ * the shell), and only there the page is seen through it.
+ */
 export function TopBar({ className, ...props }: ComponentProps<'header'>) {
-  return <header className={cn('vet-bar sticky top-(--vet-frame-gap) z-20 flex h-topbar flex-none items-center gap-3 px-5 mobile:h-(--vet-header-h-mobile) mobile:px-3', className)} {...props} />
+  return <header className={cn('vet-bar flex h-topbar flex-none items-center gap-3 px-5 mobile:h-(--vet-header-h-mobile) mobile:px-3', className)} {...props} />
 }
 
 /** The bar at the foot of a phone (`.vet-foot`): up to five places, an icon over its word. */
