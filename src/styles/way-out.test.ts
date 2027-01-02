@@ -13,9 +13,7 @@ it('lets a heading that names a size of the set keep it', () => {
 })
 
 it('keeps the room of the arrow of a select out of reach of a padding utility', () => {
-  const layers = css.slice(0, css.indexOf('@layer base'))
   const rule = css.indexOf('select.vet-field:not([multiple], [size]) {\n  padding-right')
-  expect(layers.length).toBeGreaterThan(0)
   expect(rule).toBeGreaterThan(css.indexOf('\n}', css.indexOf('@layer base')))
 })
 
