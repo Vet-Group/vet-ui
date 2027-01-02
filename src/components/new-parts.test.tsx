@@ -7,7 +7,7 @@ import { setupPlainGlass } from '../lib/plain-glass'
 import { fadeEdges } from '../lib/tray'
 import { Message, Writer } from './message'
 import { Button } from './ui/button'
-import { Card } from './ui/card'
+import { Card, CardContent, CardHeader } from './ui/card'
 import { Figure } from './ui/figure'
 import { Radio } from './ui/radio'
 import { Tooltip } from './ui/tooltip'
@@ -22,7 +22,7 @@ afterEach(() => {
 
 describe('parts of the set', () => {
   it('a card is a pane with its title', () => {
-    render(<Card title="Đơn mới" actions={<Button>Xem</Button>}>Nội dung</Card>)
+    render(<Card><CardHeader title="Đơn mới" aside={<Button>Xem</Button>} /><CardContent>Nội dung</CardContent></Card>)
     expect(screen.getByRole('heading', { name: 'Đơn mới' }).closest('.vet-card')).toBeTruthy()
   })
 

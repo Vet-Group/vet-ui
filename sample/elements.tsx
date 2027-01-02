@@ -1,7 +1,7 @@
 import { AlertTriangle, Bell, CalendarDays, CheckCircle2, Clock, Download, MoreHorizontal, Package, Paperclip, Pencil, Plus, Search, Send, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import {
-  ActionToast, Badge, Button, Card, ChartLegend, Checkbox, chipClass, ColumnChart, Combobox, DateRangePicker, DataTable, Dialog, DialogBody, DialogContent, DialogFooter, DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  ActionToast, Badge, Button, Card, CardContent, CardHeader, ChartLegend, Checkbox, chipClass, ColumnChart, Combobox, DateRangePicker, DataTable, Dialog, DialogBody, DialogContent, DialogFooter, DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger, EmptyState, ErrorNotice, Field, FieldRow, Figure, FilterTags, Input, Kbd, Kind, Message, Notice, Option, Popover, PopoverContent, PopoverTrigger, Radio, RankedBars, SearchBox, Select, Skeleton,
   StackedBar, SuccessToast, Switch, TablePager, Tabs, Textarea, Tooltip, Tray, Writer, type Tone,
 } from '../src'
@@ -18,9 +18,12 @@ const FORCED = [
 
 function Part({ name, note, wide = false, children }: { name: string; note?: string; wide?: boolean; children: ReactNode }) {
   return (
-    <Card title={name} className={wide ? 'col-span-full' : undefined} data-part={name}>
+    <Card className={wide ? 'col-span-full' : undefined} data-part={name}>
+      <CardHeader title={name} />
+      <CardContent>
       {note ? <p className="m-0 mb-3 max-w-prose text-sm text-secondary">{note}</p> : null}
       <div className="flex min-w-0 flex-col gap-4">{children}</div>
+      </CardContent>
     </Card>
   )
 }
