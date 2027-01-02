@@ -473,6 +473,10 @@
       background: var(--vet-surface);
     }
   }
+  /* A button or a chip in it, as pale as the box by day, is white there; by night it is lighter than the box as it is. */
+  :root:not([data-theme='dark']) .vet-inset {
+    --vet-fill: var(--vet-surface);
+  }
   /* The frame of a picture: a hair at its edge, as a white product on a white ground has none. */
   .vet-picture {
     border-radius: var(--vet-radius-control);

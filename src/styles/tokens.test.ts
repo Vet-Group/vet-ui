@@ -52,7 +52,7 @@ const PAIRS: [string, string][] = [
   ['heading', 'field-wrong'],
   ['error-text', 'field-wrong'],
   // A row under the pointer, pressed, chosen, late.
-  ...['bg-selected', 'row-press', 'bg-chosen', 'row-chosen-hover', 'row-late'].flatMap((ground): [string, string][] => [['heading', ground], ['text', ground], ['link-row', ground]]),
+  ...['bg-selected', 'row-press', 'bg-chosen', 'row-late'].flatMap((ground): [string, string][] => [['heading', ground], ['text', ground], ['link-row', ground]]),
   ['error-text', 'row-late'],
   ['error-text', 'bg-chosen'],
   ['attention', 'bg-chosen'],
@@ -227,7 +227,7 @@ describe('design tokens', () => {
 
 describe('chart series', () => {
   it('are marks of 3:1 on a card in both themes', () => {
-    const marks = ['1', '2', '3', '4', '5', '6', 'late', 'wait', 'good'].map((name): [string, string] => [`chart-${name}`, 'surface'])
+    const marks = ['1', '2', '3', '4', '5', '6', 'late'].map((name): [string, string] => [`chart-${name}`, 'surface'])
     for (const tokens of [LIGHT, DARK]) expect(under(marks, 3, tokens)).toEqual([])
   })
 

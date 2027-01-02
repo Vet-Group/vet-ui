@@ -830,6 +830,15 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
     min-height: var(--vet-control-height-touch);
     min-width: var(--vet-control-height-touch);
   }
+  /* Words to press inside a line keep the line; the press reaches 12px past them on each side. */
+  :is(#main, [role='dialog']) button[data-inline] {
+    position: relative;
+  }
+  :is(#main, [role='dialog']) button[data-inline]::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--vet-space-3)) calc(-1 * var(--vet-space-2));
+  }
   /* A tray round such buttons is as tall as they are and its own edge. */
   :is(#main, [role='dialog']) [class~='mobile:h-11']:has(> button) {
     height: auto;

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { Card, CardContent, CardHeader } from './card'
 import { Press } from './press'
 import { Table } from './table'
@@ -36,4 +36,16 @@ it('a card has its title as a heading, and an empty line is a sentence', () => {
   expect(screen.getByRole('region', { name: 'thẻ' }).className).toContain('vet-card')
   expect(screen.getByRole('heading', { level: 2, name: 'Tồn' })).toBeTruthy()
   expect(screen.getByText('Chưa có gì.').tagName).toBe('P')
+})
+
+describe('Press inline', () => {
+  it('is marked, so that a phone keeps the line of text as it is', () => {
+    render(
+      <p>
+        Not loaded. <Press inline>Again</Press> <Press>Row</Press>
+      </p>,
+    )
+    expect(screen.getByRole('button', { name: 'Again' }).hasAttribute('data-inline')).toBe(true)
+    expect(screen.getByRole('button', { name: 'Row' }).hasAttribute('data-inline')).toBe(false)
+  })
 })
