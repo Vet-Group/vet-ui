@@ -461,6 +461,11 @@
 
   /* ── What opens over the page ────────────────────────────────────────────────────────────────────────── */
   /* The blur is written out at each of the three: Safari 18 leaves out a blur given by a token (WebKit bug 289149). */
+  /* A flat box inside a card or a dialog: a pale ground, no line and no shadow of its own. */
+  .vet-inset {
+    border-radius: var(--vet-radius-control);
+    background: var(--vet-bg-app);
+  }
   .vet-float {
     border-radius: var(--vet-radius-card);
     background: var(--vet-float);

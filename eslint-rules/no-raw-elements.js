@@ -12,7 +12,7 @@ const PARTS = {
 	textarea: "Textarea",
 	table: "DataTable, CompactTable, or Table for cells laid out by the screen",
 };
-const LOOKS = new Set(["tabClass", "chipClass", "trayItemClass", "bottomEntryClass", "menuEntryClass", "optionClass", "controlClass", "buttonClass"]);
+const LOOKS = new Set(["tabClass", "tabBarClass", "chipClass", "trayItemClass", "bottomEntryClass", "menuEntryClass", "optionClass", "controlClass", "buttonClass"]);
 const ROLES = { tab: "Tabs", tablist: "Tabs", dialog: "Dialog", alertdialog: "Dialog" };
 // A card drawn by hand: `rounded-card` with a line of its own, in one class string.
 const CARD = /(?=.*(?<![\w:-])rounded-card(?![\w-]))(?=.*(?<![\w:-])border(?![\w-]))/s;
@@ -52,7 +52,7 @@ export const noRawElements = {
 		messages: {
 			raw: "<{{name}}> drawn by hand. Use {{part}} of @vet/ui.",
 			role: 'role="{{name}}" on a plain element. Use {{part}} of @vet/ui.',
-			card: "A card drawn by hand (rounded-card with a line). Use Card of @vet/ui, or the class vet-card where the element matters.",
+			card: "A card drawn by hand (rounded-card with a line). Use Card of @vet/ui or the class vet-card, vet-inset for a flat box inside a card or a dialog, vet-float for what opens over the page.",
 		},
 	},
 	create(context) {

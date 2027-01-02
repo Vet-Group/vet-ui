@@ -10,13 +10,13 @@ const mergeWith = (sizes: string[]) =>
     extend: {
       theme: {
         text: sizes,
-        radius: ['icon', 'control', 'card', 'dialog', 'pill'],
+        radius: ['mark', 'icon', 'control', 'card', 'dialog', 'pill'],
         shadow: ['dropdown', 'modal', 'card', 'raised', 'pop', 'sheet', 'sheet-bottom'],
         spacing: ['control', 'control-touch', 'row', 'table-header', 'topbar', 'sidebar', 'sidebar-collapsed', 'page'],
       },
     },
   })
 
-const merge = mergeWith(['label', 'md', 'page', 'metric', 'input-touch'])
+const merge = mergeWith(['label', 'md', 'page', 'metric', 'clock', 'input-touch'])
 
 export const cn = (...inputs: ClassValue[]): string => merge(clsx(inputs))

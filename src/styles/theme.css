@@ -134,6 +134,7 @@
   --text-xl: var(--vet-font-size-xl);
   --text-page: var(--vet-font-size-page);
   --text-metric: var(--vet-font-size-metric);
+  --text-clock: var(--vet-font-size-clock);
   --text-input-touch: var(--vet-font-size-input-touch);
 
   /* Spacing: Tailwind's 4px step is the set's (p-1 = space-1 = 4px … p-12 = space-12 = 48px); the layout sizes of the
@@ -151,6 +152,7 @@
   --spacing-page: var(--vet-page-padding);
 
   --radius: var(--vet-radius-sm);
+  --radius-mark: var(--vet-radius-mark);
   --radius-sm: var(--vet-radius-sm);
   --radius-md: var(--vet-radius-md);
   --radius-icon: var(--vet-radius-icon);
