@@ -109,7 +109,7 @@ describe('ZoomFrame', () => {
     expect(screen.getByRole('dialog')).toBeTruthy()
     // Radix starts listening for a press outside on the turn after the dialog opens.
     await act(() => new Promise((resolve) => setTimeout(resolve, 10)))
-    await user.click(document.querySelector('.bg-overlay') as Element)
+    await user.click(document.querySelector('.vet-veil') as Element)
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 })

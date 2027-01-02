@@ -17,7 +17,6 @@ import { Checkbox } from '../ui/checkbox'
 import { Select } from '../ui/field'
 import { NoMatch } from '../empty-state'
 import { Skeleton } from '../ui/skeleton'
-import { isGlass } from '../../lib/colours'
 import { cn } from '../../lib/cn'
 import type { Density } from '../../lib/density'
 import { formatNumber } from '../../lib/format'
@@ -45,7 +44,7 @@ declare module '@tanstack/react-table' {
 }
 
 /** The look of the button that opens a row, for the table's first cell and for a column that draws it itself. */
-export const OPEN_ROW_CLASS = 'text-left text-sm font-medium text-info no-underline hover:text-info hover:underline'
+export const OPEN_ROW_CLASS = 'text-left text-sm font-semibold text-(--vet-link-row) no-underline hover:underline'
 
 export interface DataTableProps<T> {
   /** Name of the table for assistive technology, e.g. "Đơn hàng". */
@@ -85,6 +84,8 @@ export interface DataTableProps<T> {
   rowHref?: (name: string) => string
   /** The whole row opens its record (click, or Enter on the focused row); its checkbox, links and buttons keep their own. */
   openOnRowClick?: boolean
+  /** The row is late: its ground says so, beside the words of its tag. */
+  isLate?: (row: T) => boolean
   /** Classes of a row's `<tr>` drawn from its data, after the table's own, e.g. a mark at its start. */
   rowClassName?: (row: T) => string | undefined
   /** On a phone rows are cards (UX-08), drawn by the screen; without it each row is a card of its cells (`table-frame.ts`). */
@@ -185,7 +186,7 @@ export function TablePager({
 const cardClass = (open: boolean): string =>
   cn(
     'block min-h-11 w-full bg-transparent px-3.5 py-3 text-left text-heading no-underline hover:bg-selected hover:text-heading hover:no-underline',
-    open && 'bg-chosen shadow-[inset_3px_0_0_var(--vet-accent)]',
+    open && 'bg-chosen shadow-[inset_3px_0_0_var(--vet-mark)]',
   )
 
 /** A click on a control inside a row (its checkbox, a link, a button) is that control's, not the row's. */
@@ -212,7 +213,7 @@ export function nextSort(current: string | undefined, id: string): string {
 }
 
 // The start of a column that stays put: its cell has a background so the columns scrolling under it do not show through.
-const stays = 'sticky left-0 z-[2] shadow-[inset_-1px_0_0_var(--color-divider)]'
+const stays = 'sticky left-0 z-[2] bg-inherit'
 
 /** The list as it was first given, while a new one holds the very same things: a screen may make its list anew each time. */
 function useSameList<I>(list: I[]): I[] {
@@ -299,11 +300,12 @@ interface TableRowProps<T> {
   rowOpens: boolean
   linked: boolean
   rowPadding: string
+  late: boolean
   className?: string
 }
 
 /** A part of its own, so that a tick on one of 100 rows leaves 99 alone. */
-function PlainRow<T>({ row, cells, does, ticked, tickable, open, selectable, hideUnselectable, opens, rowOpens, linked, rowPadding, className }: TableRowProps<T>) {
+function PlainRow<T>({ row, cells, does, ticked, tickable, open, selectable, hideUnselectable, opens, rowOpens, linked, rowPadding, late, className }: TableRowProps<T>) {
   // The compiler would keep the cells of a row that is drawn again for another `pass`.
   'use no memo'
   const shiftHeld = useRef(false)
@@ -311,6 +313,7 @@ function PlainRow<T>({ row, cells, does, ticked, tickable, open, selectable, hid
     <tr
       aria-selected={ticked || undefined}
       data-open={open ? 'true' : undefined}
+      data-late={late ? '' : undefined}
       tabIndex={rowOpens ? 0 : undefined}
       onClick={
         rowOpens
@@ -346,13 +349,9 @@ function PlainRow<T>({ row, cells, does, ticked, tickable, open, selectable, hid
           : undefined
       }
       className={cn(
-        'group/row border-b border-divider last:border-b-0',
-        // The order just seen: the row's tone with the accent bar at its start, as is the row the keyboard is on.
-        open ? 'bg-chosen [&>td:first-child]:shadow-[inset_3px_0_0_var(--vet-accent)]' : 'hover:bg-selected',
-        rowOpens &&
-          'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring focus-visible:bg-selected focus-visible:[&>td:first-child]:shadow-[inset_3px_0_0_var(--vet-accent)]',
-        // A ticked row is pink, so the choice is still seen when the table is scrolled sideways.
-        ticked && 'bg-accent-soft hover:bg-accent-soft',
+        // Chosen, open and pointed at are said by attributes; the ground of each is in theme.css (`.vet-row`).
+        'vet-row group/row border-b border-divider last:border-b-0',
+        rowOpens && 'cursor-pointer focus-visible:-outline-offset-2',
         className,
       )}
     >
@@ -393,7 +392,7 @@ function PlainRow<T>({ row, cells, does, ticked, tickable, open, selectable, hid
             // A cell of no width of its own in a table as wide as its box takes what is left, and no more.
             cell.column.columnDef.meta?.grow && 'w-full max-w-0',
             cell.column.columnDef.meta?.sticky &&
-              cn(stays, 'bg-surface group-hover/row:bg-selected group-focus-visible/row:bg-selected group-data-[open=true]/row:bg-chosen'),
+              stays,
           )}
         >
           {index === 0 && opens && !cell.column.columnDef.meta?.selfOpens ? (
@@ -441,6 +440,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
     onOpenRow,
     rowHref,
     openOnRowClick = false,
+    isLate,
     rowClassName,
     renderCard,
     selectCards = false,
@@ -496,7 +496,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
   // GD-03.5: 56, 48 or 40px at least (the height of a cell is its least).
   const rowPadding = density === 'compact' ? 'h-10 py-1' : density === 'roomy' ? 'h-14 py-2' : 'h-row py-2'
   // A collapsed border does not travel with a sticky cell, so the line under the header is drawn on the cell.
-  const headStays = maxHeight ? 'sticky top-0 z-[1] bg-selected shadow-[inset_0_-1px_0_var(--color-line)]' : ''
+  const headStays = maxHeight ? 'sticky top-0 z-[1] bg-inherit' : ''
   const rowOpens = openOnRowClick && Boolean(onOpenRow)
   const headerGroups = table.getHeaderGroups()
   // Under a heading over several columns (`columns` of a ColumnDef), a column outside any group spans every header row
@@ -580,7 +580,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
     </div>
   ) : shown.length === 0 ? (
     empty ? (
-      <div className={cn('flex flex-col items-center gap-3 px-4 py-10 text-center text-sm', !isGlass() && 'text-secondary')}>
+      <div className={cn('flex flex-col items-center gap-3 px-4 py-10 text-center text-sm')}>
         <div>{empty}</div>
         {onClearFilters ? <Button onClick={onClearFilters}>Xoá lọc</Button> : null}
       </div>
@@ -629,7 +629,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
       <table aria-label={label} className="w-full border-collapse text-left" style={{ fontSize: 'var(--vet-text-table)' }}>
         <thead>
           {headerGroups.map((group, level) => (
-            <tr key={group.id} className="border-b border-line bg-selected">
+            <tr key={group.id} className="border-b border-line bg-(--vet-sunken)">
               {selectable && level === 0 ? (
                 <th scope="col" rowSpan={headerGroups.length} className={cn('h-table-header w-12 px-3 py-0', headStays)}>
                   {hideUnselectable && !shown.some((row) => row.getCanSelect()) ? (
@@ -661,14 +661,14 @@ export function DataTable<T>(props: DataTableProps<T>) {
                     rowSpan={rowSpan}
                     aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
                     className={cn(
-                      'h-table-header whitespace-nowrap py-0 text-label font-semibold text-heading',
+                      'h-table-header whitespace-nowrap py-0 text-label font-semibold text-secondary',
                       header.column.columnDef.meta?.tight ? 'px-2' : 'px-3',
                       header.column.columnDef.meta?.grow && 'w-full',
                       // A group's heading sits centred over its columns, with a line under it.
                       !leaf && 'border-b border-line text-center',
                       rowSpan && 'align-bottom',
                       headStays,
-                      header.column.columnDef.meta?.sticky && cn(stays, 'bg-selected'),
+                      header.column.columnDef.meta?.sticky && stays,
                     )}
                   >
                     {header.isPlaceholder && !leaf ? null : sortable ? (
@@ -712,6 +712,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
               rowOpens={rowOpens}
               linked={Boolean(rowHref)}
               rowPadding={rowPadding}
+              late={isLate?.(row.original) ?? false}
               className={rowClassName?.(row.original)}
             />
           ))}
@@ -722,7 +723,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
   )
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-card border border-line bg-surface" aria-label={`Bảng ${label}`}>
+    <section className="min-w-0 vet-card overflow-hidden" aria-label={`Bảng ${label}`}>
       {body}
       {pager ? <div className="border-t border-divider">{footer}</div> : null}
     </section>

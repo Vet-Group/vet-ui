@@ -1,6 +1,5 @@
 /*
- * The look "glass" and the series colours that go with it. Everything here waits for <html data-look="glass">: set the
- * attribute before the first render (index.html, as data-theme); without it the shared parts are drawn as before.
+ * The series colours and the marks an app gives to names.
  *
  * The library knows six neutral series (the chart tokens; red and orange keep their meaning and are not among them).
  * Which series a title, a path or a name has is the app's to say, in one call: `setupLook`.
@@ -8,7 +7,8 @@
 import type { LucideIcon } from 'lucide-react'
 import { watchPageMarks } from './page-marks'
 
-export const isGlass = (): boolean => typeof document !== 'undefined' && document.documentElement.dataset.look === 'glass'
+/** There is one look, so this is always so: it stays until the screens that ask have been changed. */
+export const isGlass = (): boolean => true
 
 /** The kind of step a status tag says. */
 export type Step = 'new' | 'doing' | 'wait' | 'off'

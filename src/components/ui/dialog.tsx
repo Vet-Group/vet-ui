@@ -8,7 +8,7 @@ export const Dialog = DialogPrimitive.Root
 export const DialogTrigger = DialogPrimitive.Trigger
 export const DialogClose = DialogPrimitive.Close
 
-const overlay = 'fixed inset-0 z-40 bg-overlay'
+const overlay = 'vet-veil fixed inset-0 z-40'
 
 interface ContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
   title: string
@@ -30,10 +30,10 @@ const sizes = {
 
 const placements = {
   center:
-    'left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-dialog shadow-modal mobile:inset-x-0 mobile:top-auto mobile:bottom-0 mobile:max-h-[92dvh] mobile:w-full mobile:translate-x-0 mobile:translate-y-0 mobile:rounded-b-none mobile:pb-[env(safe-area-inset-bottom)]',
-  right: 'right-0 top-0 h-full w-[min(440px,100vw)] shadow-sheet',
+    'left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2  mobile:inset-x-0 mobile:top-auto mobile:bottom-0 mobile:max-h-[92dvh] mobile:w-full mobile:translate-x-0 mobile:translate-y-0 mobile:pb-[env(safe-area-inset-bottom)]',
+  right: 'right-0 top-0 h-full w-[min(440px,100vw)]',
   bottom:
-    'inset-x-0 bottom-0 max-h-[82dvh] rounded-t-lg px-3 pb-[calc(16px+env(safe-area-inset-bottom))] pt-2 shadow-sheet-bottom',
+    'inset-x-0 bottom-0 max-h-[82dvh] px-3 pb-[calc(16px+env(safe-area-inset-bottom))] pt-2',
 } as const
 
 /**
@@ -60,8 +60,9 @@ export function DialogContent({ title, description, placement = 'center', size =
       <DialogPrimitive.Overlay className={overlay} />
       <DialogPrimitive.Content
         {...(description ? {} : { 'aria-describedby': undefined })}
+        data-place={placement}
         className={cn(
-          'animate-fade-in fixed z-50 flex min-w-0 flex-col overflow-y-auto border border-line bg-surface [--vet-sticky-top:calc(var(--vet-space-1)*15)]',
+          'vet-dialog fixed z-50 flex min-w-0 flex-col overflow-y-auto [--vet-sticky-top:calc(var(--vet-space-1)*15)]',
           placements[placement],
           placement === 'center' && sizes[size],
           className,
@@ -76,8 +77,8 @@ export function DialogContent({ title, description, placement = 'center', size =
         {...props}
       >
         <Opener onRead={setOpener} />
-        {placement === 'bottom' ? <div className="mx-auto mb-2.5 mt-1 h-1 w-9 rounded-pill bg-line" aria-hidden /> : null}
-        <div className="sticky top-0 z-10 flex items-start gap-3 border-b border-divider bg-surface px-4 py-4">
+        {placement === 'bottom' ? <div className="mx-auto mb-2.5 mt-1 h-1 w-9 rounded-pill bg-line-strong" aria-hidden /> : null}
+        <div className="sticky top-0 z-10 flex items-start gap-3 bg-surface px-5 pt-4 pb-3">
           <div className="min-w-0 flex-1">
             <DialogPrimitive.Title className="m-0 text-lg font-semibold leading-snug">{title}</DialogPrimitive.Title>
             {description ? (
@@ -89,7 +90,7 @@ export function DialogContent({ title, description, placement = 'center', size =
           <DialogPrimitive.Close
             title="Đóng"
             aria-label="Đóng"
-            className="-mr-1.5 -mt-1 grid size-8 mobile:size-11 shrink-0 place-items-center rounded-control text-icon hover:bg-selected hover:text-heading"
+            className="btn btn-quiet -mr-1.5 -mt-1 grid size-8 shrink-0 place-items-center p-0 text-icon mobile:size-11"
           >
             <X className="size-4" aria-hidden />
           </DialogPrimitive.Close>
@@ -102,7 +103,7 @@ export function DialogContent({ title, description, placement = 'center', size =
 
 /** The scrolling content of a dialog, between its head and its buttons. */
 export function DialogBody({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn('flex min-w-0 flex-col gap-3.5 px-4 py-4 text-sm', className)}>{children}</div>
+  return <div className={cn('flex min-w-0 flex-col gap-3.5 px-5 pt-1 pb-5 text-sm', className)}>{children}</div>
 }
 
 /** The buttons of a dialog, the main one last, kept in view at the bottom while the content scrolls. */
@@ -110,7 +111,7 @@ export function DialogFooter({ className, children }: { className?: string; chil
   return (
     <div
       className={cn(
-        'sticky bottom-0 mt-auto flex flex-wrap items-center justify-end gap-2 border-t border-divider bg-surface px-4 py-3',
+        'sticky bottom-0 mt-auto flex flex-wrap items-center justify-end gap-2 bg-surface px-5 py-4',
         className,
       )}
     >

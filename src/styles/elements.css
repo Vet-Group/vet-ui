@@ -1,0 +1,742 @@
+/*
+ * The element set: one place per element. A component of this package gives the class; a screen uses the component and never
+ * draws the element again. Every value is a token (tokens.css).
+ *
+ * Three rules hold everywhere:
+ *   - no line round a part: its fill, the light on its upper edge (in the shadow tokens) and a soft shadow set it apart.
+ *     Two exceptions, needed to be seen at 3:1: the foot of a field, and the ring of an empty tick box or radio.
+ *   - only `transform` and `opacity` move, in the time tokens; a fill changes at once. A list that scrolls under the pointer
+ *     repaints nothing twice, and nothing moves at rest.
+ *   - blur only on the bar over the page, the bar at the foot of a phone and the one thing open over the page (`.vet-float`).
+ *
+ * Hover lives in `(hover: hover)`: a finger leaves the pointer where it tapped, and nothing may look pointed at after that.
+ */
+@layer components {
+  /* ── Buttons ─────────────────────────────────────────────────────────────────────────────────────────── */
+  .btn {
+    --fill: var(--vet-fill);
+    --over: var(--vet-fill-hover);
+    --down: var(--vet-fill-press);
+    border-radius: var(--vet-radius-pill);
+    background: var(--fill);
+    box-shadow: var(--vet-shadow-button);
+    color: var(--vet-heading);
+    font-weight: var(--vet-font-weight-control);
+    text-decoration: none;
+    transition: transform var(--vet-transition-fast) var(--vet-ease);
+    &:active {
+      background: var(--down);
+      transform: scale(0.975);
+    }
+    &:is(:disabled, [aria-disabled='true']):not([aria-busy='true']) {
+      background: var(--vet-off);
+      box-shadow: none;
+      color: var(--vet-off-text);
+      cursor: not-allowed;
+      transform: none;
+    }
+    &[aria-busy='true'] {
+      background: var(--down);
+      cursor: progress;
+      transform: none;
+    }
+  }
+  /* Leads its part of the screen: opens, adds, searches, saves what can be changed again. */
+  .btn-lead,
+  .btn-main {
+    --fill: var(--vet-lead);
+    --over: var(--vet-lead-hover);
+    --down: var(--vet-lead-press);
+    box-shadow: var(--vet-shadow-lead);
+    color: var(--vet-on-accent);
+    font-weight: var(--vet-font-weight-medium);
+  }
+  /* Finishes a step or sends it out. */
+  .btn-main {
+    --fill: var(--vet-main);
+    --over: var(--vet-main-hover);
+    --down: var(--vet-main-press);
+    box-shadow: var(--vet-shadow-main);
+  }
+  .btn-remove {
+    --fill: var(--vet-remove);
+    --over: var(--vet-remove-hover);
+    --down: var(--vet-remove-press);
+    color: var(--vet-remove-text);
+  }
+  /* The chosen one of a few that toggle. */
+  .btn-pick {
+    --fill: var(--vet-pick);
+    --over: var(--vet-pick-hover);
+    font-weight: var(--vet-font-weight-medium);
+  }
+  /* Words or a sign alone, a fill only under the pointer. */
+  .btn-quiet {
+    --fill: transparent;
+    box-shadow: none;
+    color: var(--vet-link);
+    &:is(:disabled, [aria-disabled='true']):not([aria-busy='true']) {
+      background: none;
+    }
+  }
+
+  /* ── Fields ──────────────────────────────────────────────────────────────────────────────────────────── */
+  .vet-field {
+    border: 0;
+    border-radius: var(--vet-radius-control);
+    background-color: var(--vet-field);
+    box-shadow: var(--vet-shadow-field);
+    color: var(--vet-heading);
+    &::placeholder {
+      color: var(--vet-text-secondary);
+      opacity: 1;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--vet-focus);
+      outline-offset: 0;
+      background-color: var(--vet-surface);
+    }
+    &[aria-invalid='true'] {
+      --vet-control-border: var(--vet-error);
+      background-color: var(--vet-field-wrong);
+      &:focus-visible {
+        outline-color: var(--vet-error);
+      }
+    }
+    &[readonly] {
+      background-color: transparent;
+      box-shadow: none;
+    }
+    &:disabled {
+      background-color: var(--vet-off);
+      box-shadow: none;
+      color: var(--vet-off-text);
+      cursor: not-allowed;
+      opacity: 1;
+    }
+  }
+  select.vet-field:not([multiple], [size]) {
+    padding-right: calc(var(--vet-space-8) + var(--vet-space-1));
+    background-image: var(--vet-chevron);
+    background-repeat: no-repeat;
+    background-position: right var(--vet-space-3) center;
+    appearance: none;
+  }
+
+  /* A tick box and a round choice: the shared one (a button) and the browser's own look the same. */
+  .vet-tick,
+  input:is([type='checkbox'], [type='radio']):not(.sr-only) {
+    flex: none;
+    width: var(--vet-space-5);
+    height: var(--vet-space-5);
+    border: 0;
+    border-radius: var(--vet-radius-sm);
+    background: var(--vet-surface) center / 100% no-repeat;
+    box-shadow: inset 0 0 0 1.5px var(--vet-control-border);
+    color: var(--vet-surface);
+    appearance: none;
+    &:is(:checked, :indeterminate[type='checkbox'], [aria-checked='true'], [aria-checked='mixed']) {
+      background-color: var(--vet-mark);
+      box-shadow: none;
+    }
+    &:is(:disabled) {
+      background-color: var(--vet-off);
+      box-shadow: inset 0 0 0 1.5px var(--vet-border-strong);
+      cursor: not-allowed;
+    }
+  }
+  input[type='checkbox']:not(.sr-only):checked {
+    background-image: var(--vet-tick);
+  }
+  input[type='checkbox']:not(.sr-only):indeterminate {
+    background-image: var(--vet-tick-some);
+  }
+  input[type='radio']:not(.sr-only) {
+    border-radius: var(--vet-radius-pill);
+    &:checked {
+      background-image: radial-gradient(var(--vet-surface) 30%, transparent 36%);
+    }
+  }
+
+  .vet-switch {
+    position: relative;
+    flex: none;
+    width: calc(var(--vet-space-5) * 2);
+    height: var(--vet-space-6);
+    border-radius: var(--vet-radius-pill);
+    background: var(--vet-control-border);
+    &::before {
+      content: '';
+      position: absolute;
+      top: calc(var(--vet-space-1) * 0.75);
+      left: calc(var(--vet-space-1) * 0.75);
+      width: calc(var(--vet-space-1) * 4.5);
+      height: calc(var(--vet-space-1) * 4.5);
+      border-radius: inherit;
+      background: var(--vet-surface);
+      transition: transform var(--vet-transition-normal) var(--vet-ease);
+    }
+    /* 44px for a thumb. */
+    @media (pointer: coarse) {
+      &::after {
+        content: '';
+        position: absolute;
+        inset: calc(var(--vet-space-3) * -1) calc(var(--vet-space-1) * -1);
+      }
+    }
+    &[aria-checked='true'] {
+      background: var(--vet-mark);
+      &::before {
+        transform: translateX(var(--vet-space-4));
+      }
+    }
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  /* The pane of a choice, its input at the start. */
+  .vet-option {
+    border-radius: var(--vet-radius-control);
+    background: var(--vet-sunken);
+    cursor: pointer;
+    &:has(:checked) {
+      background: var(--vet-pick);
+      box-shadow: inset calc(var(--vet-space-1) * 0.75) 0 0 var(--vet-mark);
+      --vet-text-secondary: var(--vet-text);
+    }
+    &:has(:disabled) {
+      background: var(--vet-off);
+      color: var(--vet-off-text);
+      cursor: not-allowed;
+    }
+  }
+
+  /* ── What is in view among others: a tab, a choice of a tray, a chip ─────────────────────────────────── */
+  .vet-tabs {
+    box-shadow: inset 0 -1px 0 var(--vet-border);
+  }
+  .vet-tab {
+    position: relative;
+    border-radius: var(--vet-radius-md) var(--vet-radius-md) 0 0;
+    color: var(--vet-text-secondary);
+    font-weight: var(--vet-font-weight-control);
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto var(--vet-space-3) 0;
+      height: calc(var(--vet-space-1) * 0.75);
+      border-radius: var(--vet-radius-pill) var(--vet-radius-pill) 0 0;
+      background: var(--vet-mark);
+      opacity: 0;
+      transform: scaleX(0.4);
+      transition:
+        transform var(--vet-transition-normal) var(--vet-ease),
+        opacity var(--vet-transition-fast) linear;
+    }
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+  .vet-tab-on {
+    color: var(--vet-heading);
+    font-weight: var(--vet-font-weight-medium);
+    &::after {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .vet-tray {
+    padding: calc(var(--vet-space-1) * 0.75);
+    border-radius: var(--vet-radius-pill);
+    background: var(--vet-fill);
+    scrollbar-width: none;
+    /* The side that holds more fades (lib/tray.ts sets the two lengths). */
+    &[data-fade] {
+      mask-image: linear-gradient(to right, transparent, currentColor var(--fade-start, 0px), currentColor calc(100% - var(--fade-end, 0px)), transparent);
+    }
+  }
+  .vet-tray-item {
+    position: relative;
+    min-height: calc(var(--vet-control-height-sm) - var(--vet-space-1) * 1.5);
+    border-radius: var(--vet-radius-pill);
+    color: var(--vet-text);
+    font-weight: var(--vet-font-weight-control);
+    &:is([aria-pressed='true'], [aria-checked='true'], [aria-current]:not([aria-current='false']), .vet-tray-on) {
+      background: var(--vet-surface);
+      box-shadow: var(--vet-shadow-button);
+      color: var(--vet-heading);
+      font-weight: var(--vet-font-weight-medium);
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: calc(var(--vet-space-1) * 0.5);
+        left: 50%;
+        width: var(--vet-space-4);
+        height: calc(var(--vet-space-1) * 0.5);
+        margin-left: calc(var(--vet-space-2) * -1);
+        border-radius: var(--vet-radius-pill);
+        background: var(--vet-mark);
+      }
+    }
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  .vet-chip {
+    border-radius: var(--vet-radius-pill);
+    background: var(--vet-fill);
+    color: var(--vet-text);
+    font-weight: var(--vet-font-weight-control);
+    transition: transform var(--vet-transition-fast) var(--vet-ease);
+    &:active {
+      transform: scale(0.975);
+    }
+    &:disabled {
+      background: var(--vet-off);
+      color: var(--vet-off-text);
+      cursor: not-allowed;
+    }
+  }
+  .vet-chip-on {
+    --vet-text-secondary: var(--vet-heading);
+    background: var(--vet-pick);
+    color: var(--vet-heading);
+    font-weight: var(--vet-font-weight-medium);
+    /* Not by its fill alone: a tick, drawn here so that a chip needs no other markup. */
+    &::before {
+      content: '';
+      flex: none;
+      width: var(--vet-space-4);
+      height: var(--vet-space-4);
+      margin-left: calc(var(--vet-space-1) * -1);
+      background: var(--vet-mark);
+      mask: var(--vet-tick) center / contain no-repeat;
+    }
+  }
+
+  /* ── Tags: the state of a thing. Words on a pale ground after a dot. A fact is plain words (Kind, a store). ─── */
+  .vet-tag {
+    --tag: var(--vet-attention-dot);
+    border-radius: var(--vet-radius-pill);
+    background: var(--vet-attention-bg);
+    color: var(--vet-attention);
+    font-weight: var(--vet-font-weight-control);
+    &::before {
+      content: '';
+      flex: none;
+      width: calc(var(--vet-space-1) * 1.5);
+      height: calc(var(--vet-space-1) * 1.5);
+      border-radius: inherit;
+      background: var(--tag);
+    }
+    &:is([data-tag='critical'], [data-tag='danger']) {
+      --tag: var(--vet-error);
+      background: var(--vet-error-bg);
+      color: var(--vet-error-text);
+    }
+    &:is([data-tag='blocked'], [data-tag='warn']) {
+      --tag: var(--vet-warning);
+      background: var(--vet-warning-bg);
+      color: var(--vet-warning-text);
+    }
+    &[data-tag='info'] {
+      --tag: var(--vet-info);
+      background: var(--vet-info-bg);
+      color: var(--vet-info-text);
+    }
+    &[data-tag='review'] {
+      --tag: var(--vet-review-dot);
+      background: var(--vet-review-bg);
+      color: var(--vet-review);
+    }
+    &[data-tag='success'] {
+      --tag: var(--vet-success);
+      background: var(--vet-success-bg);
+      color: var(--vet-success-text);
+    }
+    /* A reason beside a state: the dot and the words alone. */
+    &[data-dot] {
+      padding-inline: 0;
+      background: none;
+    }
+    /* A plain fact in the shape of a tag: no dot. */
+    &[data-tag='line']::before {
+      display: none;
+    }
+  }
+
+  /* ── Panes ───────────────────────────────────────────────────────────────────────────────────────────── */
+  .vet-card {
+    border-radius: var(--vet-radius-card);
+    background: var(--vet-pane);
+    box-shadow: var(--vet-shadow-card);
+  }
+  :is(a, button).vet-card {
+    color: inherit;
+    text-decoration: none;
+    transition: transform var(--vet-transition-normal) var(--vet-ease);
+    &:active {
+      transform: scale(0.99);
+    }
+  }
+  /* A number of a screen: its level is said by the sign, the colour of the number and the words. */
+  .vet-figure {
+    position: relative;
+    overflow: hidden;
+    &[data-tone] {
+      --level: var(--vet-warning);
+      background: linear-gradient(100deg, transparent 45%, var(--vet-warning-bg)) var(--vet-surface);
+      [data-figure-value] {
+        color: var(--vet-warning-text);
+      }
+      svg {
+        color: var(--level);
+      }
+    }
+    &[data-tone='act'] {
+      --level: var(--vet-error);
+      background: linear-gradient(100deg, transparent 45%, var(--vet-error-bg)) var(--vet-surface);
+      [data-figure-value] {
+        color: var(--vet-error-text);
+      }
+    }
+  }
+  [data-figure-value] {
+    color: var(--vet-heading);
+    font-size: var(--vet-font-size-metric);
+    font-weight: var(--vet-font-weight-title);
+    line-height: var(--vet-line-figure);
+    white-space: nowrap;
+  }
+
+  /* A notice: a pale ground of its tone, the sign in the tone, the words near black. */
+  .vet-note {
+    --tone: var(--vet-attention-dot);
+    border-radius: var(--vet-radius-control);
+    background: var(--vet-attention-bg);
+    color: var(--vet-heading);
+    > svg {
+      color: var(--tone);
+    }
+    &[data-tone='danger'] {
+      --tone: var(--vet-error);
+      background: var(--vet-error-bg);
+    }
+    &[data-tone='warn'] {
+      --tone: var(--vet-warning);
+      background: var(--vet-warning-bg);
+    }
+    &[data-tone='success'] {
+      --tone: var(--vet-success);
+      background: var(--vet-success-bg);
+    }
+    &[data-tone='info'] {
+      --tone: var(--vet-info);
+      background: var(--vet-info-bg);
+    }
+  }
+
+  .vet-skeleton {
+    border-radius: var(--vet-radius-md);
+    background: var(--vet-fill);
+  }
+
+  /* ── What opens over the page ────────────────────────────────────────────────────────────────────────── */
+  .vet-float {
+    border-radius: var(--vet-radius-card);
+    background: var(--vet-float);
+    box-shadow: var(--vet-shadow-pop);
+    color: var(--vet-heading);
+    backdrop-filter: var(--vet-blur);
+    animation: vet-open var(--vet-transition-fast) var(--vet-ease);
+    &[data-state='closed'] {
+      animation: vet-shut var(--vet-transition-fast) linear forwards;
+    }
+  }
+  .vet-float-row {
+    border-radius: var(--vet-radius-control);
+    &[data-highlighted] {
+      background: var(--vet-fill);
+    }
+    &[data-disabled] {
+      color: var(--vet-off-text);
+    }
+  }
+  .vet-veil {
+    background: var(--vet-overlay);
+    animation: vet-appear-in var(--vet-transition-normal) linear;
+    &[data-state='closed'] {
+      animation: vet-shut var(--vet-transition-fast) linear forwards;
+    }
+  }
+  .vet-dialog {
+    border-radius: var(--vet-radius-dialog);
+    background: var(--vet-surface);
+    box-shadow: var(--vet-shadow-modal);
+    --from: translateY(var(--vet-space-3)) scale(0.985);
+    animation: vet-come var(--vet-transition-normal) var(--vet-ease);
+    &[data-place='right'] {
+      --from: translateX(var(--vet-space-12));
+      border-radius: var(--vet-radius-dialog) 0 0 var(--vet-radius-dialog);
+      animation-duration: var(--vet-transition-slow);
+    }
+    &[data-place='bottom'] {
+      --from: translateY(var(--vet-space-12));
+      border-radius: var(--vet-radius-dialog) var(--vet-radius-dialog) 0 0;
+      animation-duration: var(--vet-transition-slow);
+    }
+    @media (max-width: 820px) {
+      &[data-place='center'] {
+        --from: translateY(var(--vet-space-12));
+        border-radius: var(--vet-radius-dialog) var(--vet-radius-dialog) 0 0;
+      }
+    }
+    &[data-state='closed'] {
+      animation: vet-shut var(--vet-transition-fast) linear forwards;
+    }
+  }
+  /* A short message and the bar of the ticked rows: the other way round, solid, so they are seen over anything. */
+  .vet-dark {
+    --vet-heading: var(--vet-on-ink);
+    --vet-text: var(--vet-on-ink);
+    --vet-text-secondary: var(--vet-on-ink);
+    --vet-link: var(--vet-on-ink);
+    --vet-fill: var(--vet-ink-hover);
+    --vet-fill-hover: var(--vet-ink-hover);
+    --vet-fill-press: var(--vet-ink-hover);
+    --vet-shadow-button: none;
+    border-radius: var(--vet-radius-card);
+    background: var(--vet-ink);
+    box-shadow: var(--vet-shadow-pop);
+    color: var(--vet-on-ink);
+  }
+  .vet-rise {
+    animation: vet-rise var(--vet-transition-normal) var(--vet-ease);
+  }
+  .vet-tip {
+    position: fixed;
+    inset: auto;
+    max-width: min(20rem, calc(100vw - var(--vet-space-8)));
+    margin: 0;
+    padding: var(--vet-space-1) var(--vet-space-3);
+    border: 0;
+    border-radius: var(--vet-radius-md);
+    background: var(--vet-ink);
+    color: var(--vet-on-ink);
+    font-size: var(--vet-font-size-xs);
+    line-height: var(--vet-line-note);
+    pointer-events: none;
+    animation: vet-appear-in var(--vet-transition-fast) linear;
+  }
+
+  /* ── The frame: the menu, the bar over the page, the bar at the foot of a phone ──────────────────────── */
+  .vet-bar {
+    background: var(--vet-bar);
+    box-shadow: var(--vet-shadow-card);
+    backdrop-filter: var(--vet-blur);
+    @media (min-width: 821px) {
+      border-radius: var(--vet-radius-frame);
+    }
+  }
+  .vet-foot {
+    background: var(--vet-bar);
+    box-shadow: 0 -1px 0 var(--vet-divider);
+    backdrop-filter: var(--vet-blur);
+    > * {
+      position: relative;
+      color: var(--vet-text-secondary);
+      font-weight: var(--vet-font-weight-control);
+    }
+    > [aria-current='page'] {
+      color: var(--vet-error-text);
+      font-weight: var(--vet-font-weight-medium);
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: var(--vet-space-8);
+        height: calc(var(--vet-space-1) * 0.75);
+        margin-left: calc(var(--vet-space-4) * -1);
+        border-radius: 0 0 var(--vet-radius-pill) var(--vet-radius-pill);
+        background: var(--vet-primary);
+      }
+    }
+  }
+  .vet-count {
+    position: relative;
+    min-width: var(--vet-space-5);
+    padding-inline: calc(var(--vet-space-1) * 1.25);
+    border-radius: var(--vet-radius-pill);
+    background: var(--vet-primary);
+    color: var(--vet-on-accent);
+    font-size: var(--vet-font-size-xs);
+    font-weight: var(--vet-font-weight-medium);
+    line-height: var(--vet-line-note);
+    text-align: center;
+  }
+
+  /* ── Messages ────────────────────────────────────────────────────────────────────────────────────────── */
+  .vet-message {
+    border-radius: var(--vet-radius-card);
+    border-top-left-radius: var(--vet-radius-sm);
+    background: var(--vet-surface);
+    box-shadow: var(--vet-shadow-card);
+    color: var(--vet-heading);
+    &[data-own] {
+      border-radius: var(--vet-radius-card);
+      border-top-right-radius: var(--vet-radius-sm);
+      background: var(--vet-info-bg);
+      box-shadow: none;
+    }
+    /* Words of our own people that the other side does not see. */
+    &[data-inside] {
+      background: var(--vet-warning-bg);
+      box-shadow: none;
+    }
+  }
+  .vet-writer {
+    border-radius: var(--vet-radius-card);
+    background: var(--vet-surface);
+    box-shadow: var(--vet-shadow-pop);
+  }
+
+  /* ── Under the pointer ───────────────────────────────────────────────────────────────────────────────── */
+  @media (hover: hover) {
+    .btn:hover:not(:active, :disabled, [aria-disabled='true'], [aria-busy='true']) {
+      background: var(--over);
+      text-decoration: none;
+    }
+    .vet-field:hover:not(:focus-visible, :disabled, [readonly], [aria-invalid='true']) {
+      background-color: var(--vet-field-hover);
+    }
+    .vet-tick:hover:not(:disabled, [aria-checked='true'], [aria-checked='mixed']),
+    input:is([type='checkbox'], [type='radio']):not(.sr-only, :disabled, :checked, :indeterminate):hover {
+      background-color: var(--vet-fill-hover);
+      --vet-control-border: var(--vet-mark);
+    }
+    .vet-option:hover:not(:has(:checked, :disabled)) {
+      background: var(--vet-fill);
+    }
+    .vet-tab:hover,
+    .vet-tray-item:hover {
+      color: var(--vet-heading);
+      text-decoration: none;
+    }
+    .vet-tab:hover:not(.vet-tab-on) {
+      background: var(--vet-bg-selected);
+    }
+    .vet-tray-item:hover:not([aria-pressed='true'], [aria-checked='true'], [aria-current]:not([aria-current='false']), .vet-tray-on) {
+      background: var(--vet-fill-press);
+    }
+    .vet-chip:hover:not(:disabled) {
+      background: var(--vet-fill-hover);
+      text-decoration: none;
+    }
+    .vet-chip-on:hover:not(:disabled) {
+      background: var(--vet-pick-hover);
+    }
+    :is(a, button).vet-card:hover {
+      text-decoration: none;
+      transform: translateY(calc(var(--vet-space-1) * -0.5));
+    }
+    .vet-float-row:hover:not([data-disabled]) {
+      background: var(--vet-fill);
+      text-decoration: none;
+    }
+  }
+
+  /*
+   * Safari on a phone repaints only the words that changed when one of these is chosen, and the rest keeps its old look: each
+   * is a layer of its own there.
+   */
+  @media (hover: none) {
+    .vet-tab,
+    .vet-tray-item,
+    .vet-chip {
+      transform: translateZ(0);
+    }
+  }
+}
+
+/* ── The menu ──────────────────────────────────────────────────────────────────────────────────────────────
+ * Outside the layers: the menu is written with the usual names (bg-surface, text-secondary, bg-selected), which point at the
+ * colours of the menu in here. The screen in view is the red block with the gold mark.
+ */
+.vet-nav {
+  --vet-surface: transparent;
+  --vet-bg-selected: var(--vet-sidebar-hover);
+  --vet-border: var(--vet-sidebar-hover);
+  --vet-divider: var(--vet-sidebar-hover);
+  --vet-heading: var(--vet-sidebar-heading);
+  --vet-text: var(--vet-sidebar-text);
+  --vet-text-secondary: var(--vet-sidebar-icon);
+  --vet-text-muted: var(--vet-sidebar-icon);
+  --vet-link: var(--vet-sidebar-heading);
+  --vet-mark: var(--vet-sidebar-mark);
+  border: 0;
+  background: var(--vet-sidebar-ground);
+  box-shadow: var(--vet-shadow-card);
+  color: var(--vet-sidebar-text);
+  @media (min-width: 821px) {
+    top: var(--vet-frame-gap);
+    height: calc(100dvh - 2 * var(--vet-frame-gap));
+    margin: var(--vet-frame-gap) 0 var(--vet-frame-gap) var(--vet-frame-gap);
+    border-radius: var(--vet-radius-frame);
+  }
+}
+.vet-nav a[aria-current='page'] {
+  --vet-heading: var(--vet-sidebar-on-selected);
+  --vet-text-secondary: var(--vet-sidebar-on-selected);
+  border-radius: var(--vet-radius-control);
+  background: var(--vet-nav-selected);
+  box-shadow: inset var(--vet-space-1) 0 0 var(--vet-gold);
+  color: var(--vet-sidebar-on-selected);
+}
+/* Nor is a ring of the menu seen on the red one. */
+.vet-nav a[aria-current='page']:focus-visible {
+  outline-color: var(--vet-sidebar-on-selected);
+}
+/* A star over the red block: gold on red is under 3:1. */
+.vet-nav a[aria-current='page'] + button {
+  --vet-gold: var(--vet-sidebar-on-selected);
+  --vet-text-secondary: var(--vet-sidebar-on-selected);
+}
+.vet-nav :focus-visible {
+  outline-color: var(--vet-sidebar-focus);
+  outline-offset: -2px;
+}
+
+/* Where a part comes from and how it goes: transform and opacity alone. */
+@keyframes vet-open {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--vet-space-1) * -1)) scale(0.98);
+  }
+}
+@keyframes vet-come {
+  from {
+    opacity: 0;
+    transform: var(--from);
+  }
+}
+@keyframes vet-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--vet-space-3));
+  }
+}
+@keyframes vet-appear-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vet-shut {
+  to {
+    opacity: 0;
+  }
+}

@@ -1,4 +1,4 @@
-import { isGlass, lookRules } from './colours'
+import { lookRules } from './colours'
 import { useEffect } from 'react'
 import { MOBILE_QUERY } from './media-query'
 import { clearColumnBars, dropBar, fitColumns, hasChoice, showColumns } from './table-columns'
@@ -65,7 +65,7 @@ function asCards(table: HTMLTableElement, phone: boolean): boolean {
 
 const DASH = /^(—|–|-)$/
 
-/** `data-empty` on a cell with nothing in it (the look "glass"). */
+/** `data-empty` on a cell with nothing in it. */
 export function markCells(page: ParentNode): void {
   const { emptyCell } = lookRules()
   for (const cell of page.querySelectorAll<HTMLElement>('td')) {
@@ -138,7 +138,7 @@ export function useTableFrame(): void {
     const run = () => {
       waiting = 0
       for (const table of document.querySelectorAll<HTMLTableElement>('#main table, [role="dialog"] table')) frameTable(table, query.matches)
-      if (isGlass()) for (const page of document.querySelectorAll('#main, [role="dialog"]')) markCells(page)
+      for (const page of document.querySelectorAll('#main, [role="dialog"]')) markCells(page)
       clearColumnBars()
       const main = document.getElementById('main')
       if (main) revealChosen(main)
@@ -149,7 +149,7 @@ export function useTableFrame(): void {
     soon()
     // Only nodes: the marks themselves are attributes, so writing them never calls this again.
     const nodes = new MutationObserver(soon)
-    nodes.observe(document.body, { childList: true, characterData: isGlass(), subtree: true })
+    nodes.observe(document.body, { childList: true, characterData: true, subtree: true })
     window.addEventListener('resize', soon)
     query.addEventListener('change', soon)
     return () => {

@@ -10,7 +10,7 @@ export default tseslint.config(
 	js.configs.recommended,
 	...tseslint.configs.recommended,
 	{
-		files: ["src/**/*.{ts,tsx}"],
+		files: ["src/**/*.{ts,tsx}", "sample/**/*.{ts,tsx}"],
 		languageOptions: { ecmaVersion: 2023, globals: globals.browser },
 		plugins: { vet: { rules: { "no-hardcoded-colors": noHardcodedColors, "no-hardcoded-sizes": noHardcodedSizes } } },
 		extends: [reactHooks.configs.flat.recommended],
@@ -22,7 +22,7 @@ export default tseslint.config(
 		},
 	},
 	{
-		files: ["*.config.{js,ts}", "eslint-rules/**/*.js", "scripts/**/*.mjs", "test/**/*.ts"],
+		files: ["*.config.{js,ts}", "eslint-rules/**/*.js", "scripts/**/*.mjs", "sample/**/*.mjs", "test/**/*.ts"],
 		languageOptions: { globals: globals.node },
 	},
 	{

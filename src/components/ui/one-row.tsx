@@ -2,6 +2,7 @@ import { ChevronDown } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
+import { chipClass } from './chip'
 import { tabClass } from './tabs'
 
 /** Room kept for "Thêm (n)"; the button is this wide whatever its number, so counting never moves the row. */
@@ -135,7 +136,7 @@ function Rest({ hidden, children }: { hidden: number[]; children: ReactNode }) {
   return (
     <div
       ref={list}
-      className="grid gap-0.5 [&>*]:m-0! [&>*]:flex! [&>*]:h-auto! [&>*]:min-h-11! [&>*]:w-full! [&>*]:min-w-0! [&>*]:items-center! [&>*]:justify-start! [&>*]:whitespace-normal! [&>*]:rounded-md! [&>*]:border-0! [&>*]:bg-transparent! [&>*]:px-3! [&>*]:text-left! [&>*]:text-heading! [&>*:hover]:bg-selected!"
+      className="grid gap-0.5 [&>*]:m-0! [&>*]:flex! [&>*]:h-auto! [&>*]:min-h-11! [&>*]:shadow-none! [&>*]:before:hidden! [&>*]:after:hidden! [&>*]:w-full! [&>*]:min-w-0! [&>*]:items-center! [&>*]:justify-start! [&>*]:whitespace-normal! [&>*]:rounded-md! [&>*]:border-0! [&>*]:bg-transparent! [&>*]:px-3! [&>*]:text-left! [&>*]:text-heading! [&>*:hover]:bg-selected!"
     >
       {children}
     </div>
@@ -183,7 +184,7 @@ export function OneRow({ as: Bar = 'div', look = 'chips', className, children, .
               className={cn(
                 look === 'tabs'
                   ? tabClass(false)
-                  : 'inline-flex min-h-8 items-center gap-1.5 rounded-pill border border-line bg-surface px-3 text-sm text-heading hover:bg-selected mobile:min-h-11',
+                  : chipClass(false),
                 'justify-center whitespace-nowrap px-1',
               )}
             >
@@ -208,5 +209,5 @@ export function OneRow({ as: Bar = 'div', look = 'chips', className, children, .
 
 /** The bar under a set of tabs, one row at any width. */
 export function TabBar({ className, ...props }: Omit<OneRowProps, 'look'>) {
-  return <OneRow look="tabs" className={cn('gap-1 shadow-[inset_0_-1px_0_var(--color-line)]', className)} {...props} />
+  return <OneRow look="tabs" className={cn('vet-tabs gap-1', className)} {...props} />
 }

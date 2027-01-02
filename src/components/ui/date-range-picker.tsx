@@ -1,6 +1,5 @@
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { isGlass } from '../../lib/colours'
 import { cn } from '../../lib/cn'
 import { addDays } from '../../lib/format'
 import { Button } from './button'
@@ -85,7 +84,7 @@ export function DateRangePicker({
       <div
         role="group"
         aria-label="Chọn nhanh"
-        className="flex w-[148px] shrink-0 flex-col gap-0.5 border-r border-divider p-2 mobile:w-full mobile:flex-row mobile:flex-wrap mobile:gap-1.5 mobile:border-b mobile:border-r-0 mobile:p-3"
+        className="flex w-[148px] shrink-0 flex-col gap-0.5 p-2 mobile:w-full mobile:flex-row mobile:flex-wrap mobile:gap-1.5 mobile:p-3"
       >
         {presets.map((preset) => {
           const on = preset.from === from && preset.to === to
@@ -97,10 +96,9 @@ export function DateRangePicker({
               disabled={tooLong(preset)}
               onClick={() => onChange({ from: preset.from, to: preset.to })}
               className={cn(
-                'flex min-h-8 items-center justify-between gap-2 rounded-control px-2.5 text-left disabled:cursor-not-allowed',
-                isGlass() ? 'disabled:text-secondary' : 'disabled:opacity-40',
-                'mobile:min-h-10 mobile:rounded-pill mobile:border mobile:border-line',
-                on ? 'bg-selected font-semibold text-heading mobile:border-heading' : 'text-fg hover:bg-selected hover:text-heading',
+                'vet-float-row flex min-h-8 items-center justify-between gap-2 px-3 text-left text-fg disabled:cursor-not-allowed disabled:text-secondary',
+                'mobile:min-h-11',
+                on && 'bg-navy-100 font-semibold text-heading',
               )}
             >
               {preset.label}
@@ -150,11 +148,10 @@ export function DateRangePicker({
                   onClick={() => pick(day)}
                   onMouseEnter={() => setHover(day)}
                   className={cn(
-                    'h-9 min-w-9 rounded-control tabular-nums mobile:h-10',
+                    'h-9 min-w-9 tabular-nums mobile:h-11',
                     'disabled:cursor-not-allowed disabled:text-secondary',
-                    !isGlass() && 'disabled:opacity-40',
-                    edge ? 'bg-accent font-semibold text-on-accent' : inside ? 'rounded-none bg-accent-soft text-heading' : 'hover:bg-selected',
-                    day === today && !edge && 'font-semibold text-accent-text underline underline-offset-4',
+                    edge ? 'btn btn-lead' : inside ? 'bg-navy-100 text-heading' : 'vet-float-row',
+                    day === today && !edge && 'font-semibold text-link underline underline-offset-4',
                   )}
                 >
                   {Number(day.slice(8, 10))}
@@ -163,14 +160,14 @@ export function DateRangePicker({
             })}
           </div>
         </div>
-        <div className="mt-auto flex items-center justify-end gap-2 border-t border-divider px-3 py-2.5">
+        <div className="mt-auto flex items-center justify-end gap-2 px-3 pt-1 pb-3">
           {maxDays !== undefined ? (
             <span className={cn('mr-auto text-sm', start && tooLong(picked) ? 'text-danger' : 'text-fg')}>{`Tối đa ${maxDays} ngày`}</span>
           ) : null}
-          <Button size="sm" variant="ghost" className="mobile:h-10" onClick={() => onChange({ from: '', to: '' })}>
+          <Button size="sm" variant="ghost" onClick={() => onChange({ from: '', to: '' })}>
             Xoá
           </Button>
-          <Button size="sm" variant="lead" className="mobile:h-10" disabled={!start || tooLong(picked)} onClick={() => onChange(picked)}>
+          <Button size="sm" variant="lead" disabled={!start || tooLong(picked)} onClick={() => onChange(picked)}>
             Áp dụng
           </Button>
         </div>

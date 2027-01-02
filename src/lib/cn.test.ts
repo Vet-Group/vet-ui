@@ -1,15 +1,9 @@
-// @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { cn } from './cn'
 
 describe('cn', () => {
-  afterEach(() => {
-    delete document.documentElement.dataset.look
-  })
-
-  it('merges as before while the look is off, and keeps text-label beside a colour in the look "glass"', () => {
-    expect(cn('text-label', 'text-secondary')).toBe('text-secondary')
-    document.documentElement.dataset.look = 'glass'
+  it('keeps the size of a label beside its colour, and lets the later of two sizes win', () => {
     expect(cn('text-label', 'text-secondary')).toBe('text-label text-secondary')
+    expect(cn('text-sm', 'text-label')).toBe('text-label')
   })
 })

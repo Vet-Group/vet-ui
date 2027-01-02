@@ -16,7 +16,7 @@ import { MOBILE_QUERY, useMediaQuery } from '../../lib/media-query'
 export const BULK_BAR_ROOM = 'h-16 mobile:h-40'
 
 /** A quiet button on the navy of the bar. */
-const QUIET = 'text-on-ink hover:bg-ink-hover hover:text-on-ink'
+const QUIET = 'text-on-ink'
 
 export function BulkBar({
   selected,
@@ -46,7 +46,7 @@ export function BulkBar({
     <div
       role="region"
       aria-label="Thao tác hàng loạt"
-      className="fixed bottom-5 left-1/2 z-20 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-card bg-ink px-4 py-2.5 text-sm text-on-ink shadow-dropdown [&_.text-muted]:text-on-ink [&_.text-secondary]:text-on-ink mobile:inset-x-3 mobile:w-auto mobile:max-w-none mobile:translate-x-0 mobile:bottom-[calc(var(--vet-tabbar-h)+env(safe-area-inset-bottom)+8px)] mobile:gap-2"
+      className="fixed bottom-5 left-1/2 z-20 flex w-max max-w-[calc(100vw-2rem)] [translate:-50%] flex-wrap items-center gap-3 vet-dark vet-rise px-4 py-2.5 text-sm mobile:inset-x-3 mobile:w-auto mobile:max-w-none mobile:[translate:none] mobile:bottom-[calc(var(--vet-tabbar-h)+env(safe-area-inset-bottom)+8px)] mobile:gap-2"
     >
       <span aria-live="polite" className="font-medium mobile:flex-1">
         {allMatching

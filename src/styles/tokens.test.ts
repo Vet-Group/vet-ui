@@ -37,48 +37,46 @@ const DARK_RULE = block(":root[data-theme='dark']")
 const DARK = new Map([...LIGHT, ...readTokens(DARK_RULE)])
 const isHex = (value: string) => /^#[0-9a-f]{6}$/i.test(value)
 
-/** The text and background pairs the app uses; each must reach 4.5:1 (WCAG 2.1 AA, UX-09) in both themes. */
+/** The text and background pairs the set uses; each must reach 4.5:1 (WCAG 2.1 AA, UX-09) in both themes. */
 const PAIRS: [string, string][] = [
-  ['heading', 'background'],
-  ['heading', 'surface'],
-  ['heading', 'bg-selected'],
-  ['text', 'background'],
-  ['text', 'surface'],
-  ['text', 'bg-selected'],
-  ['text-secondary', 'surface'],
-  ['text-secondary', 'background'],
-  ['text-secondary', 'bg-selected'],
+  ...['heading', 'text', 'text-secondary', 'link'].flatMap((words) => ['background', 'surface', 'sunken', 'bg-selected', 'field', 'field-hover'].map((ground): [string, string] => [words, ground])),
+  // A control at rest, under the pointer, pressed, chosen.
+  ...['fill', 'fill-hover', 'fill-press', 'pick', 'pick-hover'].map((ground): [string, string] => ['heading', ground]),
+  ...['fill', 'fill-hover', 'fill-press'].flatMap((ground): [string, string][] => [['link', ground], ['text', ground]]),
+  ...['remove', 'remove-hover', 'remove-press'].map((ground): [string, string] => ['remove-text', ground]),
+  ...['lead', 'lead-hover', 'lead-press', 'main', 'main-hover', 'main-press', 'primary', 'primary-hover'].map((ground): [string, string] => ['on-accent', ground]),
+  ['off-text', 'off'],
+  ['off-text', 'surface'],
+  ['heading', 'field-wrong'],
+  ['error-text', 'field-wrong'],
+  // A row under the pointer, pressed, chosen, late.
+  ...['bg-selected', 'row-press', 'bg-chosen', 'row-chosen-hover', 'row-late'].flatMap((ground): [string, string][] => [['heading', ground], ['text', ground], ['link-row', ground]]),
+  ['error-text', 'row-late'],
+  ['error-text', 'bg-chosen'],
+  ['attention', 'bg-chosen'],
+  // A state, on its own ground, on a card and on the page.
+  ...(['success', 'warning', 'error', 'info'] as const).flatMap((state): [string, string][] => [[`${state}-text`, `${state}-bg`], ['heading', `${state}-bg`], [`${state}-text`, 'surface'], [`${state}-text`, 'background']]),
+  ['review', 'review-bg'],
+  ['review', 'surface'],
+  ['attention', 'attention-bg'],
+  ['attention', 'surface'],
   ['on-ink', 'ink'],
   ['on-ink', 'ink-hover'],
-  ['brand', 'surface'],
-  ['on-accent', 'primary'],
-  ['on-accent', 'primary-hover'],
-  ['accent-text', 'surface'],
-  ['accent-text', 'accent-soft'],
-  ['error-text', 'surface'],
-  ['error-text', 'error-bg'],
-  ['warning-text', 'surface'],
-  ['warning-text', 'warning-bg'],
-  ['attention', 'surface'],
-  ['attention', 'attention-bg'],
-  ['success-text', 'success-bg'],
-  ['info-text', 'info-bg'],
-  ['review', 'review-bg'],
-  ['sidebar-text', 'sidebar'],
-  ['sidebar-icon', 'sidebar'],
-  ['sidebar-text', 'sidebar-hover'],
   ['sidebar-on-selected', 'nav-selected'],
-  ['heading', 'navy-100'],
-  ['heading', 'navy-200'],
-  ['heading', 'bg-chosen'],
-  ['text', 'bg-chosen'],
-  ['attention', 'bg-chosen'],
-  ['link', 'surface'],
-  ['link', 'bg-selected'],
-  ['link', 'bg-chosen'],
-  ['error-text', 'navy-50'],
-  ['text-secondary', 'navy-50'],
   ...Array.from({ length: 12 }, (_, i): [string, string] => [`store-${i + 1}`, `store-${i + 1}-bg`]),
+]
+
+/** What is seen without being read: the mark of a choice, the edge of a field, the ring of the keyboard, the sign of a state: 3:1 (1.4.11). */
+const MARKS: [string, string][] = [
+  ...['surface', 'background', 'bg-chosen', 'pick', 'pick-hover', 'sunken'].map((ground): [string, string] => ['mark', ground]),
+  ...['surface', 'background', 'field', 'field-hover', 'bg-selected', 'bg-chosen', 'row-late'].map((ground): [string, string] => ['control-border', ground]),
+  ...['surface', 'background', 'bg-selected', 'bg-chosen', 'pick', 'fill'].map((ground): [string, string] => ['focus', ground]),
+  ...(['success', 'warning', 'error', 'info'] as const).flatMap((state): [string, string][] => [[state, `${state}-bg`], [state, 'surface']]),
+  ['review-dot', 'review-bg'],
+  ['attention-dot', 'attention-bg'],
+  ['surface', 'mark'],
+  ['surface', 'control-border'],
+  ['gold', 'nav-selected'],
 ]
 
 function hex(name: string, tokens: Map<string, string>): string {
@@ -88,6 +86,12 @@ function hex(name: string, tokens: Map<string, string>): string {
   if (alias) return hex(alias[1] as string, tokens)
   if (!/^#[0-9a-f]{6}$/i.test(value)) throw new Error(`--vet-${name} is not a #rrggbb colour: ${value}`)
   return value
+}
+
+/** The colours a token draws: one, or the ends of a run from one to another, each of which has to carry the words over it. */
+function colours(name: string, tokens: Map<string, string>): string[] {
+  const value = tokens.get(name) ?? ''
+  return value.startsWith('linear-gradient') ? (value.match(/#[0-9a-f]{6}/gi) ?? []) : [hex(name, tokens)]
 }
 
 function luminance(color: string): number {
@@ -101,89 +105,157 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05)
 }
 
-describe('design tokens (PRD 7.2)', () => {
-  const tokens = LIGHT
+/** The pairs under `least` with these tokens, the worst end of a run of colours counting. */
+function under(pairs: [string, string][], least: number, tokens: Map<string, string>): string[] {
+  return pairs.flatMap(([over, ground]) => {
+    const ratio = Math.min(...colours(over, tokens).flatMap((a) => colours(ground, tokens).map((b) => contrast(a, b))))
+    return ratio < least ? [`${over} on ${ground}: ${ratio.toFixed(2)}`] : []
+  })
+}
 
-  // VET Workspace design system v1.0: every variable of the set, and every colour as V5 F6 gives it.
+/** The menu as it is drawn with each of the three grounds it was compared with, in one theme. */
+const menus = (theme: 'light' | 'dark'): [string, Map<string, string>][] => {
+  const tokens = theme === 'light' ? LIGHT : DARK
+  return [
+    ['own', tokens],
+    ...['blue', 'navy'].map((nav): [string, Map<string, string>] => [nav, new Map([...tokens, ...readTokens(block(`\n[data-nav='${nav}']`)), ...(theme === 'dark' ? readTokens(block(`:root[data-theme='dark'][data-nav='${nav}']`)) : [])])]),
+  ]
+}
+
+describe('design tokens', () => {
   const SET: Record<string, string> = {
-    'brand-red': '#ed2027', primary: '#c91c24', 'primary-hover': '#ae1820', gold: '#ffa619',
-    sidebar: '#13263b', 'sidebar-hover': '#20354e', 'sidebar-text': '#dce5ef', 'sidebar-icon': '#b8c5d5',
-    background: '#f3f6fa', surface: '#ffffff', border: '#dfe5ed', divider: '#edf0f4',
-    heading: '#20354e', text: '#334155', 'text-secondary': '#667085', 'text-muted': '#8490a0',
-    success: '#168a72', 'success-bg': '#e7f5f0', warning: '#d98c22', 'warning-bg': '#fff4de',
-    error: '#d92d20', 'error-bg': '#feeceb', info: '#3978d5', 'info-bg': '#eaf1fc', focus: '#3978d5',
+    'background': '#f5f9ff',
+    'surface': '#ffffff',
+    'sunken': '#f0f5fc',
+    'heading': '#16263f',
+    'text': '#33425b',
+    'text-secondary': '#52617a',
+    'link': '#1c57a8',
+    'border': '#e3ebf6',
+    'divider': '#ecf1f9',
+    'control-border': '#6f84a6',
+    'fill': '#e7effb',
+    'fill-hover': '#d6e4f9',
+    'fill-press': '#c2d7f4',
+    'pick': '#cfe1fb',
+    'field': '#eef3fb',
+    'mark': '#2a62b4',
+    'focus': '#1769e0',
+    'primary': '#c8202f',
+    'on-accent': '#ffffff',
+    'success': '#12916f',
+    'warning': '#b36a05',
+    'error': '#cf2536',
+    'info': '#2f74d6',
+    'gold': '#ffb02e',
     'font-family': `'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif`,
-    'font-size-xs': '12px', 'font-size-sm': '13px', 'font-size-base': '14px', 'font-size-md': '15px', 'font-size-lg': '18px',
-    'font-size-xl': '20px', 'font-size-page': '28px', 'font-size-metric': '32px',
-    'font-weight-regular': '400', 'font-weight-medium': '500', 'font-weight-semibold': '600', 'font-weight-bold': '700',
-    'space-1': '4px', 'space-2': '8px', 'space-3': '12px', 'space-4': '16px', 'space-5': '20px', 'space-6': '24px',
-    'space-8': '32px', 'space-12': '48px',
-    'sidebar-width': '256px', 'sidebar-collapsed': '64px', 'topbar-height': '64px', 'page-padding': '24px',
-    'control-height': '40px', 'table-row-height': '48px', 'table-header-height': '44px',
-    'radius-sm': '4px', 'radius-md': '8px', 'radius-icon': '10px', 'radius-lg': '12px',
-    'shadow-sm': '0 1px 3px rgba(19, 38, 59, 0.05)', 'shadow-md': '0 4px 12px rgba(19, 38, 59, 0.06)',
-    'shadow-dropdown': '0 8px 24px rgba(19, 38, 59, 0.1)', 'shadow-modal': '0 16px 48px rgba(19, 38, 59, 0.16)',
-    'transition-fast': '150ms', 'transition-normal': '200ms',
+    'font-size-xs': '12px',
+    'font-size-sm': '13px',
+    'font-size-base': '14px',
+    'font-size-md': '15px',
+    'font-size-lg': '18px',
+    'font-size-xl': '20px',
+    'font-size-page': '28px',
+    'font-size-metric': '27px',
+    'font-weight-regular': '400',
+    'font-weight-control': '500',
+    'font-weight-medium': '600',
+    'font-weight-title': '700',
+    'space-1': '4px',
+    'space-2': '8px',
+    'space-3': '12px',
+    'space-4': '16px',
+    'space-5': '20px',
+    'space-6': '24px',
+    'space-8': '32px',
+    'space-12': '48px',
+    'sidebar-width': '256px',
+    'sidebar-collapsed': '64px',
+    'topbar-height': '56px',
+    'page-padding': '24px',
+    'control-height': '34px',
+    'control-height-touch': '44px',
+    'table-row-height': '48px',
+    'table-header-height': '44px',
+    'radius-sm': '6px',
+    'radius-md': '10px',
+    'radius-control': '12px',
+    'radius-card': '18px',
+    'radius-dialog': '22px',
+    'radius-pill': '999px',
   }
 
   it('carry every variable of the set under its own name and value', () => {
-    const wrong = Object.entries(SET).filter(([name, value]) => tokens.get(name) !== value).map(([name]) => `--vet-${name}: ${tokens.get(name)}`)
+    const wrong = Object.entries(SET).filter(([name, value]) => LIGHT.get(name) !== value).map(([name]) => `--vet-${name}: ${LIGHT.get(name)}`)
     expect(wrong).toEqual([])
   })
 
-  it('keep the older names as aliases of the set, with no value of their own', () => {
-    const aliases = ['text-faint', 'ink', 'accent', 'critical', 'danger', 'warn', 'focus-ring',
-      'sidebar-w', 'header-h', 'radius-control', 'radius-card', 'shadow-pop']
-    expect(aliases.filter((name) => !/^var\(--vet-[\w-]+\)$/.test(tokens.get(name) ?? ''))).toEqual([])
-    expect(hex('background', tokens)).toBe('#f3f6fa')
-    expect(hex('ink', tokens)).toBe('#20354e')
-    expect(hex('critical', tokens)).toBe('#b42318')
-    expect(hex('blocked', tokens)).toBe('#8a540b')
+  it('keep the older names as aliases, with no value of their own', () => {
+    const aliases = ['text-faint', 'accent', 'accent-hover', 'critical', 'danger', 'warn', 'brand', 'sidebar-w', 'shadow-sm', 'shadow-md', 'shadow-dropdown', 'shadow-sheet', 'font-mono', 'chart-mark', 'navy-50', 'navy-100']
+    expect(aliases.filter((name) => !/^var\(--vet-[\w-]+\)$/.test(LIGHT.get(name) ?? ''))).toEqual([])
     // V5.1 GD-02.1: one face, codes included.
-    expect(tokens.get('font-mono')).toBe('var(--vet-font-family)')
+    expect(LIGHT.get('font-mono')).toBe('var(--vet-font-family)')
   })
 
-  it('makes the red of VET the accent, apart from the danger role and the ink, with a blue focus ring (V3)', () => {
-    expect(hex('brand', tokens)).toBe('#c91c24')
-    expect(hex('accent', tokens)).toBe('#c91c24')
-    expect(hex('danger', tokens)).toBe(hex('critical', tokens))
-    expect(hex('ink', tokens)).not.toBe(hex('accent', tokens))
-    // V3 GD-10.4: the focus ring is blue, apart from the red of an action.
-    expect(hex('focus-ring', tokens)).toBe('#3978d5')
+  it('make the red of VET the accent, apart from the mark of a choice and the ring of the keyboard', () => {
+    for (const tokens of [LIGHT, DARK]) {
+      expect(hex('accent', tokens)).toBe('#c8202f')
+      expect(hex('mark', tokens)).not.toBe(hex('accent', tokens))
+      expect(hex('focus', tokens)).not.toBe(hex('accent', tokens))
+      expect(hex('danger', tokens)).toBe(hex('critical', tokens))
+    }
   })
 
-  it('give the text and background pairs the app uses at least 4.5:1 (WCAG 2.1 AA, UX-09)', () => {
-    expect(lowContrast(tokens)).toEqual([])
+  it.each([['light', LIGHT], ['dark', DARK]])('give the words at least 4.5:1, %s', (_, tokens) => expect(under(PAIRS, 4.5, tokens)).toEqual([]))
+
+  it.each([['light', LIGHT], ['dark', DARK]])('give a mark, the edge of a field, the ring of the keyboard and the sign of a state at least 3:1, %s', (_, tokens) => expect(under(MARKS, 3, tokens)).toEqual([]))
+
+  it('keep the initials of a person at 5.5:1 on their disc, in both themes', () => {
+    const people = Array.from({ length: 36 }, (_, i): [string, string] => [`person-${i + 1}`, `person-${i + 1}-bg`])
+    for (const tokens of [LIGHT, DARK]) expect(under(people, 5.5, tokens)).toEqual([])
+  })
+
+  it('move between 120 and 220 ms, and not at all under reduced motion', () => {
+    for (const name of ['transition-fast', 'transition-normal', 'transition-slow']) {
+      const time = parseInt(LIGHT.get(name) ?? '', 10)
+      expect(time, name).toBeGreaterThanOrEqual(120)
+      expect(time, name).toBeLessThanOrEqual(220)
+      expect(tokensCss.slice(tokensCss.indexOf('@media (prefers-reduced-motion: reduce)'))).toContain(`--vet-${name}: 0s;`)
+    }
+  })
+
+  it('draw the bar over the page and what opens over it solid without blur, with less transparency and on a weak machine', () => {
+    for (const start of ['@supports not (backdrop-filter', '@media (prefers-reduced-transparency: reduce)', ':root[data-plain]']) {
+      const rule = tokensCss.slice(tokensCss.indexOf(start), tokensCss.indexOf('}', tokensCss.indexOf(start)))
+      for (const name of ['bar', 'float']) expect(rule, start).toContain(`--vet-${name}: var(--vet-surface);`)
+    }
   })
 })
 
-/** The pairs below 4.5:1 under these tokens. */
-function lowContrast(tokens: Map<string, string>) {
-  return PAIRS.map(([fg, bg]) => ({ fg, bg, ratio: contrast(hex(fg, tokens), hex(bg, tokens)) })).filter(({ ratio }) => ratio < 4.5)
-}
-
 describe('chart series', () => {
-  // V5 F6 and GD-08.8, in its order.
-  const V5 = { 1: '#3978d5', 2: '#168a72', 3: '#d98c22', 4: '#8265c5', 5: '#21859b', 6: '#536b87', mark: '#c91c24', other: '#9caec2' }
-
-  it('are the eight colours of V5, and the series of a chart are its first three', () => {
-    for (const [name, value] of Object.entries(V5)) expect(hex(`chart-${name}`, LIGHT), name).toBe(value)
-    for (const tokens of [LIGHT, DARK]) for (const n of [1, 2, 3]) expect(hex(`series-${n}`, tokens)).toBe(hex(`chart-${n}`, tokens))
+  it('are marks of 3:1 on a card in both themes', () => {
+    const marks = ['1', '2', '3', '4', '5', '6', 'late', 'wait', 'good'].map((name): [string, string] => [`chart-${name}`, 'surface'])
+    for (const tokens of [LIGHT, DARK]) expect(under(marks, 3, tokens)).toEqual([])
   })
 
-  it('are marks of 3:1 on a card in both themes, but the two V5 itself lists under it, which always carry words', () => {
-    const faint = (tokens: Map<string, string>) =>
-      Object.keys(V5).filter((name) => contrast(hex(`chart-${name}`, tokens), hex('surface', tokens)) < 3)
-    expect(faint(LIGHT)).toEqual(['3', 'other'])
-    expect(faint(DARK)).toEqual([])
+  it('keep red for what is late', () => {
+    for (const tokens of [LIGHT, DARK]) expect(hex('chart-late', tokens)).toBe(hex('error', tokens))
   })
 })
 
 describe('the menu', () => {
-  it('shows the screen in view as the red block with the gold marker (V5 GD-04.1), in both themes', () => {
+  const words: [string, string][] = ['sidebar', 'sidebar-ground', 'sidebar-hover'].flatMap((ground) => ['sidebar-text', 'sidebar-icon', 'sidebar-heading'].map((over): [string, string] => [over, ground]))
+  const marks: [string, string][] = ['sidebar', 'sidebar-ground', 'sidebar-hover'].flatMap((ground): [string, string][] => [['sidebar-focus', ground]])
+
+  it.each((['light', 'dark'] as const).flatMap((theme) => menus(theme).map(([nav, tokens]) => [theme, nav, tokens] as const)))('is read at 4.5:1 and shows the keyboard at 3:1, %s, %s', (_theme, _nav, tokens) => {
+    expect(under(words, 4.5, tokens)).toEqual([])
+    expect(under(marks, 3, tokens)).toEqual([])
+  })
+
+  it('shows the screen in view as the red block with the gold mark, in both themes', () => {
     for (const tokens of [LIGHT, DARK]) {
-      expect(hex('nav-selected', tokens)).toBe('#c91c24')
-      expect(hex('nav-marker', tokens)).toBe('#ffa619')
+      expect(hex('nav-selected', tokens)).toBe('#c8202f')
+      expect(hex('gold', tokens)).toBe('#ffb02e')
     }
   })
 })
@@ -191,61 +263,19 @@ describe('the menu', () => {
 describe('dark tokens', () => {
   const colourNames = (tokens: Map<string, string>) => [...tokens].filter(([, value]) => isHex(value)).map(([name]) => name).sort()
 
-  it('give every colour of the light set a dark value under the same name, and change nothing but colours', () => {
+  it('give every colour of the light set a dark value under the same name, and change nothing but colours, shadows and signs', () => {
     const own = readTokens(DARK_RULE)
     expect(colourNames(own)).toEqual(colourNames(LIGHT))
-    const notColour = [...own.keys()].filter((name) => !isHex(own.get(name) as string) && !/^(shadow|overlay)/.test(name))
+    const drawn = [...LIGHT].filter(([, value]) => /#[0-9a-f]{6}|rgb\(/i.test(value) && !isHex(value)).map(([name]) => name)
+    // The grey of the arrow of a select is seen on both grounds.
+    expect(drawn.filter((name) => !own.has(name))).toEqual([])
+    const notColour = [...own.keys()].filter((name) => !isHex(own.get(name) as string) && !/^(shadow|overlay|page|pane|bar|float|lead|main|sidebar-ground|tick)/.test(name))
     expect(notColour).toEqual([])
     expect(DARK_RULE).toMatch(/color-scheme:\s*dark;/)
   })
 
-  it('are the two navies of V5: the page and the card, the menu apart from both, the main button and the gold as in the light set', () => {
-    expect(hex('background', DARK)).toBe(hex('sidebar', LIGHT))
-    expect(hex('surface', DARK)).toBe(hex('sidebar-hover', LIGHT))
-    for (const name of ['primary', 'primary-hover', 'gold']) expect(hex(name, DARK), name).toBe(hex(name, LIGHT))
-    expect(new Set(['background', 'surface', 'sidebar'].map((name) => hex(name, DARK))).size).toBe(3)
+  it('tell the card from the page', () => {
     expect(contrast(hex('surface', DARK), hex('background', DARK))).toBeGreaterThan(1.2)
-    expect(hex('danger', DARK)).toBe(hex('critical', DARK))
-    expect(hex('ink', DARK)).not.toBe(hex('accent', DARK))
-  })
-
-  it('give the same text and background pairs at least 4.5:1', () => {
-    expect(lowContrast(DARK)).toEqual([])
-  })
-
-  it('keep the focus ring at 3:1 or more against every background, in both themes (WCAG 2.1 1.4.11)', () => {
-    for (const tokens of [LIGHT, DARK]) {
-      const ring = hex('focus-ring', tokens)
-      const faint = ['background', 'surface', 'bg-selected'].filter((bg) => contrast(ring, hex(bg, tokens)) < 3)
-      expect(faint).toEqual([])
-    }
-  })
-})
-
-describe('names of 0.1.16', () => {
-  it('draws the edge of a form control at 3:1 or more on the surfaces it sits on, in both themes (WCAG 2.1 AA, 1.4.11)', () => {
-    for (const tokens of [LIGHT, DARK]) for (const bg of ['background', 'surface', 'bg-selected']) expect(contrast(hex('border-control', tokens), hex(bg, tokens)), bg).toBeGreaterThanOrEqual(3)
-  })
-
-  it('writes text-muted, text-fg-2 and text-faint, the first two at 4.5:1 or more', () => {
-    const theme = readFileSync(join(styles, 'theme.css'), 'utf8')
-    const of = (name: string) => new RegExp(`--color-${name}: var\\(--vet-([\\w-]+)\\);`).exec(theme)?.[1] ?? ''
-    for (const tokens of [LIGHT, DARK]) for (const name of ['muted', 'fg-2']) expect(contrast(hex(of(name), tokens), hex('surface', tokens)), name).toBeGreaterThanOrEqual(4.5)
-    expect(of('faint')).toBe('text-faint')
-  })
-})
-
-describe('menu (sidebar)', () => {
-  it('keeps the gold mark and the focus ring at 3:1 or more against the menu, in both themes (WCAG 2.1 1.4.11)', () => {
-    for (const tokens of [LIGHT, DARK]) {
-      const menu = hex('sidebar-bg', tokens)
-      expect(contrast(hex('sidebar-marker', tokens), menu)).toBeGreaterThanOrEqual(3)
-      for (const bg of ['sidebar-bg', 'sidebar-hover']) expect(contrast(hex('sidebar-focus-ring', tokens), hex(bg, tokens))).toBeGreaterThanOrEqual(3)
-    }
-  })
-
-  it('stays a darker frame than the page and its surfaces in dark', () => {
-    for (const bg of ['background', 'surface', 'bg-selected']) expect(luminance(hex('sidebar-bg', DARK))).toBeLessThan(luminance(hex(bg, DARK)))
   })
 })
 
@@ -376,90 +406,4 @@ describe('names of 0.1.16', () => {
       expect(themeCss).toContain(`--${name}: var(--vet-${token});`)
     }
   })
-})
-
-/** Every rule of a stylesheet with its declarations; a rule inside @media carries the query. */
-function rulesOf(css: string): { media: string; sel: string; set: Record<string, string> }[] {
-  const text = css.replace(/\/\*[\s\S]*?\*\//g, '')
-  const out: { media: string; sel: string; set: Record<string, string> }[] = []
-  const walk = (from: number, to: number, media: string) => {
-    let head = ''
-    for (let i = from; i < to; i++) {
-      if (text[i] === ';') head = ''
-      else if (text[i] !== '{') head += text[i]
-      else {
-        let depth = 1
-        let end = i + 1
-        for (; depth; end++) depth += text[end] === '{' ? 1 : text[end] === '}' ? -1 : 0
-        const sel = head.trim().replace(/\s+/g, ' ')
-        if (/^@(media|supports)/.test(sel)) walk(i + 1, end - 1, sel)
-        else {
-          const set: Record<string, string> = {}
-          // a `;` inside url("data:...") or a bracket is part of the value
-          for (const line of text.slice(i + 1, end - 1).match(/(?:"[^"]*"|'[^']*'|\([^()]*\)|[^;"'])+/g) ?? []) {
-            const colon = line.indexOf(':')
-            if (colon > 0) set[line.slice(0, colon).trim()] = line.slice(colon + 1).trim().replace(/\s+/g, ' ')
-          }
-          out.push({ media, sel, set })
-        }
-        head = ''
-        i = end - 1
-      }
-    }
-  }
-  walk(0, text.length, '')
-  return out
-}
-
-describe('the look "glass"', () => {
-  const rules = rulesOf(tokensCss)
-  /** The codes of a rule: its colours and aliases; a tint mixed on the glass is left to the eye. */
-  const codes = (selector: string) => readTokens(block(selector).replace(/--vet-[\w-]+:\s*(?:color-mix|linear-gradient|radial-gradient)[^;]*;/g, ''))
-  const light = new Map([...LIGHT, ...codes(":root[data-look='glass']")])
-  const dark = new Map([...DARK, ...codes(":root[data-look='glass']"), ...codes(":root[data-look='glass'][data-theme='dark']")])
-
-  it('leaves every token as it was in 0.1.19 while the attribute is not set, in both themes', () => {
-    const before = JSON.parse(readFileSync(join(styles, 'tokens-0.1.19.json'), 'utf8')) as ReturnType<typeof rulesOf>
-    expect(rules.filter((rule) => !rule.sel.includes('[data-look'))).toEqual(before)
-  })
-
-  it('keeps 4.5:1 for the text pairs', () => {
-    expect(lowContrast(light).map(({ fg, bg }) => `${fg} on ${bg}`)).toEqual([])
-  })
-
-  it('keeps the initials of a person at 5.5:1 on their disc, in both themes', () => {
-    const low: string[] = []
-    for (const [theme, tokens] of [['light', light], ['dark', dark]] as const) {
-      for (let tone = 1; tone <= 36; tone++) {
-        const ratio = contrast(hex(`person-${tone}`, tokens), hex(`person-${tone}-bg`, tokens))
-        if (ratio < 5.5) low.push(`${theme} ${tone}: ${ratio.toFixed(2)}`)
-      }
-    }
-    expect(low).toEqual([])
-  })
-
-  it('reads what is chosen, a choice of a tray, a tab and the head of a table at 4.5:1, at rest and under the pointer', () => {
-    const pairs = [['button-text', 'pick'], ['button-text', 'pick-hover'], ['tray-text', 'tray'], ['tray-text', 'tray-hover'], ['button-text', 'tray-hover'], ['button-text', 'tray-on'],
-      ['tab-text', 'page-base'], ['button-text', 'hover'], ['button-text', 'row-chosen'], ['button-text', 'row-chosen-hover'], ['link-row', 'row-chosen'], ['link-row', 'row-chosen-hover'], ['link-row', 'row-hover']]
-    for (const [theme, tokens] of [['light', light], ['dark', dark]] as const) {
-      const low = pairs.map(([fg, bg]) => ({ pair: `${fg} on ${bg}`, ratio: contrast(hex(fg!, tokens), hex(bg!, tokens)) })).filter(({ ratio }) => ratio < 4.5)
-      expect(low, theme).toEqual([])
-      // The line that says "chosen" is a mark of 3:1 on its own ground and on the page (WCAG 2.1 1.4.11).
-      for (const [line, bg] of [['pick-line', 'pick'], ['pick-line', 'page-base'], ['tab-line', 'page-base']] as const) expect(contrast(hex(line, tokens), hex(bg, tokens)), `${theme} ${line}`).toBeGreaterThanOrEqual(3)
-    }
-    expect(contrast(hex('head-text', light), hex('glass-head', light))).toBeGreaterThanOrEqual(4.5)
-  })
-
-  it('has chart series that are marks of 3:1 on a card in both themes', () => {
-    for (const tokens of [light, dark]) for (let n = 1; n <= 6; n++) expect(contrast(hex(`chart-${n}`, tokens), hex('surface', tokens))).toBeGreaterThanOrEqual(3)
-  })
-})
-
-it('a pane of the look "glass" with a fixed colour has one for dark too', () => {
-  const css = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8')
-  const dark = css.slice(css.indexOf(":root[data-look='glass'][data-theme='dark'] {"))
-  const light = css.slice(css.indexOf(":root[data-look='glass'] {"), css.indexOf(":root[data-look='glass'][data-theme='dark'] {"))
-  const fixed = [...light.matchAll(/(--vet-(?:glass|tray|pick|tab|row|link|head)[\w-]*): #/g)].map((match) => match[1]!)
-  expect(fixed.length).toBeGreaterThan(10)
-  expect(fixed.filter((name) => !dark.includes(`${name}:`))).toEqual([])
 })

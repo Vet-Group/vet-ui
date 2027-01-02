@@ -2,17 +2,11 @@ import { AlertTriangle, CheckCircle2, Info, WifiOff } from 'lucide-react'
 import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 
-const tones = {
-  danger: { box: 'bg-danger-bg text-danger-strong', Icon: AlertTriangle },
-  warn: { box: 'bg-warn-bg text-warn', Icon: AlertTriangle },
-  success: { box: 'bg-success-bg text-success', Icon: CheckCircle2 },
-  info: { box: 'bg-info-bg text-info', Icon: Info },
-  offline: { box: 'bg-neutral-bg text-neutral', Icon: WifiOff },
-} as const
+const tones = { danger: AlertTriangle, warn: AlertTriangle, success: CheckCircle2, info: Info, offline: WifiOff } as const
 
 export type NoticeTone = keyof typeof tones
 
-/** Notice bar: a soft tone, no line, 8px corners. Errors use role="alert" so a screen reader announces them. */
+/** Notice bar (`.vet-note`): a pale ground of its tone under near black words. Errors use role="alert" so a screen reader announces them. */
 export function Notice({
   tone,
   title,
@@ -26,11 +20,12 @@ export function Notice({
   action?: ReactNode
   className?: string
 }) {
-  const { box, Icon } = tones[tone]
+  const Icon = tones[tone]
   return (
     <div
       role={tone === 'danger' || tone === 'warn' ? 'alert' : 'status'}
-      className={cn('flex flex-wrap items-start gap-x-3 gap-y-2 rounded-control px-3.5 py-2.5 text-sm', box, className)}
+      className={cn('flex flex-wrap gap-x-3 gap-y-2 vet-note px-3.5 py-2.5 text-sm', children ? 'items-start' : 'items-center', className)}
+      data-tone={tone}
     >
       <Icon className="mt-1 size-4 shrink-0" aria-hidden />
       <div className="min-w-0 flex-1 basis-[200px] [overflow-wrap:anywhere]">
@@ -42,13 +37,7 @@ export function Notice({
   )
 }
 
-const boxTones = {
-  ok: 'bg-success-bg text-success',
-  warn: 'bg-warn-bg text-warn',
-  err: 'bg-danger-bg text-danger-strong',
-  info: 'bg-info-bg text-info',
-  mute: 'bg-selected text-heading',
-} as const
+const boxTones = { ok: 'success', warn: 'warn', err: 'danger', info: 'info', mute: undefined } as const
 
 export type BoxTone = keyof typeof boxTones
 
@@ -57,5 +46,5 @@ export type BoxTone = keyof typeof boxTones
  * It announces nothing; a message a person must hear is a `Notice`.
  */
 export function Box({ tone = 'mute', className, ...props }: HTMLAttributes<HTMLDivElement> & { tone?: BoxTone }) {
-  return <div className={cn('rounded-control px-3 py-2.5 text-sm [overflow-wrap:anywhere]', boxTones[tone], className)} {...props} />
+  return <div data-tone={boxTones[tone]} className={cn('vet-note px-3 py-2.5 text-sm [overflow-wrap:anywhere]', className)} {...props} />
 }

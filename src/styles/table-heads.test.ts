@@ -92,9 +92,8 @@ const STACKED = [
 const RAISED = table('raised', 'class="sticky left-0"', 'class="sticky left-0"').replaceAll('<td class="', '<td class="relative z-20 bg-surface ')
 
 describe.each([
-  ['today', ''],
-  ['glass', 'data-look="glass"'],
-  ['dark glass', 'data-look="glass" data-theme="dark"'],
+  ['light', ''],
+  ['dark', 'data-theme="dark"'],
 ])('frozen columns of a table, %s look', (_, look) => {
   it.each(Object.entries(TABLES))('%s keeps the heads of its frozen columns on top', async (_name, html) => {
     const tab = await open(page(look, html))

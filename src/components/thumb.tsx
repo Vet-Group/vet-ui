@@ -49,7 +49,7 @@ export function Thumb({
       {url && zoom ? (
         <ZoomFrame url={url} alt={label} title={zoom.title} width={zoom.width} height={zoom.height} />
       ) : (
-        <div className="relative grid aspect-square place-items-center overflow-hidden rounded-md border border-line bg-app">
+        <div className="relative grid aspect-square place-items-center overflow-hidden rounded-md bg-app shadow-card">
           {url ? (
             <img src={url} alt={label} loading="lazy" referrerPolicy="no-referrer" className={FIT_IMAGE} />
           ) : (

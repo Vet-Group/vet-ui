@@ -19,21 +19,20 @@ describe('FieldRow', () => {
     expect(value.className).toContain('[overflow-wrap:anywhere]')
   })
 
-  it('keeps the same padding, radius and border width across tones', () => {
+  it('keeps the same padding and radius across tones', () => {
     for (const tone of ['none', 'info', 'warn'] as const) {
       render(
         <FieldRow label="Nhãn" tone={tone}>
           Giá trị
         </FieldRow>,
       )
-      for (const name of ['px-2.5', 'py-1.5', 'rounded-control', 'border']) expect(row().className.split(' ')).toContain(name)
+      for (const name of ['px-2.5', 'py-1.5', 'rounded-control']) expect(row().className.split(' ')).toContain(name)
       cleanup()
     }
   })
 
   it('tints an info box and a changed field apart, and leaves a plain row untinted', () => {
     render(<FieldRow label="Nhãn">Giá trị</FieldRow>)
-    expect(row().className).toContain('border-transparent')
     expect(row().className).not.toMatch(/bg-/)
     cleanup()
 
@@ -52,7 +51,7 @@ describe('FieldRow', () => {
       </FieldRow>,
     )
     expect(row().className).toContain('bg-warn-bg')
-    expect(row().className).toContain('border-warn-line')
+    expect(row().className).toContain('shadow-[inset_3px_0_0_var(--vet-warning)]')
   })
 
   it('renders as a named section and keeps the attributes it is given', () => {

@@ -2,11 +2,11 @@ import { cloneElement, Fragment, isValidElement, useId, type ComponentProps, typ
 import { cn } from '../../lib/cn'
 
 /**
- * The box of every text input, select and text area: 40px (44px to touch on a phone), a line of 3:1, 8px corners. Its focus
- * ring is the blue of the set, not the accent red, so a field being typed in never reads as a field in error.
+ * The box of every text input, select and text area (`.vet-field`): a pale well whose foot is a line of 3:1, no line round it,
+ * 44px to touch on a phone. Its focus ring is blue, not the accent red, so a field being typed in never reads as one in error.
  */
 export const controlClass =
-  'w-full min-w-0 rounded-control border border-line-control bg-surface px-2.5 text-sm leading-6 mobile:text-input-touch text-heading placeholder:text-secondary focus-visible:outline-focus disabled:cursor-not-allowed disabled:bg-app disabled:text-secondary'
+  'vet-field w-full min-w-0 px-3 text-sm leading-6 mobile:text-input-touch'
 
 const lineControl = cn(controlClass, 'h-control mobile:h-control-touch')
 

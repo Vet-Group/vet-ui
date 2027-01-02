@@ -1,196 +1,192 @@
 /*
- * Design tokens of VET Workspace: "VET Workspace design system v1.0". The first group of :root
- * carries the variables of that set with its names; every colour is exactly as V5 has it;
- * everything else in this file is either an
- * extension the set has no name for (the dark theme, the text tone of a status on its tint, the tones of people,
- * the overlay) or an older name kept as an alias of a variable of the set, so the screens written with it keep working.
+ * Design tokens of VET Workspace: the look "clear glass" (0.1.33). Every colour, font size, spacing step, radius, shadow and
+ * duration is written here and nowhere else: components use the Tailwind names theme.css maps onto these variables and the
+ * element classes of elements.css; ESLint and tokens.test.ts fail the build on a value written anywhere else.
  *
- * This is the only file that may hold a colour, a font size, a spacing step, a radius, a shadow or a duration.
- * Components use the Tailwind names that theme.css maps onto these variables (bg-surface, text-secondary, text-sm,
- * rounded-md, shadow-dropdown, h-control, ...); ESLint and src/styles/tokens.test.ts fail the build on a colour or a
- * size written anywhere else.
- * Two colour sets: light under :root, dark under :root[data-theme='dark'] with the same names. The page sets
- * data-theme on <html> before the first paint (index.html) and keeps it (src/lib/theme.ts): the person's choice,
- * or the system's while they have not chosen. Sizes, shapes and motion are shared; only colours change.
+ * What the look is: bright and calm, a light page with solid white panes that lie over it. A part is told from its ground by
+ * its fill, the light on its upper edge and a soft shadow, never by a line round it. Only two things are seen through: the bar
+ * over the page and one thing that opens over it.
+ *
+ * Two colour sets: light under :root, dark under :root[data-theme='dark'] with the same names. The page sets data-theme on
+ * <html> before the first paint. Sizes, shapes and motion are shared; only colours and shadows change.
  */
 
 :root {
-  /* ── VET Workspace design system v1.0 ─────────────────────────────────────────────────────────────── */
-  --vet-brand-red: #ed2027;
-  --vet-primary: #c91c24;
-  --vet-primary-hover: #ae1820;
-  --vet-gold: #ffa619;
+  color-scheme: light;
 
-  --vet-sidebar: #13263b;
-  --vet-sidebar-hover: #20354e;
-  --vet-sidebar-text: #dce5ef;
-  --vet-sidebar-icon: #b8c5d5;
-  --vet-background: #f3f6fa;
+  /* Ground and panes */
+  --vet-background: #f5f9ff;
+  --vet-page: radial-gradient(64rem 30rem at 8% -10%, #dcebff, transparent 72%), radial-gradient(56rem 28rem at 100% -12%, #dcf3f5, transparent 70%), linear-gradient(180deg, #f8fbff, #eff5fd);
   --vet-surface: #ffffff;
-  --vet-border: #dfe5ed;
-  --vet-divider: #edf0f4;
+  --vet-pane: linear-gradient(180deg, #ffffff, #fcfdff);
+  --vet-sunken: #f0f5fc;
+  --vet-bar: rgb(255 255 255 / 0.78);
+  --vet-float: rgb(255 255 255 / 0.9);
+  --vet-blur: blur(16px) saturate(1.5);
+  --vet-overlay: rgb(28 48 82 / 0.36);
 
-  --vet-heading: #20354e;
-  --vet-text: #334155;
-  --vet-text-secondary: #667085;
-  --vet-text-muted: #8490a0;
+  /* Words */
+  --vet-heading: #16263f;
+  --vet-text: #33425b;
+  --vet-text-secondary: #52617a;
+  --vet-text-muted: #52617a;
+  --vet-link: #1c57a8;
+  --vet-link-row: #163b74;
 
-  --vet-success: #168a72;
-  --vet-success-bg: #e7f5f0;
-  --vet-warning: #d98c22;
-  --vet-warning-bg: #fff4de;
-  --vet-error: #d92d20;
-  --vet-error-bg: #feeceb;
-  --vet-info: #3978d5;
-  --vet-info-bg: #eaf1fc;
-  --vet-focus: #3978d5;
+  /* Lines: only between the rows of a table and the parts of a pane, very pale */
+  --vet-border: #e3ebf6;
+  --vet-divider: #ecf1f9;
+  --vet-border-strong: #c9d7ea;
+  /* What a tick box and the foot of a field are seen by: 3:1 on white and on the fill */
+  --vet-control-border: #6f84a6;
 
-  --vet-font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
-  --vet-font-size-xs: 12px;
-  --vet-font-size-sm: 13px;
-  --vet-font-size-base: 14px;
-  --vet-font-size-md: 15px;
-  --vet-font-size-lg: 18px;
-  --vet-font-size-xl: 20px;
-  --vet-font-size-page: 28px;
-  --vet-font-size-metric: 32px;
-  --vet-font-weight-regular: 400;
-  --vet-font-weight-medium: 500;
-  --vet-font-weight-semibold: 600;
-  --vet-font-weight-bold: 700;
+  /* A control: its fill at rest, under the pointer, pressed, chosen */
+  --vet-fill: #e7effb;
+  --vet-fill-hover: #d6e4f9;
+  --vet-fill-press: #c2d7f4;
+  --vet-pick: #cfe1fb;
+  --vet-pick-hover: #bdd5f8;
+  --vet-field: #eef3fb;
+  --vet-field-hover: #e4ecf8;
+  --vet-field-wrong: #fdeef0;
+  --vet-off: #e9eef5;
+  --vet-off-text: #55637a;
+  /* The mark of what is chosen or in view: the line of a tab, the bar of a row, a filled tick */
+  --vet-mark: #2a62b4;
+  --vet-mark-hover: #2054a0;
+  --vet-focus: #1769e0;
 
-  --vet-space-1: 4px;
-  --vet-space-2: 8px;
-  --vet-space-3: 12px;
-  --vet-space-4: 16px;
-  --vet-space-5: 20px;
-  --vet-space-6: 24px;
-  --vet-space-8: 32px;
-  --vet-space-12: 48px;
-
-  --vet-sidebar-width: 256px;
-  --vet-sidebar-collapsed: 64px;
-  --vet-topbar-height: 64px;
-  --vet-page-padding: 24px;
-  --vet-control-height: 40px;
-  --vet-table-row-height: 48px;
-  --vet-table-header-height: 44px;
-
-  --vet-radius-sm: 4px;
-  --vet-radius-md: 8px;
-  --vet-radius-icon: 10px;
-  --vet-radius-lg: 12px;
-
-  --vet-shadow-sm: 0 1px 3px rgba(19, 38, 59, 0.05);
-  --vet-shadow-md: 0 4px 12px rgba(19, 38, 59, 0.06);
-  --vet-shadow-dropdown: 0 8px 24px rgba(19, 38, 59, 0.1);
-  --vet-shadow-modal: 0 16px 48px rgba(19, 38, 59, 0.16);
-
-  --vet-transition-fast: 150ms;
-  --vet-transition-normal: 200ms;
-
-  /* ── Extensions: names the set has none for ──────────────────────────────────────────────────────────────── */
-  /* Codes are written in the one face of the Workspace too (V5.1 GD-02.1); the digits are tabular everywhere. */
-  --vet-font-mono: var(--vet-font-family);
-  --vet-leading-body: 1.57;
-  /* Older names of five quiet tones, each now a colour of V5: 500 the slate of a chart, 300 the line of a control, 200 the
-     line of a card, 100 the ground of information (a chosen chip), 50 the ground under the pointer. */
-  --vet-navy-500: #536b87;
-  --vet-navy-300: #8490a0;
-  --vet-navy-200: #dfe5ed;
-  --vet-navy-100: #eaf1fc;
-  --vet-navy-50: #f5f7fa;
-  /* Under the pointer and the head of a table (V5 --nen-re); a chosen row (V5 --nen-chon); a link (V5 --chu-lien-ket). */
-  --vet-bg-selected: #f5f7fa;
-  --vet-bg-chosen: #fce8e9;
-  --vet-link: #2b66c4;
-  /* The marks of a chart in the order of V5 GD-08.8; `mark` points at one of them, `other` is the group "Khác" and what a bar
-     is measured against. Always with words beside them. */
-  --vet-chart-1: #3978d5;
-  --vet-chart-2: #168a72;
-  --vet-chart-3: #d98c22;
-  --vet-chart-4: #8265c5;
-  --vet-chart-5: #21859b;
-  --vet-chart-6: #536b87;
-  --vet-chart-mark: #c91c24;
-  --vet-chart-other: #9caec2;
-  --vet-border-strong: #8490a0;
-  --vet-control-border: #818d9d;
-  --vet-ink-hover: #13263b;
-  --vet-on-ink: #ffffff;
-  --vet-brand: #c91c24;
-  --vet-brand-hover: #ae1820;
-  --vet-accent-soft: #fce8e9;
-  --vet-accent-text: #ae1820;
+  /* The main action (navy), what finishes or sends out (red), what takes away */
+  --vet-lead: linear-gradient(180deg, #3a70bd, #2656a0);
+  --vet-lead-hover: linear-gradient(180deg, #3265b1, #1e4a8f);
+  --vet-lead-press: #1b4380;
+  --vet-primary: #c8202f;
+  --vet-primary-hover: #a91b28;
+  --vet-main: linear-gradient(180deg, #d43343, #bd1e2d);
+  --vet-main-hover: linear-gradient(180deg, #c42a39, #a81a27);
+  --vet-main-press: #951622;
+  --vet-remove: #fde7ea;
+  --vet-remove-hover: #fbd3d8;
+  --vet-remove-press: #f6bcc4;
+  --vet-remove-text: #a51524;
   --vet-on-accent: #ffffff;
-  --vet-sidebar-on-selected: #ffffff;
-  /* A status written as text on its own tint: the colours of the set are for its dot, line and icon; the text takes
-     this darker tone of the same hue, so it keeps 4.5:1 on the tint (WCAG 2.1 AA). */
-  --vet-success-text: #116653;
-  --vet-warning-text: #8a540b;
-  --vet-warning-border: #d98c22;
-  --vet-error-text: #b42318;
-  --vet-error-border: #d92d20;
-  --vet-info-text: #245ba6;
-  --vet-attention: #475467;
-  --vet-attention-bg: #eef1f5;
-  --vet-attention-dot: #667085;
-  --vet-review: #245ba6;
-  --vet-review-bg: #eaf1fc;
-  --vet-series-3: var(--vet-chart-3);
-  --vet-shadow-sheet-bottom: 0 -8px 30px rgba(9, 9, 11, 0.12);
-  --vet-overlay: rgba(9, 9, 11, 0.5);
-  --vet-control-height-touch: 44px;
-  /* Touch inputs stay 16px so iOS does not zoom on focus. */
-  --vet-font-size-input-touch: 16px;
-  --vet-topbar-height-mobile: 52px;
-  --vet-tabbar-h: 56px;
-  --vet-loading-delay: 300ms;
-  --vet-nav-item-h: 40px;
-  --vet-content-max: 1440px;
 
-  /* People: thirty-six hues, ten degrees apart, picked from the account (src/lib/person-color.ts). */
+  /* A row of a table or a list */
+  --vet-bg-selected: #eaf2fd;
+  --vet-row-press: #e1ebfa;
+  --vet-bg-chosen: #dce9fd;
+  --vet-row-chosen-hover: #cfe0fb;
+  --vet-row-late: #fff4f4;
+  --vet-accent-soft: #dce9fd;
+
+  /* States: the dot or the sign, the pale ground, the words on it */
+  --vet-success: #12916f;
+  --vet-success-bg: #dbf4ea;
+  --vet-success-text: #0d5f4a;
+  --vet-warning: #b36a05;
+  --vet-warning-bg: #fdf0d3;
+  --vet-warning-text: #774604;
+  --vet-error: #cf2536;
+  --vet-error-bg: #fde6e8;
+  --vet-error-text: #ab1827;
+  --vet-info: #2f74d6;
+  --vet-info-bg: #deebfd;
+  --vet-info-text: #1d4f97;
+  --vet-review: #59399f;
+  --vet-review-bg: #ebe5fa;
+  --vet-review-dot: #7f5bd0;
+  --vet-attention: #43526a;
+  --vet-attention-bg: #e8edf5;
+  --vet-attention-dot: #6b7c96;
+
+  /* Charts: six series, the rest, three meanings and an ordered ramp of one hue. No red or orange among the series; their
+     hues keep their numbers, and a ring takes them in the order 2, 1, 5, 6, 4, in which every pair of neighbours was tested
+     for colour-blind readers. */
+  --vet-chart-1: #2a78d6;
+  --vet-chart-2: #7f8f12;
+  --vet-chart-3: #8a4fc8;
+  --vet-chart-4: #12a0b4;
+  --vet-chart-5: #b23f8f;
+  --vet-chart-6: #4a3aa7;
+  --vet-chart-other: #a9b8cd;
+  --vet-chart-late: #cf2536;
+  --vet-chart-wait: #c77708;
+  --vet-chart-good: #12916f;
+  --vet-chart-step-1: #a9c9f5;
+  --vet-chart-step-2: #6fa3ea;
+  --vet-chart-step-3: #2f74d6;
+  --vet-chart-step-4: #17468f;
+  --vet-chart-track: #e4ecf7;
+  --vet-chart-grid: #e8eef7;
+
+  /* The menu: three grounds to choose from, the first is the one of the set (elements.css, [data-nav]) */
+  --vet-sidebar: #f7faff;
+  --vet-sidebar-ground: linear-gradient(180deg, #ffffff, #e9f1fc);
+  --vet-sidebar-hover: #dde9fa;
+  --vet-sidebar-text: #34445e;
+  --vet-sidebar-icon: #50617c;
+  --vet-sidebar-heading: #16263f;
+  --vet-sidebar-mark: #2a62b4;
+  --vet-sidebar-focus: #1769e0;
+  --vet-nav-selected: var(--vet-primary);
+  --vet-sidebar-on-selected: #ffffff;
+  --vet-gold: #ffb02e;
+  --vet-brand-red: #ed2027;
+
+  /* Light and shadow */
+  --vet-shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.85), 0 1px 2px rgb(31 68 128 / 0.16);
+  --vet-shadow-lead: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 2px 6px -1px rgb(31 76 150 / 0.42);
+  --vet-shadow-main: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 2px 6px -1px rgb(180 28 44 / 0.4);
+  --vet-shadow-field: inset 0 1px 2px rgb(31 68 128 / 0.1), inset 0 -1px 0 var(--vet-control-border);
+  --vet-shadow-card: inset 0 1px 0 #ffffff, 0 1px 2px rgb(31 68 128 / 0.05), 0 8px 20px -12px rgb(31 68 128 / 0.22);
+  --vet-shadow-pop: inset 0 1px 0 #ffffff, 0 2px 6px rgb(31 68 128 / 0.08), 0 16px 36px -10px rgb(31 68 128 / 0.32);
+  --vet-shadow-modal: 0 4px 12px rgb(31 68 128 / 0.1), 0 28px 64px -16px rgb(20 44 88 / 0.42);
+  --vet-ink: #1f3352;
+  --vet-ink-hover: #2f4669;
+  --vet-on-ink: #ffffff;
+
+  /* People: thirty-six hues picked from the account (lib/person-color.ts); stores: twelve tones (lib/store-color.ts) */
   --vet-person-1: #862727;
   --vet-person-1-bg: #f7dede;
   --vet-person-2: #863727;
   --vet-person-2-bg: #f7e2de;
   --vet-person-3: #864727;
   --vet-person-3-bg: #f7e7de;
-  --vet-person-4: #865727;
+  --vet-person-4: #805325;
   --vet-person-4-bg: #f7ebde;
-  --vet-person-5: #866727;
+  --vet-person-5: #775b23;
   --vet-person-5-bg: #f7efde;
-  --vet-person-6: #7b6c24;
+  --vet-person-6: #6d6020;
   --vet-person-6-bg: #f7f3de;
-  --vet-person-7: #6f6f20;
+  --vet-person-7: #65651d;
   --vet-person-7-bg: #f7f7de;
-  --vet-person-8: #657321;
+  --vet-person-8: #5b681e;
   --vet-person-8-bg: #f3f7de;
-  --vet-person-9: #5b7722;
+  --vet-person-9: #51691e;
   --vet-person-9-bg: #eff7de;
-  --vet-person-10: #4d7722;
+  --vet-person-10: #456b1f;
   --vet-person-10-bg: #ebf7de;
-  --vet-person-11: #3e7722;
+  --vet-person-11: #386c1f;
   --vet-person-11-bg: #e7f7de;
-  --vet-person-12: #327b24;
+  --vet-person-12: #2c6d20;
   --vet-person-12-bg: #e2f7de;
-  --vet-person-13: #247b24;
+  --vet-person-13: #206e20;
   --vet-person-13-bg: #def7de;
-  --vet-person-14: #247b32;
+  --vet-person-14: #206e2d;
   --vet-person-14-bg: #def7e2;
-  --vet-person-15: #247b41;
+  --vet-person-15: #206d3a;
   --vet-person-15-bg: #def7e7;
-  --vet-person-16: #247b4f;
+  --vet-person-16: #206d46;
   --vet-person-16-bg: #def7eb;
-  --vet-person-17: #22775b;
+  --vet-person-17: #1f6c53;
   --vet-person-17-bg: #def7ef;
-  --vet-person-18: #227769;
+  --vet-person-18: #1f6c5f;
   --vet-person-18-bg: #def7f3;
-  --vet-person-19: #227777;
+  --vet-person-19: #1f6b6b;
   --vet-person-19-bg: #def7f7;
-  --vet-person-20: #267382;
+  --vet-person-20: #226775;
   --vet-person-20-bg: #def3f7;
-  --vet-person-21: #276786;
+  --vet-person-21: #266381;
   --vet-person-21-bg: #deeff7;
   --vet-person-22: #275786;
   --vet-person-22-bg: #deebf7;
@@ -222,53 +218,6 @@
   --vet-person-35-bg: #f7dee7;
   --vet-person-36: #862737;
   --vet-person-36-bg: #f7dee2;
-
-  /* ── Older names, aliases of the set (no value of their own) ─────────────────────────────────────────────── */
-  --vet-font-sans: var(--vet-font-family);
-  --vet-text-body: var(--vet-font-size-base);
-  --vet-text-table: var(--vet-font-size-base);
-  --vet-text-small: var(--vet-font-size-sm);
-  --vet-text-label: var(--vet-font-size-sm);
-  --vet-text-h1: var(--vet-font-size-page);
-  --vet-text-kpi: var(--vet-font-size-metric);
-  --vet-text-faint: var(--vet-text-muted);
-  --vet-ink: var(--vet-heading);
-  --vet-accent: var(--vet-primary);
-  --vet-accent-hover: var(--vet-primary-hover);
-  --vet-critical: var(--vet-error-text);
-  --vet-critical-bg: var(--vet-error-bg);
-  --vet-critical-dot: var(--vet-error);
-  --vet-critical-border: var(--vet-error-border);
-  --vet-blocked: var(--vet-warning-text);
-  --vet-blocked-bg: var(--vet-warning-bg);
-  --vet-blocked-dot: var(--vet-warning);
-  --vet-blocked-border: var(--vet-warning-border);
-  --vet-danger: var(--vet-error-text);
-  --vet-danger-bg: var(--vet-error-bg);
-  --vet-danger-border: var(--vet-error-border);
-  --vet-danger-strong: var(--vet-error-text);
-  --vet-warn: var(--vet-warning-text);
-  --vet-warn-bg: var(--vet-warning-bg);
-  --vet-warn-border: var(--vet-warning-border);
-  --vet-warn-dot: var(--vet-warning);
-  --vet-success-dot: var(--vet-success);
-  --vet-neutral: var(--vet-attention);
-  --vet-neutral-bg: var(--vet-attention-bg);
-  --vet-series-1: var(--vet-chart-1);
-  --vet-series-2: var(--vet-chart-2);
-  --vet-focus-ring: var(--vet-focus);
-  --vet-nav-selected: var(--vet-primary);
-  --vet-nav-marker: var(--vet-gold);
-  /* Names of @vet/ui 0.1.16, each a colour of the set, so the screens written with them keep working. */
-  --vet-border-control: var(--vet-control-border);
-  --vet-sidebar-bg: var(--vet-sidebar);
-  --vet-sidebar-muted: var(--vet-sidebar-icon);
-  --vet-sidebar-line: var(--vet-sidebar-hover);
-  --vet-sidebar-active: var(--vet-primary);
-  --vet-on-sidebar-active: var(--vet-sidebar-on-selected);
-  --vet-sidebar-marker: var(--vet-gold);
-  --vet-sidebar-focus-ring: #6ea2ee;
-  /* Store chips of 0.1.16: twelve tones picked from the store code (src/lib/store-color.ts), kept for the screens that colour a store. */
   --vet-store-1: #334155;
   --vet-store-1-bg: #e2e8f0;
   --vet-store-2: #86198f;
@@ -293,28 +242,250 @@
   --vet-store-11-bg: #f3e8dc;
   --vet-store-12: #57534e;
   --vet-store-12-bg: #e7e5e4;
-  --vet-radius-control: var(--vet-radius-md);
-  --vet-radius-card: var(--vet-radius-lg);
-  --vet-radius-dialog: var(--vet-radius-lg);
+
+  /* Type */
+  --vet-font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+  --vet-font-size-xs: 12px;
+  --vet-font-size-sm: 13px;
+  --vet-font-size-base: 14px;
+  --vet-font-size-md: 15px;
+  --vet-font-size-lg: 18px;
+  --vet-font-size-xl: 20px;
+  --vet-font-size-page: 28px;
+  --vet-font-size-metric: 27px;
+  /* Touch inputs stay 16px so iOS does not zoom on focus. */
+  --vet-font-size-input-touch: 16px;
+  --vet-font-weight-regular: 400;
+  --vet-font-weight-control: 500;
+  --vet-font-weight-medium: 600;
+  --vet-font-weight-title: 700;
+  --vet-leading-body: 1.57;
+  --vet-line-note: 18px;
+  --vet-line-control: 20px;
+  --vet-line-text: 22px;
+  --vet-line-section: 26px;
+  --vet-line-heading: 28px;
+  --vet-line-title: 36px;
+  --vet-line-figure: 40px;
+
+  /* Space and size */
+  --vet-space-1: 4px;
+  --vet-space-2: 8px;
+  --vet-space-3: 12px;
+  --vet-space-4: 16px;
+  --vet-space-5: 20px;
+  --vet-space-6: 24px;
+  --vet-space-8: 32px;
+  --vet-space-12: 48px;
+  --vet-control-height: 34px;
+  --vet-control-height-row: 28px;
+  --vet-control-height-sm: var(--vet-control-height);
+  --vet-control-height-compact: var(--vet-control-height);
+  --vet-control-height-touch: 44px;
+  --vet-table-row-height: 48px;
+  --vet-table-header-height: 44px;
+  --vet-sidebar-width: 256px;
+  --vet-sidebar-collapsed: 64px;
+  --vet-nav-item-h: 40px;
+  --vet-topbar-height: 56px;
+  --vet-topbar-height-mobile: 52px;
+  --vet-tabbar-h: 56px;
+  --vet-frame-gap: var(--vet-space-3);
+  --vet-page-padding: 24px;
+  --vet-content-max: 1440px;
+
+  /* Corners: a tag and a button are round, a field and a menu entry soft, a card and a dialog wide */
+  --vet-radius-sm: 6px;
+  --vet-radius-md: 10px;
+  --vet-radius-lg: 18px;
+  --vet-radius-control: 12px;
+  --vet-radius-card: 18px;
+  --vet-radius-dialog: 22px;
+  --vet-radius-frame: 22px;
   --vet-radius-pill: 999px;
-  --vet-shadow-card: 0 1px 2px rgba(19, 38, 59, 0.04);
-  --vet-shadow-raised: var(--vet-shadow-md);
-  --vet-shadow-pop: var(--vet-shadow-dropdown);
+
+  /* Time: only transform and opacity move, between 120 and 220 ms, and nothing at rest */
+  --vet-transition-fast: 120ms;
+  --vet-transition-normal: 180ms;
+  --vet-transition-slow: 220ms;
+  --vet-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --vet-loading-delay: 300ms;
+
+  /* Signs drawn by a style */
+  --vet-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
+  --vet-tick-some: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
+  --vet-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236f84a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  /* Other names of the same things, kept for the screens that use them: no value of their own */
+  --vet-font-sans: var(--vet-font-family);
+  --vet-font-mono: var(--vet-font-family);
+  --vet-font-weight-semibold: var(--vet-font-weight-medium);
+  --vet-font-weight-bold: var(--vet-font-weight-medium);
+  --vet-text-body: var(--vet-font-size-base);
+  --vet-text-table: var(--vet-font-size-base);
+  --vet-text-small: var(--vet-font-size-sm);
+  --vet-text-label: var(--vet-font-size-sm);
+  --vet-text-h1: var(--vet-font-size-page);
+  --vet-text-kpi: var(--vet-font-size-metric);
+  --vet-text-faint: var(--vet-text-muted);
+  --vet-accent: var(--vet-primary);
+  --vet-accent-hover: var(--vet-primary-hover);
+  --vet-accent-text: var(--vet-error-text);
+  --vet-brand: var(--vet-error-text);
+  --vet-critical: var(--vet-error-text);
+  --vet-danger: var(--vet-error-text);
+  --vet-warn: var(--vet-warning-text);
+  --vet-warn-dot: var(--vet-warning);
+  --vet-success-dot: var(--vet-success);
+  --vet-chart-mark: var(--vet-chart-late);
+  --vet-chart-radius: var(--vet-radius-sm);
+  --vet-series-1: var(--vet-chart-1);
+  --vet-navy-50: var(--vet-bg-selected);
+  --vet-navy-100: var(--vet-pick);
+  --vet-navy-200: var(--vet-pick-hover);
+  --vet-navy-300: var(--vet-border-strong);
+  --vet-hover: var(--vet-fill-hover);
+  --vet-press: var(--vet-fill-press);
+  --vet-control-fill: var(--vet-fill);
+  --vet-control-hover: var(--vet-fill-hover);
+  --vet-control-line: var(--vet-border-strong);
+  --vet-radius-icon: var(--vet-radius-md);
+  --vet-shadow-sm: var(--vet-shadow-card);
+  --vet-shadow-md: var(--vet-shadow-card);
+  --vet-shadow-raised: var(--vet-shadow-pop);
+  --vet-shadow-dropdown: var(--vet-shadow-pop);
   --vet-shadow-sheet: var(--vet-shadow-modal);
   --vet-sidebar-w: var(--vet-sidebar-width);
   --vet-sidebar-w-collapsed: var(--vet-sidebar-collapsed);
-  --vet-header-h: var(--vet-topbar-height);
+  --vet-header-h: calc(var(--vet-topbar-height) + var(--vet-frame-gap));
   --vet-header-h-mobile: var(--vet-topbar-height-mobile);
   --vet-main-pad-y: var(--vet-page-padding);
   --vet-main-pad-x: var(--vet-page-padding);
-  --vet-fade-duration: var(--vet-transition-normal);
-  --vet-sidebar-duration: var(--vet-transition-fast);
+  --vet-sidebar-duration: var(--vet-transition-normal);
 }
 
-/* Dark: V5 sets no dark colours, so this set is built on its two navies: the page is --vet-sidebar of
-   the light set (#13263b), a card its hover (#20354e), and the menu goes one step under the page so the three stay apart.
-   The main button and the gold keep their light values. The same names, colours only; aliases follow. */
+/* Dark: two navies, the page under and the pane over it; the same names, colours and shadows only. */
 :root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --vet-background: #12213a;
+  --vet-page: radial-gradient(64rem 30rem at 8% -10%, #1d3a63, transparent 72%), linear-gradient(180deg, #14253f, #101e35);
+  --vet-surface: #1d3150;
+  --vet-pane: linear-gradient(180deg, #203556, #1c2f4d);
+  --vet-sunken: #192b47;
+  --vet-bar: rgb(28 48 79 / 0.82);
+  --vet-float: rgb(37 60 96 / 0.94);
+  --vet-overlay: rgb(5 11 22 / 0.6);
+
+  --vet-heading: #f4f8fe;
+  --vet-text: #dce6f4;
+  --vet-text-secondary: #b6c5da;
+  --vet-text-muted: #b6c5da;
+  --vet-link: #b0d0ff;
+  --vet-link-row: #cfe2fd;
+
+  --vet-border: #2b4265;
+  --vet-divider: #273d5f;
+  --vet-border-strong: #41597f;
+  --vet-control-border: #8ba5ca;
+
+  --vet-fill: #2d4870;
+  --vet-fill-hover: #385784;
+  --vet-fill-press: #223a5e;
+  --vet-pick: #2f5a98;
+  --vet-pick-hover: #34639f;
+  --vet-field: #172843;
+  --vet-field-hover: #1f3455;
+  --vet-field-wrong: #3c2438;
+  --vet-off: #253a59;
+  --vet-off-text: #a9b9cf;
+  --vet-mark: #8fbcff;
+  --vet-mark-hover: #b0d0ff;
+  --vet-focus: #ffd166;
+
+  --vet-lead: linear-gradient(180deg, #3b74c5, #2f65b3);
+  --vet-lead-hover: linear-gradient(180deg, #3569b8, #295a9f);
+  --vet-lead-press: #234f8f;
+  --vet-primary: #c8202f;
+  --vet-primary-hover: #d9303f;
+  --vet-main: linear-gradient(180deg, #d43343, #bd1e2d);
+  --vet-main-hover: linear-gradient(180deg, #c42a39, #a81a27);
+  --vet-main-press: #a01926;
+  --vet-remove: #53293a;
+  --vet-remove-hover: #673145;
+  --vet-remove-press: #432032;
+  --vet-remove-text: #ffc6cb;
+  --vet-on-accent: #ffffff;
+
+  --vet-bg-selected: #243b5e;
+  --vet-row-press: #1a2d4a;
+  --vet-bg-chosen: #284a7c;
+  --vet-row-chosen-hover: #2e5389;
+  --vet-row-late: #33293f;
+  --vet-accent-soft: #284a7c;
+
+  --vet-success: #3cc79d;
+  --vet-success-bg: #1c4a4b;
+  --vet-success-text: #97ead1;
+  --vet-warning: #eba73f;
+  --vet-warning-bg: #4b412c;
+  --vet-warning-text: #ffd28a;
+  --vet-error: #ff7a80;
+  --vet-error-bg: #55293a;
+  --vet-error-text: #ffbcc0;
+  --vet-info: #6fa9f5;
+  --vet-info-bg: #264a7c;
+  --vet-info-text: #c0daff;
+  --vet-review: #d6c6ff;
+  --vet-review-bg: #3c3770;
+  --vet-review-dot: #a78bf0;
+  --vet-attention: #dce6f4;
+  --vet-attention-bg: #324a6c;
+  --vet-attention-dot: #9fb2cc;
+
+  --vet-chart-1: #4a8fe0;
+  --vet-chart-2: #939a10;
+  --vet-chart-3: #a678e8;
+  --vet-chart-4: #22b0c4;
+  --vet-chart-5: #d45592;
+  --vet-chart-6: #8080ee;
+  --vet-chart-other: #6f86a8;
+  --vet-chart-late: #ff7a80;
+  --vet-chart-wait: #eba73f;
+  --vet-chart-good: #3cc79d;
+  --vet-chart-step-1: #4568a0;
+  --vet-chart-step-2: #5d8fd6;
+  --vet-chart-step-3: #94bdf5;
+  --vet-chart-step-4: #d6e7ff;
+  --vet-chart-track: #2b4265;
+  --vet-chart-grid: #2b4265;
+
+  --vet-sidebar: #1a2d4a;
+  --vet-sidebar-ground: linear-gradient(180deg, #213859, #182a46);
+  --vet-sidebar-hover: #2b4570;
+  --vet-sidebar-text: #dce6f4;
+  --vet-sidebar-icon: #b6c5da;
+  --vet-sidebar-heading: #ffffff;
+  --vet-sidebar-mark: #8fbcff;
+  --vet-sidebar-focus: #ffd166;
+  --vet-sidebar-on-selected: #ffffff;
+  --vet-gold: #ffb02e;
+  --vet-brand-red: #ff6b70;
+
+  --vet-shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.3);
+  --vet-shadow-lead: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 2px 6px -1px rgb(0 0 0 / 0.45);
+  --vet-shadow-main: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 2px 6px -1px rgb(0 0 0 / 0.45);
+  --vet-shadow-field: inset 0 1px 2px rgb(0 0 0 / 0.3), inset 0 -1px 0 var(--vet-control-border);
+  --vet-shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 8px 20px -12px rgb(0 0 0 / 0.55);
+  --vet-shadow-pop: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 16px 36px -10px rgb(0 0 0 / 0.65);
+  --vet-shadow-modal: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 28px 64px -16px rgb(0 0 0 / 0.75);
+  --vet-ink: #e4edfa;
+  --vet-ink-hover: #cfdff5;
+  --vet-on-ink: #16263f;
+  --vet-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231d3150' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
+  --vet-tick-some: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231d3150' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
+
+  /* People and stores */
   --vet-person-1: #ed9797;
   --vet-person-1-bg: #452121;
   --vet-person-2: #eda597;
@@ -387,18 +558,6 @@
   --vet-person-35-bg: #45212d;
   --vet-person-36: #ed97a5;
   --vet-person-36-bg: #452127;
-  color-scheme: dark;
-
-  --vet-brand-red: #ff6b70;
-  --vet-primary: #c91c24;
-  --vet-primary-hover: #ae1820;
-  --vet-gold: #ffa619;
-  --vet-sidebar: #0f2033;
-  --vet-sidebar-hover: #20354e;
-  --vet-sidebar-text: #dce5ef;
-  --vet-sidebar-icon: #b8c5d5;
-  --vet-sidebar-focus-ring: #6ea2ee;
-  /* Store chips of 0.1.16: twelve tones picked from the store code (src/lib/store-color.ts), kept for the screens that colour a store. */
   --vet-store-1: #cbd5e1;
   --vet-store-1-bg: #1e293b;
   --vet-store-2: #f0abfc;
@@ -423,471 +582,95 @@
   --vet-store-11-bg: #3b2414;
   --vet-store-12: #d6d3d1;
   --vet-store-12-bg: #292524;
-  --vet-background: #13263b;
-  --vet-surface: #20354e;
-  --vet-border: #3a526e;
-  --vet-divider: #2e4662;
-  --vet-heading: #f3f6fa;
-  --vet-text: #dce5ef;
-  --vet-text-secondary: #b8c5d5;
-  --vet-text-muted: #8fa3ba;
-  --vet-success: #2fb894;
-  --vet-success-bg: #1d4a48;
-  --vet-warning: #e8a03c;
-  --vet-warning-bg: #4a4027;
-  --vet-error: #f0554a;
-  --vet-error-bg: #54303d;
-  --vet-info: #6aa2ef;
-  --vet-info-bg: #264a78;
-  --vet-focus: #6aa2ef;
+}
 
-  --vet-bg-selected: #2a425e;
-  --vet-bg-chosen: #4a2a3a;
-  --vet-link: #9cc3f9;
-  --vet-chart-1: #6aa2ef;
-  --vet-chart-2: #2fb894;
-  --vet-chart-3: #e8a03c;
-  --vet-chart-4: #a996e3;
-  --vet-chart-5: #4fb3c9;
-  --vet-chart-6: #8fa3ba;
-  --vet-chart-mark: #ff8a84;
-  --vet-chart-other: #8296ad;
-  --vet-border-strong: #7088a3;
-  --vet-control-border: #8fa3ba;
-  --vet-ink-hover: #dce5ef;
-  --vet-on-ink: #13263b;
-  --vet-brand: #ffb4ae;
-  --vet-brand-hover: #ffc8c4;
-  --vet-accent-soft: #4a2a3a;
-  --vet-accent-text: #ffb4ae;
-  --vet-on-accent: #ffffff;
-  --vet-sidebar-on-selected: #ffffff;
-  --vet-success-text: #8be3cb;
-  --vet-warning-text: #ffcb7a;
-  --vet-warning-border: #8a6423;
-  --vet-error-text: #ffb4ae;
-  --vet-error-border: #8f3238;
-  --vet-info-text: #b4d2fb;
-  --vet-attention: #dce5ef;
-  --vet-attention-bg: #334b67;
-  --vet-attention-dot: #b8c5d5;
-  --vet-review: #b4d2fb;
-  --vet-review-bg: #264a78;
-
-  --vet-navy-500: #8296ad;
-  --vet-navy-300: #8fa3ba;
-  --vet-navy-200: #3a526e;
-  --vet-navy-100: #264a78;
-  --vet-navy-50: #1a2f47;
-
-  --vet-shadow-card: none;
-  --vet-shadow-md: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --vet-shadow-dropdown: 0 10px 30px rgba(0, 0, 0, 0.5);
-  --vet-shadow-modal: -12px 0 40px rgba(0, 0, 0, 0.5);
-  --vet-shadow-sheet-bottom: 0 -8px 30px rgba(0, 0, 0, 0.5);
-  --vet-overlay: rgba(0, 0, 0, 0.65);
+/*
+ * The ground of the menu. The set has one (the values above); these are the two others it was compared with. The attribute
+ * goes on <html> or on a box around a menu; the ones not chosen are taken out with the choice.
+ */
+[data-nav='blue'] {
+  --vet-sidebar: #3a68a8;
+  --vet-sidebar-ground: linear-gradient(180deg, #4170b1, #335e9c);
+  --vet-sidebar-hover: #2b5491;
+  --vet-sidebar-text: #ffffff;
+  --vet-sidebar-icon: #f2f7ff;
+  --vet-sidebar-heading: #ffffff;
+  --vet-sidebar-mark: #ffffff;
+  --vet-sidebar-focus: #ffffff;
+}
+[data-nav='navy'] {
+  --vet-sidebar: #2b4467;
+  --vet-sidebar-ground: linear-gradient(180deg, #34517a, #263d5e);
+  --vet-sidebar-hover: #46628b;
+  --vet-sidebar-text: #e8effa;
+  --vet-sidebar-icon: #d3deee;
+  --vet-sidebar-heading: #ffffff;
+  --vet-sidebar-mark: #ffffff;
+  --vet-sidebar-focus: #ffffff;
+}
+:root[data-theme='dark'] [data-nav='blue'],
+:root[data-theme='dark'][data-nav='blue'] {
+  --vet-sidebar: #284c80;
+  --vet-sidebar-ground: linear-gradient(180deg, #2e578f, #234473);
+  --vet-sidebar-hover: #375f99;
+  --vet-sidebar-icon: #e6eefb;
+}
+:root[data-theme='dark'] [data-nav='navy'],
+:root[data-theme='dark'][data-nav='navy'] {
+  --vet-sidebar: #0f1d33;
+  --vet-sidebar-ground: linear-gradient(180deg, #14263f, #0d1a2e);
+  --vet-sidebar-hover: #263f63;
 }
 
 /* Phone and upright tablet: 820px and below */
 @media (max-width: 820px) {
   :root {
-    --vet-text-h1: var(--vet-font-size-xl);
+    --vet-text-h1: 17px;
     --vet-font-size-metric: 24px;
+    --vet-line-title: 24px;
+    --vet-line-figure: 32px;
+    --vet-frame-gap: 0px;
     --vet-main-pad-y: var(--vet-space-4);
     --vet-main-pad-x: var(--vet-space-4);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --vet-fade-duration: 0s;
-    --vet-sidebar-duration: 0s;
-  }
-}
-
-/* From 1600px the page has 32px at its sides (V5.1 F6). */
+/* From 1600px the page has 32px at its sides; a wide screen gives a board the room beyond the usual page width. */
 @media (min-width: 1600px) {
   :root {
     --vet-main-pad-x: var(--vet-space-8);
   }
 }
-
-/* A wide screen gives the design board the room beyond the usual page width. */
 @media (min-width: 1440px) {
   :root[data-board-wide] {
     --vet-content-max: 1760px;
   }
 }
 
-@supports (color: color-mix(in srgb, red, red)) {
-  /*
-   * The look "glass": <html data-look="glass">. Everything of the look is here: without the attribute nothing above changes.
-   * No colour of its own: a pane, a tint, a line and a shadow is a colour of the set seen through, or two of them mixed.
-   * Text: the styles of V5 F2, sizes from the tokens above and line heights from theme.css. A grey second line is a note, 12/400.
-   * Four corners: 6 a tag, 8 a control, 12 a card, 16 the frame.
-   */
-  :root[data-look='glass'] {
-    /* Colours, type and sizes of the look */
-    --vet-primary: #c8202f;
-    --vet-primary-hover: #a91b28;
-    --vet-sidebar: #15263f;
-    --vet-sidebar-hover: #223654;
-    --vet-background: #f3f5f8;
-    --vet-heading: #1c2c47;
-    --vet-text: #34425a;
-    --vet-text-secondary: #546279;
-    --vet-text-muted: #56647b;
-    --vet-success: #1a9276;
-    --vet-warning: #a86408;
-    --vet-warning-pale: #fdf2dd;
-    --vet-error: #c8202f;
-    --vet-font-size-metric: 27px;
-    --vet-font-weight-medium: 600;
-    --vet-font-weight-control: 500;
-    --vet-font-weight-section: 600;
-    --vet-font-weight-title: 700;
-    --vet-figure-edge: 3px;
-    --vet-figure-act: var(--vet-error);
-    --vet-figure-miss: var(--vet-warning);
-    --vet-figure-normal: var(--vet-success);
-    --vet-figure-glyph-act: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v5M12 16.5v.01'/%3E%3C/svg%3E");
-    --vet-figure-glyph-miss: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 9v4M12 17v.01M3 20h18L12 4z'/%3E%3C/svg%3E");
-    --vet-figure-glyph-normal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-7M22 20H2'/%3E%3C/svg%3E");
-    --vet-figure-tile: 28px;
-    --vet-tint-card: 6%;
-    --vet-tint-tag: 13%;
-    --vet-tint-tile: 16%;
-    --vet-page-base: #f3f5f8;
-    --vet-chart-1: #2a78d6;
-    --vet-chart-2: #7f8f12;
-    --vet-chart-3: #8a4fc8;
-    --vet-chart-4: #12a0b4;
-    --vet-chart-5: #b23f8f;
-    --vet-chart-6: #4a3aa7;
-    --vet-brand-hover: #a91b28;
-    --vet-accent-text: #c8202f;
-    --vet-success-text: var(--vet-text);
-    --vet-warning-text: #7d4a04;
-    --vet-warning-border: #a86408;
-    --vet-error-text: #be1c2a;
-    --vet-error-border: #c8202f;
-    --vet-person-4: #805325;
-    --vet-person-5: #775b23;
-    --vet-person-6: #6d6020;
-    --vet-person-7: #65651d;
-    --vet-person-8: #5b681e;
-    --vet-person-9: #51691e;
-    --vet-person-10: #456b1f;
-    --vet-person-11: #386c1f;
-    --vet-person-12: #2c6d20;
-    --vet-person-13: #206e20;
-    --vet-person-14: #206e2d;
-    --vet-person-15: #206d3a;
-    --vet-person-16: #206d46;
-    --vet-person-17: #1f6c53;
-    --vet-person-18: #1f6c5f;
-    --vet-person-19: #1f6b6b;
-    --vet-person-20: #226775;
-    --vet-person-21: #266381;
-
-    /* Glass: the frame, a card (a table adds a second pane to it), a white button, what opens over the page */
-    --vet-glass-frame: var(--vet-surface);
-    --vet-glass-card: var(--vet-surface);
-    --vet-glass-row: var(--vet-surface);
-    --vet-glass-control: var(--vet-surface);
-    --vet-glass-over: var(--vet-surface);
-    --vet-glass-solid: #f3f6fb;
-    --vet-glass-pane: var(--vet-surface);
-    --vet-glass-head: #f3f6fb;
-    --vet-glass-locked: color-mix(in srgb, var(--vet-heading) 12%, var(--vet-surface));
-    --vet-glass-tile: color-mix(in srgb, var(--vet-info) 6%, transparent);
-    --vet-glass-light: color-mix(in srgb, var(--vet-on-accent) 95%, transparent);
-    --vet-glass-blur: blur(16px) saturate(1.3);
-    --vet-glass-nav: linear-gradient(180deg, color-mix(in srgb, var(--vet-info) 30%, transparent), transparent 22%) var(--vet-sidebar);
-    --vet-glass-nav-tint: color-mix(in srgb, var(--vet-sidebar-text) 14%, transparent);
-    --vet-page: linear-gradient(180deg, #fbfcfe, #f1f5fb);
-
-    /* The light on the edge of a pane, and its shadow */
-    --vet-edge-main: inset 0 1px 0 color-mix(in srgb, var(--vet-on-accent) 52%, transparent), 0 4px 12px color-mix(in srgb, var(--vet-primary) 36%, transparent);
-    --vet-edge-nav: inset 1px 1px 0 color-mix(in srgb, var(--vet-on-accent) 28%, transparent), 0 8px 24px color-mix(in srgb, var(--vet-sidebar) 14%, transparent);
-    --vet-shadow-tag: inset 0 0 0 1px var(--vet-border);
-    --vet-shadow-card: 0 1px 2px color-mix(in srgb, var(--vet-sidebar) 6%, transparent);
-    --vet-shadow-dropdown: inset 1px 1px 0 var(--vet-glass-light), 0 14px 40px color-mix(in srgb, var(--vet-sidebar) 24%, transparent);
-    --vet-shadow-modal: inset 1px 1px 0 var(--vet-glass-light), 0 20px 60px color-mix(in srgb, var(--vet-sidebar) 32%, transparent);
-    --vet-overlay: color-mix(in srgb, var(--vet-sidebar) 42%, transparent);
-
-    /*
-     * A control (a field, a select, a button, a box to tick): one recipe, seen on every ground. A tint of navy and blue, a
-     * line of 3:1, a light on its upper edge and a soft shadow; no blur, so a table full of them scrolls as before.
-     */
-    /* One blue: the light end of the menu. Edges, tints, what is chosen, links and the focus ring are steps of it. */
-    --vet-navy: color-mix(in srgb, var(--vet-info) 30%, var(--vet-sidebar));
-    --vet-navy-link: color-mix(in srgb, var(--vet-info) 62%, var(--vet-sidebar));
-    --vet-control-fill: var(--vet-surface);
-    --vet-control-hover: color-mix(in srgb, var(--vet-navy-link) 9%, var(--vet-surface));
-    --vet-control-line: var(--vet-line-soft);
-    --vet-control-wrong: color-mix(in srgb, var(--vet-error) 9%, transparent);
-    --vet-control-hint: color-mix(in srgb, var(--vet-text-secondary) 45%, var(--vet-text));
-    /*
-     * Buttons (theme.css draws them all with one recipe): each kind only gives other values under the same names.
-     * The bare names are the white button. `lead` is the main action of a part of the screen, whose result can be changed
-     * again; `main` finishes a step or sends something out; `remove` takes away or refuses; `chosen` is not a button to
-     * press but where one is, sunk into the page. A look with a white leading button sets the `lead` names to the bare ones.
-     */
-    /* The edge of a white button and of a field, one light line for both; a small box to tick has a stronger one (3:1). */
-    --vet-line-soft: #c2cddd;
-    --vet-line-box: #5f789c;
-    --vet-button-text: #14233c;
-    --vet-button-line: var(--vet-line-soft);
-    --vet-button-line-hover: #1b3a68;
-    --vet-button-ground: #ffffff;
-    --vet-button-ground-hover: linear-gradient(180deg, #c9dcf6, #b3cdf0);
-    --vet-button-ground-press: #94b5e2;
-    --vet-button-edge: none;
-    --vet-button-edge-hover: none;
-    --vet-button-edge-solid: inset 0 1px 0 rgb(255 255 255 / 0.42), 0 2px 5px rgb(20 36 64 / 0.32);
-    --vet-button-edge-press: inset 0 2px 4px rgb(19 38 59 / 0.38);
-    --vet-button-lead-text: #ffffff;
-    --vet-button-lead-line: #1b3a68;
-    --vet-button-lead-line-hover: #a9ccff;
-    --vet-button-lead: linear-gradient(180deg, #3d6cad, #244d8b 55%, #1f447f);
-    --vet-button-lead-hover: linear-gradient(180deg, #4474be, #3a6db7 55%, #3567b1);
-    --vet-button-lead-press: #122a4f;
-    --vet-button-main-line: #a81624;
-    --vet-button-main-line-hover: #5c0811;
-    --vet-button-main: linear-gradient(180deg, #d63a4b, #bd1f2e 55%, #b51a28);
-    --vet-button-main-hover: linear-gradient(180deg, #a52330, #8d131f 55%, #870f1b);
-    --vet-button-main-press: #6d0c16;
-    --vet-button-remove-text: #a81624;
-    --vet-button-remove-text-hover: #7a0c17;
-    --vet-button-remove-line: #c4303e;
-    --vet-button-remove-line-hover: #8c121e;
-    --vet-button-remove: #ffffff;
-    --vet-button-remove-hover: linear-gradient(180deg, #f9cdd1, #f4b8be);
-    --vet-button-remove-press: #eb9ea6;
-    --vet-button-chosen-line: #17305a;
-    --vet-button-chosen: linear-gradient(#17305a, #17305a);
-    --vet-button-chosen-hover: linear-gradient(#2c5290, #2c5290);
-    --vet-button-chosen-edge: inset 0 2px 3px rgb(0 0 0 / 0.5);
-    /*
-     * What is chosen among others has three looks: a tab has a navy line under it, a choice of a tray (the views of a screen)
-     * is white on the tray, a filter and any other toggle is pale blue in a navy line. A box to tick, a switch and the two
-     * ends of a range of days keep the navy ground above.
-     */
-    --vet-pick: #dfe9f8;
-    --vet-pick-hover: #cddcf3;
-    --vet-pill-hover: #e3ecfa;
-    --vet-pick-line: #17305a;
-    --vet-tab-line: #17305a;
-    --vet-tab-text: #46566e;
-    --vet-tray: #e4eaf3;
-    --vet-tray-hover: #d3def0;
-    --vet-tray-text: #3d4d66;
-    --vet-tray-on: #ffffff;
-    /* The words that name a row: the code of an order, a link to a record. */
-    --vet-link-row: #14305e;
-    --vet-head-text: #46566e;
-    --vet-button-off: #e6eaf0;
-    --vet-button-off-line: transparent;
-    --vet-button-off-text: #536177;
-    /* What has no ground of its own (words, a row, a card, a choice of a list): under the pointer, pressed, chosen. */
-    --vet-hover: #b3cdf0;
-    --vet-press: #94b5e3;
-    --vet-row-hover: #d5e3f8;
-    --vet-row-press: #c0d5f3;
-    --vet-row-chosen: #e6eefb;
-    --vet-row-chosen-hover: #d5e3f8;
-    --vet-field-hover: #d6e4f8;
-    --vet-ring: #1769e0;
-    --vet-tint-badge: 22%;
-    --vet-tag-neutral: var(--vet-text-secondary);
-    --vet-tag-wait: #e08a00;
-    --vet-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
-    --vet-tick-some: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
-
-    /* A state is a tint of a solid pane, in the colour of its dot: its words read the same wherever it lies */
-    --vet-bg-selected: color-mix(in srgb, var(--vet-info) 10%, transparent);
-    --vet-navy-50: color-mix(in srgb, var(--vet-info) 8%, transparent);
-    --vet-navy-100: color-mix(in srgb, var(--vet-info) 17%, transparent);
-    --vet-attention-bg: color-mix(in srgb, var(--vet-attention-dot) 14%, var(--vet-surface));
-    --vet-info-bg: color-mix(in srgb, var(--vet-info) 18%, var(--vet-surface));
-    --vet-review-bg: var(--vet-info-bg);
-    --vet-success-bg: color-mix(in srgb, var(--vet-success) 16%, var(--vet-surface));
-    --vet-warning-bg: color-mix(in srgb, var(--vet-warning) 20%, var(--vet-surface));
-    --vet-error-bg: color-mix(in srgb, var(--vet-error) 13%, var(--vet-surface));
-
-    /* Text and lines; what a person types in has a line of its own (3:1) */
-    --vet-brand: var(--vet-accent-text);
-    --vet-border: color-mix(in srgb, var(--vet-heading) 13%, transparent);
-    --vet-divider: color-mix(in srgb, var(--vet-heading) 10%, transparent);
-    --vet-control-border: var(--vet-border);
-    --vet-accent-soft: color-mix(in srgb, var(--vet-info) 13%, var(--vet-surface));
-    --vet-border-strong: var(--vet-border);
-    --vet-navy-200: var(--vet-border);
-    --vet-navy-300: var(--vet-border);
-    --vet-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238490a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-
-    /* Type: half bold is for a title, which says so itself */
-    --vet-font-weight-semibold: var(--vet-font-weight-medium);
-    --vet-font-weight-bold: var(--vet-font-weight-medium);
-    --vet-line-note: 18px;
-    --vet-line-control: 20px;
-    --vet-line-text: 22px;
-    --vet-line-section: 26px;
-    --vet-line-heading: 28px;
-    --vet-line-title: 36px;
-    --vet-line-page: 36px;
-    --vet-line-figure: 40px;
-
-    /* Shape and size */
-    --vet-control-height: 34px;
-    --vet-control-height-row: 28px;
-    --vet-control-height-sm: var(--vet-control-height);
-    --vet-control-height-compact: var(--vet-control-height);
-    --vet-radius-sm: 6px;
-    --vet-radius-icon: var(--vet-radius-md);
-    --vet-radius-frame: 16px;
-    --vet-frame-gap: var(--vet-space-3);
-    --vet-topbar-height: 56px;
-    --vet-header-h: calc(var(--vet-topbar-height) + var(--vet-frame-gap));
+/* Solid in place of glass: no blur in the browser, less transparency asked for, or a weak machine (lib/plain-glass.ts). */
+@supports not (backdrop-filter: blur(1px)) {
+  :root {
+    --vet-bar: var(--vet-surface);
+    --vet-float: var(--vet-surface);
   }
-
-  :root[data-look='glass']:not([data-theme='dark']) {
-    --vet-background: var(--vet-glass-head);
-    /* A pair: orange words lie on their pale orange, not on a tint of the pane. */
-    --vet-warning-bg: var(--vet-warning-pale);
-    --vet-link: var(--vet-navy-link);
-    --vet-focus: var(--vet-navy-link);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --vet-bar: var(--vet-surface);
+    --vet-float: var(--vet-surface);
+    --vet-blur: none;
   }
+}
+:root[data-plain] {
+  --vet-bar: var(--vet-surface);
+  --vet-float: var(--vet-surface);
+  --vet-blur: none;
+}
 
-  :root[data-look='glass'][data-theme='dark'] {
-    --vet-sidebar: #0f2033;
-    --vet-sidebar-hover: #20354e;
-    --vet-background: #13263b;
-    --vet-heading: #f3f6fa;
-    --vet-text: #dce5ef;
-    --vet-text-muted: #a9b9cc;
-    --vet-success: #2fb894;
-    --vet-warning: #e8a03c;
-    --vet-warning-pale: #4a4027;
-    --vet-error: #f0554a;
-    --vet-tint-card: 12%;
-    --vet-tint-tag: 26%;
-    --vet-tint-tile: 30%;
-    --vet-page-base: #13263b;
-    --vet-chart-1: #4a8fe0;
-    --vet-chart-2: #939a10;
-    --vet-chart-3: #a678e8;
-    --vet-chart-4: #22b0c4;
-    --vet-chart-5: #d45592;
-    --vet-chart-6: #8080ee;
-    --vet-brand-hover: #ffc8c4;
-    --vet-accent-text: #ffb4ae;
-    --vet-success-text: #8be3cb;
-    --vet-warning-text: #ffcb7a;
-    --vet-warning-border: #8a6423;
-    --vet-error-text: #ffb4ae;
-    --vet-error-border: #8f3238;
-    --vet-person-4: #edc297;
-    --vet-person-5: #edd097;
-    --vet-person-6: #edde97;
-    --vet-person-7: #eded97;
-    --vet-person-8: #deed97;
-    --vet-person-9: #d0ed97;
-    --vet-person-10: #c2ed97;
-    --vet-person-11: #b4ed97;
-    --vet-person-12: #a5ed97;
-    --vet-person-13: #97ed97;
-    --vet-person-14: #97eda5;
-    --vet-person-15: #97edb4;
-    --vet-person-16: #97edc2;
-    --vet-person-17: #97edd0;
-    --vet-person-18: #97edde;
-    --vet-person-19: #97eded;
-    --vet-person-20: #97deed;
-    --vet-person-21: #97d0ed;
-
-    --vet-glass-frame: var(--vet-surface);
-    --vet-glass-card: color-mix(in srgb, var(--vet-info) 12%, transparent);
-    --vet-glass-row: color-mix(in srgb, var(--vet-info) 10%, var(--vet-background));
-    --vet-glass-solid: color-mix(in srgb, var(--vet-info) 10%, var(--vet-surface));
-    --vet-glass-head: color-mix(in srgb, var(--vet-info) 18%, var(--vet-surface));
-    --vet-glass-pane: color-mix(in srgb, var(--vet-info) 16%, var(--vet-page-base));
-    --vet-glass-control: color-mix(in srgb, var(--vet-info) 14%, transparent);
-    --vet-glass-tile: var(--vet-navy-50);
-    --vet-control-wrong: color-mix(in srgb, var(--vet-error) 20%, transparent);
-    --vet-control-hint: var(--vet-text-secondary);
-    /* On the dark page the same blue turns round: edges and links are its light end, what is chosen its middle. */
-    --vet-navy: color-mix(in srgb, var(--vet-info) 62%, var(--vet-on-accent));
-    --vet-navy-link: var(--vet-link);
-    --vet-line-soft: #55708f;
-    --vet-line-box: #8ba6c8;
-    --vet-button-text: #f3f7fd;
-    --vet-button-line: var(--vet-line-soft);
-    --vet-button-line-hover: #e2eeff;
-    --vet-button-ground: #304b69;
-    --vet-button-ground-hover: linear-gradient(180deg, #4f739f, #456a98);
-    --vet-button-ground-press: #1c3350;
-    --vet-button-edge-solid: inset 0 1px 0 rgb(255 255 255 / 0.38), 0 2px 5px rgb(0 0 0 / 0.45);
-    --vet-button-edge-press: inset 0 2px 5px rgb(0 0 0 / 0.6);
-    --vet-button-lead-line: #a9ccff;
-    --vet-button-lead-line-hover: #ffffff;
-    --vet-button-lead: linear-gradient(180deg, #2c5a9e, #1d427c);
-    --vet-button-lead-hover: linear-gradient(180deg, #3f74c3, #3c71c0);
-    --vet-button-lead-press: #12305f;
-    --vet-button-main-line: #f08a93;
-    --vet-button-main-line-hover: #ffc2c7;
-    --vet-button-remove-text: #ffc9cd;
-    --vet-button-remove-text-hover: #ffeced;
-    --vet-button-remove-line: #f08a93;
-    --vet-button-remove-line-hover: #ffc2c7;
-    --vet-button-remove: #432a37;
-    --vet-button-remove-hover: linear-gradient(#8a3340, #8a3340);
-    --vet-button-remove-press: #2c1722;
-    --vet-button-chosen-line: #a9ccff;
-    --vet-button-chosen: linear-gradient(#29589e, #29589e);
-    --vet-button-chosen-hover: linear-gradient(#3f74c3, #3f74c3);
-    --vet-button-chosen-edge: inset 0 2px 4px rgb(0 0 0 / 0.5);
-    --vet-pick: #2a4f82;
-    --vet-pick-hover: #2b5184;
-    --vet-pill-hover: #345270;
-    --vet-pick-line: #a9ccff;
-    --vet-tab-line: #a9ccff;
-    --vet-tab-text: #c6d3e3;
-    --vet-tray: #182e47;
-    --vet-tray-hover: #2a4463;
-    --vet-tray-text: #c6d3e3;
-    --vet-tray-on: #3d5f8c;
-    --vet-link-row: #cfe2fb;
-    --vet-head-text: #c6d3e3;
-    --vet-button-off: #22364d;
-    --vet-button-off-text: #a5b5c9;
-    --vet-hover: #3d5e8c;
-    --vet-press: #1a2f4b;
-    --vet-row-hover: #2f4b6d;
-    --vet-row-press: #1c3553;
-    --vet-row-chosen: #2b4d78;
-    --vet-row-chosen-hover: #2f5484;
-    --vet-field-hover: #34567f;
-    --vet-ring: #ffd166;
-    --vet-tint-badge: 28%;
-    --vet-tag-neutral: #6a7f99;
-    --vet-control-line: var(--vet-line-soft);
-    --vet-glass-light: color-mix(in srgb, var(--vet-on-accent) 16%, transparent);
-    --vet-page: linear-gradient(165deg, color-mix(in srgb, var(--vet-info) 10%, var(--vet-background)), var(--vet-background));
-    --vet-navy-100: color-mix(in srgb, var(--vet-info) 30%, transparent);
-    /* A card on a card is lighter still: the second line of text goes halfway to the first. */
-    --vet-text-secondary: color-mix(in srgb, var(--vet-attention) 50%, var(--vet-attention-dot));
-  }
-
-  @media (max-width: 820px) {
-    :root[data-look='glass'] {
-      --vet-font-size-metric: 24px;
-      --vet-text-h1: 17px;
-      --vet-line-title: 24px;
-      --vet-line-page: 32px;
-      --vet-line-figure: 32px;
-      --vet-frame-gap: 0px;
-    }
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --vet-transition-fast: 0s;
+    --vet-transition-normal: 0s;
+    --vet-transition-slow: 0s;
   }
 }

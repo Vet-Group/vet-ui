@@ -49,14 +49,14 @@ export function SearchOptions<T>({
   children?: ReactNode
 }) {
   return (
-    <ul id={keys.listId} role="listbox" aria-label={label} aria-busy={busy || undefined} className={cn('m-0 max-h-48 list-none overflow-y-auto rounded-card border border-line p-0', className)}>
+    <ul id={keys.listId} role="listbox" aria-label={label} aria-busy={busy || undefined} className={cn('m-0 max-h-48 list-none overflow-y-auto rounded-control bg-selected p-1', className)}>
       {items.map((item, index) => (
         <li key={idOf(item)} id={keys.optionId(index)} role="option" aria-selected={index === keys.current} className={divided ? 'border-b border-divider last:border-b-0' : undefined}>
           <button
             type="button"
             tabIndex={-1}
             onClick={() => onPick(item)}
-            className={cn('flex min-h-11 w-full min-w-0 flex-col items-start justify-center px-3 py-1.5 text-left text-label hover:bg-divider', index === keys.current && 'bg-divider', optionClassName)}
+            className={cn('vet-float-row flex min-h-11 w-full min-w-0 flex-col items-start justify-center px-3 py-1.5 text-left text-label', optionClassName)}
           >
             {render(item)}
           </button>
@@ -179,7 +179,7 @@ export function SearchPicker<T>({
         <span id={id} className="text-label font-medium">
           {label}
         </span>
-        <div role="group" aria-labelledby={id} aria-describedby={hintId} className="flex min-h-11 items-center gap-3 rounded-card border border-line bg-selected px-3 py-1.5 text-label" {...chosenProps}>
+        <div role="group" aria-labelledby={id} aria-describedby={hintId} className="flex min-h-11 items-center gap-3 rounded-control bg-navy-100 px-3 py-1.5 text-label" {...chosenProps}>
           {leading?.(value, title)}
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate font-medium">{title}</span>
