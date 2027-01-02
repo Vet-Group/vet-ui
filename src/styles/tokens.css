@@ -22,7 +22,6 @@
   --vet-sunken: #f0f5fc;
   --vet-bar: rgb(255 255 255 / 0.78);
   --vet-float: rgb(255 255 255 / 0.9);
-  --vet-blur: blur(16px) saturate(1.5);
   --vet-overlay: rgb(28 48 82 / 0.36);
 
   /* Words */
@@ -120,15 +119,15 @@
   --vet-chart-track: #e4ecf7;
   --vet-chart-grid: #e8eef7;
 
-  /* The menu: a light ground, dark words, the screen in view as the one red block */
-  --vet-sidebar: #f7faff;
-  --vet-sidebar-ground: linear-gradient(180deg, #ffffff, #e9f1fc);
-  --vet-sidebar-hover: #dde9fa;
-  --vet-sidebar-text: #34445e;
-  --vet-sidebar-icon: #50617c;
-  --vet-sidebar-heading: #16263f;
-  --vet-sidebar-mark: #2a62b4;
-  --vet-sidebar-focus: #1769e0;
+  /* The menu: a navy lighter than the words of the page, light words, the screen in view as the one red block */
+  --vet-sidebar: #2b4467;
+  --vet-sidebar-ground: linear-gradient(180deg, #34517a, #263d5e);
+  --vet-sidebar-hover: #46628b;
+  --vet-sidebar-text: #e8effa;
+  --vet-sidebar-icon: #d3deee;
+  --vet-sidebar-heading: #ffffff;
+  --vet-sidebar-mark: #ffffff;
+  --vet-sidebar-focus: #ffffff;
   --vet-nav-selected: var(--vet-primary);
   --vet-sidebar-on-selected: #ffffff;
   --vet-gold: #ffb02e;
@@ -138,7 +137,7 @@
   --vet-shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.85), 0 1px 2px rgb(31 68 128 / 0.16);
   --vet-shadow-lead: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 2px 6px -1px rgb(31 76 150 / 0.42);
   --vet-shadow-main: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 2px 6px -1px rgb(180 28 44 / 0.4);
-  --vet-shadow-field: inset 0 1px 2px rgb(31 68 128 / 0.1), inset 0 -1px 0 var(--vet-control-border);
+  --vet-shadow-field: inset 0 1px 2px rgb(31 68 128 / 0.1);
   --vet-shadow-card: inset 0 1px 0 #ffffff, 0 1px 2px rgb(31 68 128 / 0.05), 0 8px 20px -12px rgb(31 68 128 / 0.22);
   --vet-shadow-pop: inset 0 1px 0 #ffffff, 0 2px 6px rgb(31 68 128 / 0.08), 0 16px 36px -10px rgb(31 68 128 / 0.32);
   --vet-shadow-modal: 0 4px 12px rgb(31 68 128 / 0.1), 0 28px 64px -16px rgb(20 44 88 / 0.42);
@@ -447,7 +446,7 @@
   --vet-chart-1: #4a8fe0;
   --vet-chart-2: #939a10;
   --vet-chart-3: #a678e8;
-  --vet-chart-4: #22b0c4;
+  --vet-chart-4: #12a0b4;
   --vet-chart-5: #d45592;
   --vet-chart-6: #8080ee;
   --vet-chart-other: #6f86a8;
@@ -462,14 +461,14 @@
   --vet-chart-track: #2b4265;
   --vet-chart-grid: #2b4265;
 
-  --vet-sidebar: #1a2d4a;
-  --vet-sidebar-ground: linear-gradient(180deg, #213859, #182a46);
-  --vet-sidebar-hover: #2b4570;
-  --vet-sidebar-text: #dce6f4;
-  --vet-sidebar-icon: #b6c5da;
+  --vet-sidebar: #0f1d33;
+  --vet-sidebar-ground: linear-gradient(180deg, #14263f, #0d1a2e);
+  --vet-sidebar-hover: #263f63;
+  --vet-sidebar-text: #e8effa;
+  --vet-sidebar-icon: #d3deee;
   --vet-sidebar-heading: #ffffff;
-  --vet-sidebar-mark: #8fbcff;
-  --vet-sidebar-focus: #ffd166;
+  --vet-sidebar-mark: #ffffff;
+  --vet-sidebar-focus: #ffffff;
   --vet-sidebar-on-selected: #ffffff;
   --vet-gold: #ffb02e;
   --vet-brand-red: #ff6b70;
@@ -477,7 +476,7 @@
   --vet-shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.3);
   --vet-shadow-lead: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 2px 6px -1px rgb(0 0 0 / 0.45);
   --vet-shadow-main: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 2px 6px -1px rgb(0 0 0 / 0.45);
-  --vet-shadow-field: inset 0 1px 2px rgb(0 0 0 / 0.3), inset 0 -1px 0 var(--vet-control-border);
+  --vet-shadow-field: inset 0 1px 2px rgb(0 0 0 / 0.3);
   --vet-shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 8px 20px -12px rgb(0 0 0 / 0.55);
   --vet-shadow-pop: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 16px 36px -10px rgb(0 0 0 / 0.65);
   --vet-shadow-modal: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 28px 64px -16px rgb(0 0 0 / 0.75);
@@ -622,13 +621,11 @@
   :root {
     --vet-bar: var(--vet-surface);
     --vet-float: var(--vet-surface);
-    --vet-blur: none;
   }
 }
 :root[data-plain] {
   --vet-bar: var(--vet-surface);
   --vet-float: var(--vet-surface);
-  --vet-blur: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -266,10 +266,32 @@
 :is(input, textarea, select, [role='combobox'])[aria-invalid='true']:focus-visible {
   outline-color: var(--vet-error);
 }
-/* A card a screen draws by hand (not `.vet-card`): the shadow in place of its line. */
+/* The room of the arrow. Outside the layers: the padding a screen gives a select (px-2, pr-1) never runs its words over the arrow. */
+select.vet-field:not([multiple], [size]) {
+  padding-right: calc(var(--vet-space-8) + var(--vet-space-1));
+}
+/* No blur where the ground is solid (the end of tokens.css). */
+@media (prefers-reduced-transparency: reduce) {
+  :is(.vet-bar, .vet-foot, .vet-float) {
+    backdrop-filter: none;
+  }
+}
+:root[data-plain] :is(.vet-bar, .vet-foot, .vet-float) {
+  backdrop-filter: none;
+}
+/*
+ * A card a screen draws by hand (not `.vet-card`): the shadow in place of its line. A line that says something stays: the red of
+ * what failed or is missing, the edge of a chosen card, and a left edge with a colour of its own (who wrote a message).
+ */
 #main .rounded-card.border:not(.vet-card, input, select, textarea, label, .border-dashed, [role='combobox']) {
-  border-color: transparent;
   box-shadow: var(--vet-shadow-card);
+  &:not(.border-danger, .border-danger-line, [data-selected]) {
+    border-block-color: transparent;
+    border-right-color: transparent;
+    &:not([class*='border-l-']) {
+      border-left-color: transparent;
+    }
+  }
 }
 
 /* What stands in for data while it loads: only a wait of 0.3s or more shows it; the delay stays under reduced motion. */
@@ -324,18 +346,22 @@
   }
 }
 
-/* The titles of a page by their level: page, section 18, card 15. A title is never written in capitals. */
+/*
+ * The titles of a page by their level: page, section 18, card 15. A title is never written in capitals. A heading that names a
+ * size of the set itself (`text-[length:var(--vet-text-label)]`) keeps it, so a small sub-heading can stay a heading; any other
+ * size written on one (text-base, text-[13px]) gives way to its level, or the titles of the same level would differ by screen.
+ */
 #main h1 {
   font-size: var(--vet-text-h1);
   font-weight: var(--vet-font-weight-title);
   letter-spacing: normal;
 }
-:is(#main, [role='dialog']) h2 {
+:is(#main, [role='dialog']) h2:not([class*='[length:var(--vet-']) {
   font-size: var(--vet-font-size-lg);
   font-weight: var(--vet-font-weight-medium);
   letter-spacing: normal;
 }
-#main h3 {
+#main h3:not([class*='[length:var(--vet-']) {
   font-size: var(--vet-font-size-md);
   letter-spacing: normal;
 }
@@ -360,10 +386,15 @@
   }
   &:is([aria-selected='true'], [data-open='true']) {
     background-color: var(--vet-bg-chosen);
-    > :first-child {
-      box-shadow: inset calc(var(--vet-space-1) * 0.75) 0 0 var(--vet-mark);
-    }
   }
+}
+/*
+ * The bar of a chosen or open row. A row of a table has it on its first cell that is shown, as a cell that stays while the table
+ * scrolls lies over its row; any other row (a list item) draws it itself, whatever its first part does.
+ */
+.vet-row:is([aria-selected='true'], [data-open='true']):not(tr),
+tr.vet-row:is([aria-selected='true'], [data-open='true']) > :nth-child(1 of :not([hidden], .hidden, .sr-only)) {
+  box-shadow: inset calc(var(--vet-space-1) * 0.75) 0 0 var(--vet-mark);
 }
 /* The words that name a row (the code of an order, a link to a record) lead it. */
 :is(#main, [role='dialog']) tbody td a:is(.font-mono, .font-medium, .font-semibold, .text-link):not(.btn) {
@@ -465,7 +496,7 @@
         border-radius: var(--vet-radius-card);
         background: var(--vet-float);
         box-shadow: var(--vet-shadow-pop);
-        backdrop-filter: var(--vet-blur);
+        backdrop-filter: blur(16px) saturate(1.5);
         color: var(--vet-heading);
         position-try-order: most-height;
         appearance: base-select;
@@ -537,12 +568,12 @@ thead .text-xs {
   font-weight: var(--vet-font-weight-medium);
 }
 :where(.text-md),
-#main h3,
-#main h3 a {
+#main h3:not([class*='[length:var(--vet-']),
+#main h3:not([class*='[length:var(--vet-']) a {
   font-weight: var(--vet-font-weight-medium);
   line-height: var(--vet-line-text);
 }
-:where(.text-lg, #main h2, [role='dialog'] h2) {
+:where(.text-lg, :is(#main, [role='dialog']) h2:not([class*='[length:var(--vet-'])) {
   font-weight: var(--vet-font-weight-medium);
   line-height: var(--vet-line-section);
 }

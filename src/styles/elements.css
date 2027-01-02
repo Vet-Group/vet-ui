@@ -70,6 +70,14 @@
     --over: var(--vet-pick-hover);
     font-weight: var(--vet-font-weight-medium);
   }
+  /*
+   * A button and a field have no line, so a screen that says something by the colour of one (`border-fg` on a filter that is on,
+   * `border-danger` on a wrong amount) gets the mark of the set for it: here the pale blue, at a field the line at its foot.
+   */
+  .btn:is(.border-fg, .border-ink, .border-heading):not(.btn-lead, .btn-main) {
+    --fill: var(--vet-pick);
+    --over: var(--vet-pick-hover);
+  }
   /* Words or a sign alone, a fill only under the pointer. */
   .btn-quiet {
     --fill: transparent;
@@ -85,7 +93,8 @@
     border: 0;
     border-radius: var(--vet-radius-control);
     background-color: var(--vet-field);
-    box-shadow: var(--vet-shadow-field);
+    /* The line at the foot is drawn here, not in the token: a token takes its colour where it is set, at the root. */
+    box-shadow: var(--vet-shadow-field), inset 0 -1px 0 var(--vet-control-border);
     color: var(--vet-heading);
     &::placeholder {
       color: var(--vet-text-secondary);
@@ -96,7 +105,13 @@
       outline-offset: 0;
       background-color: var(--vet-surface);
     }
-    &[aria-invalid='true'] {
+    &:is(.border-fg, .border-ink, .border-heading) {
+      --vet-control-border: var(--vet-mark);
+    }
+    &.border-warn {
+      --vet-control-border: var(--vet-warning);
+    }
+    &:is([aria-invalid='true'], .border-danger, .border-danger-strong) {
       --vet-control-border: var(--vet-error);
       background-color: var(--vet-field-wrong);
       &:focus-visible {
@@ -116,7 +131,6 @@
     }
   }
   select.vet-field:not([multiple], [size]) {
-    padding-right: calc(var(--vet-space-8) + var(--vet-space-1));
     background-image: var(--vet-chevron);
     background-repeat: no-repeat;
     background-position: right var(--vet-space-3) center;
@@ -446,12 +460,13 @@
   }
 
   /* ── What opens over the page ────────────────────────────────────────────────────────────────────────── */
+  /* The blur is written out at each of the three: Safari 18 leaves out a blur given by a token (WebKit bug 289149). */
   .vet-float {
     border-radius: var(--vet-radius-card);
     background: var(--vet-float);
     box-shadow: var(--vet-shadow-pop);
     color: var(--vet-heading);
-    backdrop-filter: var(--vet-blur);
+    backdrop-filter: blur(16px) saturate(1.5);
     animation: vet-open var(--vet-transition-fast) var(--vet-ease);
     &[data-state='closed'] {
       animation: vet-shut var(--vet-transition-fast) linear forwards;
@@ -539,7 +554,7 @@
     box-shadow: var(--vet-shadow-card);
     /* Nothing passes under it on a desk, so there is nothing to blur. */
     @media (max-width: 820px) {
-      backdrop-filter: var(--vet-blur);
+      backdrop-filter: blur(16px) saturate(1.5);
     }
     @media (min-width: 821px) {
       border-radius: var(--vet-radius-frame);
@@ -548,7 +563,7 @@
   .vet-foot {
     background: var(--vet-bar);
     box-shadow: 0 -1px 0 var(--vet-divider);
-    backdrop-filter: var(--vet-blur);
+    backdrop-filter: blur(16px) saturate(1.5);
     > * {
       position: relative;
       color: var(--vet-text-secondary);
@@ -614,7 +629,7 @@
       background: var(--over);
       text-decoration: none;
     }
-    .vet-field:hover:not(:focus-visible, :disabled, [readonly], [aria-invalid='true']) {
+    .vet-field:hover:not(:focus-visible, :disabled, [readonly], [aria-invalid='true'], .border-danger, .border-danger-strong) {
       background-color: var(--vet-field-hover);
     }
     .vet-tick:hover:not(:disabled, [aria-checked='true'], [aria-checked='mixed']),
