@@ -42,6 +42,8 @@ const PAIRS: [string, string][] = [
   ...['heading', 'text', 'text-secondary', 'link'].flatMap((words) => ['background', 'surface', 'sunken', 'bg-selected', 'field', 'field-hover'].map((ground): [string, string] => [words, ground])),
   // A control at rest, under the pointer, pressed, chosen.
   ...['fill', 'fill-hover', 'fill-press', 'pick', 'pick-hover'].map((ground): [string, string] => ['heading', ground]),
+  // How many are late, on the chip that is chosen.
+  ...['pick', 'pick-hover'].map((ground): [string, string] => ['error-text', ground]),
   ...['fill', 'fill-hover', 'fill-press'].flatMap((ground): [string, string][] => [['link', ground], ['text', ground]]),
   ...['remove', 'remove-hover', 'remove-press'].map((ground): [string, string] => ['remove-text', ground]),
   ...['lead', 'lead-hover', 'lead-press', 'main', 'main-hover', 'main-press', 'primary', 'primary-hover'].map((ground): [string, string] => ['on-accent', ground]),

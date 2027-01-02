@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 
 /** The choice in view, however its element says it. */
 const CHOSEN = '[aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), .vet-tray-on'
@@ -15,29 +15,46 @@ export function fadeEdges(tray: HTMLElement): void {
   tray.style.setProperty('--fade-end', `${end}px`)
 }
 
-/** Keeps the chosen one of a tray that scrolls in its middle, when it opens, when the choice changes and when its width does. */
+/**
+ * Keeps the chosen one of a tray that scrolls in its middle: when it opens, when the choice changes, and when a width does (the
+ * font that comes after the first picture, a phone that is turned) until a person has moved the tray.
+ */
 export function useTray(ref: RefObject<HTMLElement | null>, chosen: string, entries: number): void {
+  /** Where the tray was put. */
+  const put = useRef(0)
   useLayoutEffect(() => {
-    const tray = ref.current
-    const on = tray?.querySelector<HTMLElement>(CHOSEN)
-    // The tray alone moves: `scrollIntoView` would move the page too.
-    if (tray && on && tray.scrollWidth > tray.clientWidth) {
-      const box = on.getBoundingClientRect()
-      const frame = tray.getBoundingClientRect()
-      tray.scrollLeft += box.left + box.width / 2 - (frame.left + frame.width / 2)
-    }
-    if (tray) fadeEdges(tray)
+    if (ref.current) put.current = showChosen(ref.current)
   }, [ref, chosen, entries])
   useEffect(() => {
     const tray = ref.current
     if (!tray) return
     const again = () => fadeEdges(tray)
     tray.addEventListener('scroll', again, { passive: true })
-    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(again)
+    const watch =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => {
+            if (Math.abs(tray.scrollLeft - put.current) <= 1) put.current = showChosen(tray)
+            else fadeEdges(tray)
+          })
     watch?.observe(tray)
+    for (const entry of tray.children) watch?.observe(entry)
     return () => {
       tray.removeEventListener('scroll', again)
       watch?.disconnect()
     }
-  }, [ref])
+  }, [ref, entries])
+}
+
+/** Puts the chosen one in the middle, where the browser lets it, and says where the tray stands then. */
+function showChosen(tray: HTMLElement): number {
+  const on = tray.querySelector<HTMLElement>(CHOSEN)
+  // The tray alone moves: `scrollIntoView` would move the page too.
+  if (on && tray.scrollWidth > tray.clientWidth) {
+    const box = on.getBoundingClientRect()
+    const frame = tray.getBoundingClientRect()
+    tray.scrollLeft += box.left + box.width / 2 - (frame.left + frame.width / 2)
+  }
+  fadeEdges(tray)
+  return tray.scrollLeft
 }
