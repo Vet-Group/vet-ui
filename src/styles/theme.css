@@ -409,7 +409,7 @@
 }
 #main h1 [data-mark=''] {
   margin-right: var(--vet-space-3);
-  vertical-align: -6px;
+  vertical-align: -2px;
 }
 /* The sign of an area: in a tab, and in the menu. */
 :is([role='tab'], .vet-nav a)[data-hue] > svg {
