@@ -569,6 +569,9 @@
     pointer-events: none;
     animation: vet-appear-in var(--vet-transition-fast) linear;
   }
+  .vet-tip[data-rich] {
+    pointer-events: auto;
+  }
 
   /* ── The frame: the menu, the bar over the page, the bar at the foot of a phone ──────────────────────── */
   .vet-bar {

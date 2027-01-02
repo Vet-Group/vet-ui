@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BottomBar, Count } from '../layout/frame'
@@ -46,6 +46,21 @@ describe('parts of the set', () => {
     expect(document.getElementById(button.getAttribute('aria-describedby')!)?.textContent).toBe('Gửi lại cho khách')
     act(() => button.blur())
     expect(screen.queryByText('Gửi lại cho khách')).toBeNull()
+  })
+
+  it('a tooltip that holds a list stays while the pointer reaches it and while it scrolls; the page scrolling closes it', () => {
+    vi.useFakeTimers()
+    render(<Tooltip text={<span>Một danh sách</span>}><Button aria-label="Rủi ro" /></Tooltip>)
+    const button = screen.getByRole('button', { name: 'Rủi ro' })
+    act(() => button.focus())
+    fireEvent.pointerLeave(button.parentElement!)
+    act(() => vi.advanceTimersByTime(100))
+    fireEvent.pointerEnter(button.parentElement!)
+    act(() => vi.advanceTimersByTime(500))
+    fireEvent.scroll(screen.getByText('Một danh sách'))
+    expect(screen.getByText('Một danh sách')).toBeTruthy()
+    fireEvent.scroll(document)
+    expect(screen.queryByText('Một danh sách')).toBeNull()
   })
 
   it('a note of our own says in words that the other side does not see it', () => {

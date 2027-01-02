@@ -4,6 +4,8 @@ type Spot = { 'aria-describedby'?: string }
 
 /** How long the pointer rests before the words come; the focus of the keyboard brings them at once. */
 const REST = 350
+/** Words with parts of their own (a list) stay this long after the pointer leaves, so it can reach them and scroll. */
+const LEAVE = 200
 const GAP = 6
 
 /**
@@ -18,6 +20,7 @@ export function Tooltip({ text, children }: { text: ReactNode; children: ReactEl
   const timer = useRef(0)
   const [by, setBy] = useState<Element | null>(null)
 
+  const rich = typeof text !== 'string'
   const hide = () => {
     window.clearTimeout(timer.current)
     setBy(null)
@@ -37,14 +40,17 @@ export function Tooltip({ text, children }: { text: ReactNode; children: ReactEl
   useEffect(() => {
     if (!by) return
     const close = () => setBy(null)
+    const moved = (event: Event) => {
+      if (!(event.target instanceof Node && tip.current?.contains(event.target))) close()
+    }
     const key = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close()
     }
     window.addEventListener('keydown', key)
-    window.addEventListener('scroll', close, true)
+    window.addEventListener('scroll', moved, true)
     return () => {
       window.removeEventListener('keydown', key)
-      window.removeEventListener('scroll', close, true)
+      window.removeEventListener('scroll', moved, true)
     }
   }, [by])
 
@@ -54,10 +60,17 @@ export function Tooltip({ text, children }: { text: ReactNode; children: ReactEl
       onPointerEnter={(event: PointerEvent) => {
         if (event.pointerType === 'touch') return
         const now = event.currentTarget
+        window.clearTimeout(timer.current)
         timer.current = window.setTimeout(() => setBy(now), REST)
       }}
-      onPointerLeave={hide}
-      onPointerDown={hide}
+      onPointerLeave={() => {
+        window.clearTimeout(timer.current)
+        if (rich) timer.current = window.setTimeout(hide, LEAVE)
+        else hide()
+      }}
+      onPointerDown={(event: PointerEvent) => {
+        if (!tip.current?.contains(event.target as Node)) hide()
+      }}
       onFocus={(event: FocusEvent) => {
         if (event.target.matches(':focus-visible')) setBy(event.currentTarget)
       }}
@@ -65,7 +78,7 @@ export function Tooltip({ text, children }: { text: ReactNode; children: ReactEl
     >
       {by ? cloneElement(children, { 'aria-describedby': [children.props['aria-describedby'], id].filter(Boolean).join(' ') }) : children}
       {by ? (
-        <span ref={tip} id={id} role="tooltip" popover="manual" className="vet-tip">
+        <span ref={tip} id={id} role="tooltip" popover="manual" data-rich={rich || undefined} className="vet-tip">
           {text}
         </span>
       ) : null}
