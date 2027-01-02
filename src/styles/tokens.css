@@ -290,10 +290,10 @@
   --vet-page-padding: 24px;
   --vet-content-max: 1440px;
 
-  /* Corners: a tag and a button are round, a field and a menu entry soft, a card and a dialog wide */
   /* Under a column that stays while the table scrolls sideways, at its left and its right end. */
   --vet-shadow-stuck-left: 10px 0 8px -6px rgb(0 0 0 / 0.25);
   --vet-shadow-stuck-right: -10px 0 8px -6px rgb(0 0 0 / 0.25);
+  /* Corners: a tag and a button are round, a field and a menu entry soft, a card and a dialog wide */
   /* A bar of a chart, a swatch, a day of a strip. */
   --vet-radius-mark: 3px;
   --vet-radius-sm: 6px;

@@ -12,7 +12,7 @@ const PARTS = {
 	textarea: "Textarea",
 	table: "DataTable, CompactTable, or Table for cells laid out by the screen",
 };
-const LOOKS = new Set(["tabClass", "tabBarClass", "chipClass", "trayItemClass", "bottomEntryClass", "menuEntryClass", "optionClass", "controlClass", "buttonClass"]);
+const LOOKS = new Set(["tabClass", "tabBarClass", "chipClass", "trayItemClass", "bottomEntryClass", "optionClass", "controlClass", "buttonClass"]);
 const ROLES = { tab: "Tabs", tablist: "Tabs", dialog: "Dialog", alertdialog: "Dialog" };
 // A card or a box drawn by hand: round corners with a line of its own, in one class string. A dashed line (an empty place, a place
 // to drop a file) passes.
