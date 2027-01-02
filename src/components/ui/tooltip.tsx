@@ -7,7 +7,8 @@ const REST = 350
 
 /**
  * A few words on what a control does (`.vet-tip`), for a sign without words or a button that is off. They come under the
- * pointer and the keyboard, go with Escape, and lie in the browser's top layer, so no box cuts them. A finger sees none of it:
+ * pointer and the keyboard, go with Escape, and lie in the browser's top layer, so no box cuts them. The control keeps its place in
+ * the layout: nothing is drawn round it. A finger sees none of it:
  * nothing may be said only here.
  */
 export function Tooltip({ text, children }: { text: ReactNode; children: ReactElement<Spot> }) {
@@ -23,7 +24,8 @@ export function Tooltip({ text, children }: { text: ReactNode; children: ReactEl
     const words = tip.current
     if (!words?.showPopover || !by.isConnected) return
     words.showPopover()
-    const box = by.getBoundingClientRect()
+    // The wrapper has no box of its own (`contents`): the words stand under the control in it.
+    const box = (by.firstElementChild ?? by).getBoundingClientRect()
     const own = words.getBoundingClientRect()
     const gap = 6
     const left = Math.max(gap, Math.min(box.left + (box.width - own.width) / 2, document.documentElement.clientWidth - own.width - gap))
@@ -45,7 +47,7 @@ export function Tooltip({ text, children }: { text: ReactNode; children: ReactEl
 
   return (
     <span
-      className="inline-flex"
+      className="contents"
       onPointerEnter={(event: PointerEvent) => {
         if (event.pointerType !== 'mouse') return
         const by = event.currentTarget

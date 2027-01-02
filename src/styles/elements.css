@@ -215,12 +215,12 @@
     border-radius: var(--vet-radius-control);
     background: var(--vet-sunken);
     cursor: pointer;
-    &:has(:checked) {
+    &:is(:has(:checked), [aria-pressed='true'], [aria-checked='true']) {
       background: var(--vet-pick);
       box-shadow: inset calc(var(--vet-space-1) * 0.75) 0 0 var(--vet-mark);
       --vet-text-secondary: var(--vet-text);
     }
-    &:has(:disabled) {
+    &:is(:has(:disabled), :disabled) {
       background: var(--vet-off);
       color: var(--vet-off-text);
       cursor: not-allowed;
@@ -465,6 +465,12 @@
   .vet-inset {
     border-radius: var(--vet-radius-control);
     background: var(--vet-bg-app);
+  }
+  /* The frame of a picture: a hair at its edge, as a white product on a white ground has none. */
+  .vet-picture {
+    border-radius: var(--vet-radius-control);
+    outline: 1px solid var(--vet-border);
+    outline-offset: -1px;
   }
   .vet-float {
     border-radius: var(--vet-radius-card);

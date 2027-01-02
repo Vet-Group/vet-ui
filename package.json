@@ -21,6 +21,7 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./ring": "./src/components/charts/ring.tsx",
     "./test-support": "./src/test-support/index.ts",
     "./theme.css": "./src/styles/theme.css",
     "./eslint-rule": "./eslint-rules/no-hardcoded-colors.js",

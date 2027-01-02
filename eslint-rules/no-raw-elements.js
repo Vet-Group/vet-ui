@@ -14,8 +14,9 @@ const PARTS = {
 };
 const LOOKS = new Set(["tabClass", "tabBarClass", "chipClass", "trayItemClass", "bottomEntryClass", "menuEntryClass", "optionClass", "controlClass", "buttonClass"]);
 const ROLES = { tab: "Tabs", tablist: "Tabs", dialog: "Dialog", alertdialog: "Dialog" };
-// A card drawn by hand: `rounded-card` with a line of its own, in one class string.
-const CARD = /(?=.*(?<![\w:-])rounded-card(?![\w-]))(?=.*(?<![\w:-])border(?![\w-]))/s;
+// A card or a box drawn by hand: round corners with a line of its own, in one class string. A dashed line (an empty place, a place
+// to drop a file) passes.
+const CARD = /^(?!.*(?<![\w-])border-dashed(?![\w-]))(?=.*(?<![\w:-])rounded-(?:card(?![\w-])|(?:sm|md|lg|icon|control)(?![\w-])(?=.*(?<![\w:-])border-(?:line|divider)(?![\w-]))|(?:sm|md|lg|icon|control)(?![\w-])(?<=(?<![\w:-])border-(?:line|divider)(?![\w-]).*)))(?=.*(?<![\w:-])border(?![\w-]))/s;
 
 const attribute = (node, name) => node.attributes.find((entry) => entry.type === "JSXAttribute" && entry.name.name === name);
 
@@ -52,7 +53,7 @@ export const noRawElements = {
 		messages: {
 			raw: "<{{name}}> drawn by hand. Use {{part}} of @vet/ui.",
 			role: 'role="{{name}}" on a plain element. Use {{part}} of @vet/ui.',
-			card: "A card drawn by hand (rounded-card with a line). Use Card of @vet/ui or the class vet-card, vet-inset for a flat box inside a card or a dialog, vet-float for what opens over the page.",
+			card: "A box drawn by hand (round corners with a line). Use Card of @vet/ui or the class vet-card, vet-inset for a flat box inside a card or a dialog, vet-float for what opens over the page, vet-picture round a picture.",
 		},
 	},
 	create(context) {

@@ -27,7 +27,7 @@ it.each([
 
 it.each(['<div role="dialog" />', '<div role="tablist" />', '<span role="tab" />'])('refuses %s', (code) => expect(found(code)).toEqual(['role']))
 
-it.each(['<div className="rounded-card border border-line p-2" />', '<div className={`border rounded-card ${x}`} />'])('refuses %s', (code) => expect(found(code)).toEqual(['card']))
+it.each(['<div className="rounded-card border border-line p-2" />', '<div className={`border rounded-card ${x}`} />', '<li className="rounded-control border border-line p-2" />', '<li className="border border-divider rounded-md" />'])('refuses %s', (code) => expect(found(code)).toEqual(['card']))
 
 it.each([
   '<Button>x</Button>',
@@ -40,4 +40,7 @@ it.each([
   '<Dialog role="dialog" />',
   '<div className="rounded-card border-b-2" />',
   '<div className="vet-card" />',
+  '<p className="vet-inset border border-dashed border-line-strong" />',
+  '<span className="rounded-control border border-dashed border-line" />',
+  '<td className="border-b border-line" />',
 ])('lets %s pass', (code) => expect(found(code)).toEqual([]))
