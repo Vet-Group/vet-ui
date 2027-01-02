@@ -405,3 +405,10 @@ describe('names of 0.1.16', () => {
     }
   })
 })
+
+it('reads no token that is not there: a name with a slip gives no colour at all, without an error', () => {
+  const files = [...sources(join(root, 'src'))].filter((file) => !/\.test\.tsx?$/.test(file)).map((file) => readFileSync(file, 'utf8'))
+  const set = new Set(files.flatMap((text) => [...text.matchAll(/(--vet-[\w-]+)['"]?\s*[:\]]/g), ...text.matchAll(/setProperty\(['"](--vet-[\w-]+)/g)].map((match) => match[1])))
+  const read = new Set(files.flatMap((text) => [...text.matchAll(/(?:var\(|-\()(--vet-[\w-]+)(?![\w$-])/g)].map((match) => match[1]!)))
+  expect([...read].filter((name) => !set.has(name) && !name.endsWith('-'))).toEqual([])
+})

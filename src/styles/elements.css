@@ -213,7 +213,7 @@
   /* The pane of a choice, its input at the start. */
   .vet-option {
     border-radius: var(--vet-radius-control);
-    background: var(--vet-sunken);
+    background: var(--vet-option, var(--vet-sunken));
     cursor: pointer;
     &:is(:has(:checked), [aria-pressed='true'], [aria-checked='true']) {
       background: var(--vet-pick);
@@ -464,7 +464,14 @@
   /* A flat box inside a card or a dialog: a pale ground, no line and no shadow of its own. */
   .vet-inset {
     border-radius: var(--vet-radius-control);
-    background: var(--vet-bg-app);
+    background: var(--vet-sunken);
+    /* A field or a choice in it stands out again. */
+    --vet-field: var(--vet-surface);
+    --vet-field-hover: var(--vet-surface);
+    --vet-option: var(--vet-surface);
+    & .vet-inset {
+      background: var(--vet-surface);
+    }
   }
   /* The frame of a picture: a hair at its edge, as a white product on a white ground has none. */
   .vet-picture {

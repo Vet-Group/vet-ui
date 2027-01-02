@@ -52,7 +52,6 @@
   --vet-off-text: #55637a;
   /* The mark of what is chosen or in view: the line of a tab, the bar of a row, a filled tick */
   --vet-mark: #2a62b4;
-  --vet-mark-hover: #2054a0;
   --vet-focus: #1769e0;
 
   /* The main action (navy), what finishes or sends out (red), what takes away */
@@ -74,7 +73,6 @@
   --vet-bg-selected: #eaf2fd;
   --vet-row-press: #e1ebfa;
   --vet-bg-chosen: #dce9fd;
-  --vet-row-chosen-hover: #cfe0fb;
   --vet-row-late: #fff4f4;
   --vet-accent-soft: #dce9fd;
 
@@ -110,14 +108,10 @@
   --vet-chart-other: #a9b8cd;
   --vet-chart-none: #66758e;
   --vet-chart-late: #cf2536;
-  --vet-chart-wait: #c77708;
-  --vet-chart-good: #12916f;
   --vet-chart-step-1: #a9c9f5;
   --vet-chart-step-2: #6fa3ea;
   --vet-chart-step-3: #2f74d6;
   --vet-chart-step-4: #17468f;
-  --vet-chart-track: #e4ecf7;
-  --vet-chart-grid: #e8eef7;
 
   /* The menu: a navy lighter than the words of the page, light words, the screen in view as the one red block */
   --vet-sidebar: #2b4467;
@@ -345,17 +339,11 @@
   --vet-warn-dot: var(--vet-warning);
   --vet-success-dot: var(--vet-success);
   --vet-chart-mark: var(--vet-chart-late);
-  --vet-chart-radius: var(--vet-radius-sm);
   --vet-series-1: var(--vet-chart-1);
   --vet-navy-50: var(--vet-bg-selected);
   --vet-navy-100: var(--vet-pick);
   --vet-navy-200: var(--vet-pick-hover);
   --vet-navy-300: var(--vet-border-strong);
-  --vet-hover: var(--vet-fill-hover);
-  --vet-press: var(--vet-fill-press);
-  --vet-control-fill: var(--vet-fill);
-  --vet-control-hover: var(--vet-fill-hover);
-  --vet-control-line: var(--vet-border-strong);
   --vet-radius-icon: var(--vet-radius-md);
   --vet-shadow-sm: var(--vet-shadow-card);
   --vet-shadow-md: var(--vet-shadow-card);
@@ -407,7 +395,6 @@
   --vet-off: #253a59;
   --vet-off-text: #a9b9cf;
   --vet-mark: #8fbcff;
-  --vet-mark-hover: #b0d0ff;
   --vet-focus: #ffd166;
 
   --vet-lead: linear-gradient(180deg, #3b74c5, #2f65b3);
@@ -427,7 +414,6 @@
   --vet-bg-selected: #243b5e;
   --vet-row-press: #1a2d4a;
   --vet-bg-chosen: #284a7c;
-  --vet-row-chosen-hover: #2e5389;
   --vet-row-late: #33293f;
   --vet-accent-soft: #284a7c;
 
@@ -459,14 +445,10 @@
   --vet-chart-other: #6f86a8;
   --vet-chart-none: #5e7393;
   --vet-chart-late: #ff7a80;
-  --vet-chart-wait: #eba73f;
-  --vet-chart-good: #3cc79d;
   --vet-chart-step-1: #4568a0;
   --vet-chart-step-2: #5d8fd6;
   --vet-chart-step-3: #94bdf5;
   --vet-chart-step-4: #d6e7ff;
-  --vet-chart-track: #2b4265;
-  --vet-chart-grid: #2b4265;
 
   --vet-sidebar: #0f1d33;
   --vet-sidebar-ground: linear-gradient(180deg, #14263f, #0d1a2e);

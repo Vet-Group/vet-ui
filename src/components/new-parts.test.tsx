@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BottomBar, Count } from '../layout/frame'
@@ -38,11 +38,14 @@ describe('parts of the set', () => {
     expect(screen.getByRole('link', { name: /Đã trả/ }).getAttribute('href')).toBe('https://example.test/paid')
   })
 
-  it('a tooltip describes its control, and a browser without a top layer shows no error', () => {
+  it('a tooltip is in the page only while it shows, and describes its control then', () => {
     render(<Tooltip text="Gửi lại cho khách"><Button aria-label="Gửi lại" /></Tooltip>)
     const button = screen.getByRole('button', { name: 'Gửi lại' })
+    expect(screen.queryByText('Gửi lại cho khách')).toBeNull()
+    act(() => button.focus())
     expect(document.getElementById(button.getAttribute('aria-describedby')!)?.textContent).toBe('Gửi lại cho khách')
-    button.focus()
+    act(() => button.blur())
+    expect(screen.queryByText('Gửi lại cho khách')).toBeNull()
   })
 
   it('a note of our own says in words that the other side does not see it', () => {
