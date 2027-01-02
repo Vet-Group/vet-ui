@@ -116,7 +116,6 @@
     }
   }
   select.vet-field:not([multiple], [size]) {
-    padding-right: calc(var(--vet-space-8) + var(--vet-space-1));
     background-image: var(--vet-chevron);
     background-repeat: no-repeat;
     background-position: right var(--vet-space-3) center;
@@ -446,12 +445,13 @@
   }
 
   /* ── What opens over the page ────────────────────────────────────────────────────────────────────────── */
+  /* The blur is written out at each of the three: Safari 18 leaves out a blur given by a token (WebKit bug 289149). */
   .vet-float {
     border-radius: var(--vet-radius-card);
     background: var(--vet-float);
     box-shadow: var(--vet-shadow-pop);
     color: var(--vet-heading);
-    backdrop-filter: var(--vet-blur);
+    backdrop-filter: blur(16px) saturate(1.5);
     animation: vet-open var(--vet-transition-fast) var(--vet-ease);
     &[data-state='closed'] {
       animation: vet-shut var(--vet-transition-fast) linear forwards;
@@ -539,7 +539,7 @@
     box-shadow: var(--vet-shadow-card);
     /* Nothing passes under it on a desk, so there is nothing to blur. */
     @media (max-width: 820px) {
-      backdrop-filter: var(--vet-blur);
+      backdrop-filter: blur(16px) saturate(1.5);
     }
     @media (min-width: 821px) {
       border-radius: var(--vet-radius-frame);
@@ -548,7 +548,7 @@
   .vet-foot {
     background: var(--vet-bar);
     box-shadow: 0 -1px 0 var(--vet-divider);
-    backdrop-filter: var(--vet-blur);
+    backdrop-filter: blur(16px) saturate(1.5);
     > * {
       position: relative;
       color: var(--vet-text-secondary);

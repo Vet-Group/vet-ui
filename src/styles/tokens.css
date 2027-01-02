@@ -22,7 +22,6 @@
   --vet-sunken: #f0f5fc;
   --vet-bar: rgb(255 255 255 / 0.78);
   --vet-float: rgb(255 255 255 / 0.9);
-  --vet-blur: blur(16px) saturate(1.5);
   --vet-overlay: rgb(28 48 82 / 0.36);
 
   /* Words */
@@ -622,13 +621,11 @@
   :root {
     --vet-bar: var(--vet-surface);
     --vet-float: var(--vet-surface);
-    --vet-blur: none;
   }
 }
 :root[data-plain] {
   --vet-bar: var(--vet-surface);
   --vet-float: var(--vet-surface);
-  --vet-blur: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

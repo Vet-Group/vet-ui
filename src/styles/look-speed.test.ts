@@ -57,7 +57,12 @@ describe('speed of the look', () => {
   })
 
   it('blurs only the bar over the page, the bar at the foot of a phone and the one thing open over the page', () => {
-    expect([...new Set(holders(css, /^(-webkit-)?backdrop-filter:/))].filter((where) => !where.includes('::picker(select)')).sort()).toEqual(['.vet-bar', '.vet-float', '.vet-foot'])
+    expect([...new Set(holders(css, /^(-webkit-)?backdrop-filter:(?! none)/))].filter((where) => !where.includes('::picker(select)')).sort()).toEqual(['.vet-bar', '.vet-float', '.vet-foot'])
+  })
+
+  it('writes each blur out, as Safari 18 leaves out one given by a token, and has none on a weak machine', () => {
+    expect(css).not.toMatch(/backdrop-filter:[^;{]*var\(/)
+    expect(holders(css, /^backdrop-filter: none/)).toContain(':root[data-plain] :is(.vet-bar, .vet-foot, .vet-float)')
   })
 
   it('moves transform and opacity alone, and for no longer than the tokens say', () => {
