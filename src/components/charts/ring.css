@@ -255,8 +255,19 @@ circle[class*='rc-step-'] {
     grid-template-columns: 10px minmax(0, 1fr) auto 32px;
     padding: 0 var(--vet-space-1);
   }
-  .rc:not(.rc-large) .rc-middle b {
+  .rc:not(.rc-large) .rc-middle b:not(.rc-long, .rc-longer) {
     font-size: var(--vet-font-size-lg);
+  }
+  /* A long amount in the middle has long amounts in its rows: they go under the ring, so the names keep their width. */
+  .rc:has(.rc-long, .rc-longer) {
+    justify-content: center;
+  }
+  .rc:has(.rc-long, .rc-longer) .rc-face {
+    width: 140px;
+    height: 140px;
+  }
+  .rc:has(.rc-long, .rc-longer) .rc-rows {
+    flex-basis: 240px;
   }
   .rc:not(.rc-large) .rc-middle span {
     line-height: 1.1;
