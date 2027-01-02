@@ -225,6 +225,12 @@ describe('design tokens', () => {
   })
 })
 
+describe('a weak machine', () => {
+  it('changes no name on the page itself, which would work out every element again', () => {
+    expect(tokensCss).not.toMatch(/\[data-plain\] \{/)
+  })
+})
+
 describe('chart series', () => {
   it('are marks of 3:1 on a card in both themes', () => {
     const marks = ['1', '2', '3', '4', '5', '6', 'late'].map((name): [string, string] => [`chart-${name}`, 'surface'])

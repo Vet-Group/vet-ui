@@ -615,7 +615,8 @@
     --vet-float: var(--vet-surface);
   }
 }
-:root[data-plain] {
+/* On what is drawn with them alone: a name changed on <html> would have every element of the page worked out again. */
+:root[data-plain] :is(.vet-bar, .vet-foot, .vet-float, select) {
   --vet-bar: var(--vet-surface);
   --vet-float: var(--vet-surface);
 }
