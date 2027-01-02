@@ -258,15 +258,15 @@ circle[class*='rc-step-'] {
   .rc:not(.rc-large) .rc-middle b:not(.rc-long, .rc-longer) {
     font-size: var(--vet-font-size-lg);
   }
-  /* A long amount in the middle has long amounts in its rows: they go under the ring, so the names keep their width. */
-  .rc:has(.rc-long, .rc-longer) {
+  /* A long total has long amounts in its rows: they go under the ring, so the names keep their width. */
+  .rc-amounts:not(.rc-large) {
     justify-content: center;
   }
-  .rc:has(.rc-long, .rc-longer) .rc-face {
+  .rc-amounts:not(.rc-large) .rc-face {
     width: 140px;
     height: 140px;
   }
-  .rc:has(.rc-long, .rc-longer) .rc-rows {
+  .rc-amounts:not(.rc-large) .rc-rows {
     flex-basis: 240px;
   }
   .rc:not(.rc-large) .rc-middle span {

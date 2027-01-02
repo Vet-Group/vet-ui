@@ -129,7 +129,7 @@ export function RingChart({
     </li>
   )
   return (
-    <figure aria-label={label} className={cn('rc', large && 'rc-large', late && 'rc-has-late')} onPointerLeave={point(null)}>
+    <figure aria-label={label} className={cn('rc', large && 'rc-large', late && 'rc-has-late', format(total).length > 7 && 'rc-amounts')} onPointerLeave={point(null)}>
       <div aria-hidden className="rc-face">
         <svg viewBox="0 0 120 120">
           {shown.map((part, index) => {
