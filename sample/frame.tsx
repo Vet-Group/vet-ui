@@ -1,7 +1,7 @@
 import { Bell, ChevronRight, ClipboardList, Home, LayoutGrid, MessageSquareText, Moon, PanelLeft, Search, ShoppingCart, Sun, UserRound } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { MENU } from '@sample/menu'
-import { BottomBar, bottomEntryClass, Button, cn, Count, initials, Kbd, menuEntryClass, personColours, SideMenu, Tooltip, TopBar } from '../src'
+import { BottomBar, bottomEntryClass, Button, cn, Count, initials, Kbd, menuEntryClass, personColours, Tooltip, TopBar } from '../src'
 
 export type View = 'orders' | 'home' | 'elements'
 export type Theme = 'light' | 'dark'
@@ -26,10 +26,7 @@ export function Menu({ at, className, onGo }: { at: string; className?: string; 
     if (label === 'Đơn hàng') onGo?.('orders')
   }
   return (
-    <SideMenu
-      label="Menu chính"
-      className={className}
-      head={
+    <aside aria-label="Menu chính" className={cn('vet-nav sticky top-0 flex h-screen w-sidebar shrink-0 flex-col overflow-hidden mobile:hidden', className)}>
         <div className="flex h-topbar shrink-0 items-center gap-2.5 px-4">
           <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-sm font-bold text-on-accent">V</span>
           <span className="min-w-0 flex-1 leading-tight">
@@ -38,23 +35,7 @@ export function Menu({ at, className, onGo }: { at: string; className?: string; 
           </span>
           <PanelLeft className="size-4 text-secondary" aria-hidden />
         </div>
-      }
-      foot={
-        <div className="flex shrink-0 flex-col gap-1 p-2">
-          <a href="#" onClick={stop} className={menuEntryClass()}>
-            <MessageSquareText className="size-5 text-secondary" aria-hidden />
-            {MENU.foot}
-          </a>
-          <div className="flex items-center gap-2.5 px-2 py-1.5">
-            <Face name="Người Mẫu" />
-            <span className="min-w-0 flex-1 text-xs">
-              <span className="block truncate text-sm font-semibold text-heading">Người Mẫu</span>
-              <span className="block truncate text-secondary">mau@example.test</span>
-            </span>
-          </div>
-        </div>
-      }
-    >
+        <nav aria-label="Menu chính" className="flex min-h-0 flex-1">
       <ul aria-label="Phòng ban" className="m-0 flex w-[84px] shrink-0 list-none flex-col gap-1 overflow-y-auto p-1.5">
         {MENU.areas.map(({ label, icon: Icon, series }) => (
           <li key={label}>
@@ -89,7 +70,22 @@ export function Menu({ at, className, onGo }: { at: string; className?: string; 
           </div>
         ))}
       </div>
-    </SideMenu>
+      </nav>
+
+        <div className="flex shrink-0 flex-col gap-1 p-2">
+          <a href="#" onClick={stop} className={menuEntryClass()}>
+            <MessageSquareText className="size-5 text-secondary" aria-hidden />
+            {MENU.foot}
+          </a>
+          <div className="flex items-center gap-2.5 px-2 py-1.5">
+            <Face name="Người Mẫu" />
+            <span className="min-w-0 flex-1 text-xs">
+              <span className="block truncate text-sm font-semibold text-heading">Người Mẫu</span>
+              <span className="block truncate text-secondary">mau@example.test</span>
+            </span>
+          </div>
+        </div>
+    </aside>
   )
 }
 

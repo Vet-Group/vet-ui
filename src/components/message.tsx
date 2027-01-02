@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { cn } from '../lib/cn'
 
 /**
@@ -36,23 +36,5 @@ export function Message({
         </div>
       </div>
     </article>
-  )
-}
-
-/** Where a message or a comment is written (`.vet-writer`): the words, then what can be added at the start and the button that sends at the end. */
-export function Writer({ label, tools, send, className, ...props }: ComponentProps<'textarea'> & { label: string; tools?: ReactNode; send: ReactNode }) {
-  return (
-    <div className={cn('vet-writer flex flex-col gap-1 p-2', className)}>
-      <textarea
-        aria-label={label}
-        rows={2}
-        className="min-h-12 w-full resize-none rounded-control bg-transparent px-2.5 py-1.5 text-sm text-heading placeholder:text-secondary placeholder:opacity-100 mobile:text-input-touch"
-        {...props}
-      />
-      <div className="flex flex-wrap items-center gap-1">
-        {tools}
-        <span className="ml-auto flex items-center gap-2">{send}</span>
-      </div>
-    </div>
   )
 }

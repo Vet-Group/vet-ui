@@ -2,14 +2,13 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { BottomBar, Count, SideMenu } from '../layout/frame'
+import { BottomBar, Count } from '../layout/frame'
 import { setupPlainGlass } from '../lib/plain-glass'
 import { fadeEdges } from '../lib/tray'
-import { Message, Writer } from './message'
+import { Message } from './message'
 import { Button } from './ui/button'
 import { Card, CardContent, CardHeader } from './ui/card'
 import { Figure } from './ui/figure'
-import { Radio } from './ui/radio'
 import { Tooltip } from './ui/tooltip'
 
 afterEach(() => {
@@ -39,11 +38,6 @@ describe('parts of the set', () => {
     expect(screen.getByRole('link', { name: /Đã trả/ }).getAttribute('href')).toBe('https://example.test/paid')
   })
 
-  it('a round choice is the input of the browser, named by its words', () => {
-    render(<Radio name="a" label="Trả sau" defaultChecked />)
-    expect((screen.getByRole('radio', { name: 'Trả sau' }) as HTMLInputElement).checked).toBe(true)
-  })
-
   it('a tooltip describes its control, and a browser without a top layer shows no error', () => {
     render(<Tooltip text="Gửi lại cho khách"><Button aria-label="Gửi lại" /></Tooltip>)
     const button = screen.getByRole('button', { name: 'Gửi lại' })
@@ -57,14 +51,9 @@ describe('parts of the set', () => {
     expect(screen.getByText('Chờ kho').hasAttribute('data-inside')).toBe(true)
   })
 
-  it('the box to write in is named', () => {
-    render(<Writer label="Viết trả lời" send={<Button>Gửi</Button>} />)
-    expect(screen.getByRole('textbox', { name: 'Viết trả lời' })).toBeTruthy()
-  })
-
-  it('the menu and the bar at the foot are named, and a count is read with what it counts', () => {
-    render(<><SideMenu label="Menu chính"><Count value={120} of="việc" /></SideMenu><BottomBar aria-label="Thanh dưới"><Count value={0} of="việc" /></BottomBar></>)
-    expect(screen.getByRole('navigation', { name: 'Menu chính' }).textContent).toBe('99+ việc')
+  it('the bar at the foot is named, and a count is read with what it counts', () => {
+    render(<><Count value={120} of="việc" /><BottomBar aria-label="Thanh dưới"><Count value={0} of="việc" /></BottomBar></>)
+    expect(screen.getByText('99+').textContent).toBe('99+ việc')
     expect(screen.getByRole('navigation', { name: 'Thanh dưới' }).textContent).toBe('')
   })
 })

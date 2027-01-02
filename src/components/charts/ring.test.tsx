@@ -72,3 +72,8 @@ it('says so when there is nothing to count, without an empty ring', () => {
   expect(screen.getByText('Không có đơn đang mở')).toBeTruthy()
   expect(screen.queryByRole('figure')).toBeNull()
 })
+
+it('gives a part the colour it always has, and folds those without one', () => {
+  const parts = ringParts([{ ...part('a', 9), colour: 3 }, part('b', 8), { ...part('c', 7), colour: 1 }, part('d', 6)])
+  expect(parts.map(({ key, paint }) => [key, paint])).toEqual([['a', RING_PAINTS[2]], ['c', RING_PAINTS[0]], ['rest', REST_PAINT]])
+})

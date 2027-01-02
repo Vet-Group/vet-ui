@@ -46,13 +46,18 @@ export interface RingPart {
 }
 
 /** A part before it has its colour. */
-export type RingInput = Omit<RingPart, 'paint' | 'rest'>
+export type RingInput = Omit<RingPart, 'paint' | 'rest'> & {
+  /** One of the five colours, kept by the same thing in every ring; when parts have theirs, one without goes to "Khác". */
+  colour?: 1 | 2 | 3 | 4 | 5
+}
 
 /** PARTS in their order, each in the next colour of `RING_PAINTS`; past MOST the others are one part "Khác" that lists them. */
 export function ringParts(parts: readonly RingInput[], most = RING_PAINTS.length): RingPart[] {
   const known = parts.filter((part) => part.value > 0)
-  const shown: RingPart[] = known.slice(0, most).map((part, index) => ({ ...part, paint: RING_PAINTS[index % RING_PAINTS.length]! }))
-  const rest = known.slice(most).map((part) => ({ ...part, paint: REST_PAINT }))
+  const fixed = known.some((part) => part.colour)
+  const named = fixed ? known.filter((part) => part.colour) : known.slice(0, most)
+  const shown: RingPart[] = named.map(({ colour, ...part }, index) => ({ ...part, paint: RING_PAINTS[(colour ? colour - 1 : index) % RING_PAINTS.length]! }))
+  const rest = known.filter((part) => !named.includes(part)).map((part) => ({ ...part, paint: REST_PAINT }))
   if (!rest.length) return shown
   // one left over is not folded: it says its own name
   return [...shown, rest.length === 1 ? rest[0]! : { key: 'rest', label: 'Khác', value: rest.reduce((sum, part) => sum + part.value, 0), paint: REST_PAINT, rest }]
