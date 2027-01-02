@@ -1,7 +1,9 @@
 import { Bell, ChevronRight, ClipboardList, Home, LayoutGrid, MessageSquareText, Moon, PanelLeft, Search, ShoppingCart, Sun, UserRound } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { MENU } from '@sample/menu'
-import { BottomBar, bottomEntryClass, Button, cn, Count, initials, Kbd, menuEntryClass, personColours, Tooltip, TopBar } from '../src'
+import { BottomBar, bottomEntryClass, Button, cn, Count, initials, Kbd, personColours, Tooltip, TopBar } from '../src'
+
+const ENTRY = 'flex min-h-(--vet-nav-item-h) min-w-0 items-center gap-2.5 rounded-control px-3 text-sm text-fg hover:bg-selected hover:no-underline'
 
 export type View = 'orders' | 'home' | 'elements'
 export type Theme = 'light' | 'dark'
@@ -54,7 +56,7 @@ export function Menu({ at, className, onGo }: { at: string; className?: string; 
       </ul>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 overflow-y-auto p-1.5">
         {MENU.commons.map(({ label, icon: Icon, count }) => (
-          <a key={label} href="#" onClick={go(label)} aria-current={label === at ? 'page' : undefined} className={menuEntryClass()}>
+          <a key={label} href="#" onClick={go(label)} aria-current={label === at ? 'page' : undefined} className={ENTRY}>
             <Icon className="size-5 shrink-0 text-secondary" aria-hidden />
             <span className="flex-1">{label}</span>
             {count ? <Count value={count} of="việc" /> : null}
@@ -64,7 +66,7 @@ export function Menu({ at, className, onGo }: { at: string; className?: string; 
         {MENU.screens.map(({ label, heading }) => (
           <div key={label}>
             {heading ? <p className="m-0 px-3 pt-3 pb-1 text-xs font-semibold text-secondary">{heading}</p> : null}
-            <a href="#" onClick={go(label)} aria-current={label === at ? 'page' : undefined} className={menuEntryClass()}>
+            <a href="#" onClick={go(label)} aria-current={label === at ? 'page' : undefined} className={ENTRY}>
               {label}
             </a>
           </div>
@@ -73,7 +75,7 @@ export function Menu({ at, className, onGo }: { at: string; className?: string; 
       </nav>
 
         <div className="flex shrink-0 flex-col gap-1 p-2">
-          <a href="#" onClick={stop} className={menuEntryClass()}>
+          <a href="#" onClick={stop} className={ENTRY}>
             <MessageSquareText className="size-5 text-secondary" aria-hidden />
             {MENU.foot}
           </a>

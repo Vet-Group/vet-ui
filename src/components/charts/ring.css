@@ -3,8 +3,11 @@
   margin: 0;
   display: flex;
   flex: 1;
+  /* In a narrow card the rows go under the ring, so a name is never broken into letters. */
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--vet-space-5);
+  justify-content: center;
+  gap: var(--vet-space-3) var(--vet-space-5);
   min-width: 0;
 }
 /* Alone across a page its numbers stay near their names. */
@@ -47,13 +50,21 @@
 }
 .rc-middle {
   position: absolute;
-  inset: 24%;
+  inset: 21%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
   pointer-events: none;
+}
+.rc-middle .rc-long {
+  font-size: var(--vet-font-size-md);
+  white-space: nowrap;
+}
+.rc-middle .rc-longer {
+  font-size: var(--vet-text-label);
+  white-space: nowrap;
 }
 .rc-middle b {
   font-size: var(--vet-font-size-metric);
@@ -76,7 +87,7 @@
   -webkit-box-orient: vertical;
 }
 .rc-rows {
-  flex: 1;
+  flex: 1 1 190px;
   min-width: 0;
   margin: 0;
   padding: 0;

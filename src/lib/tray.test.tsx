@@ -7,14 +7,16 @@ import { Tray } from '../components/ui/tray'
 const WIDE = 200
 let room = 340
 let resized: () => void = () => undefined
+let measured = 0
 const at = new WeakMap<Element, number>()
 const length = (tray: Element) => tray.children.length * WIDE
 
 beforeEach(() => {
   room = 340
   vi.stubGlobal('ResizeObserver', class { constructor(run: () => void) { resized = run } observe() {} disconnect() {} })
+  measured = 0
   vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(() => room)
-  vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(function (this: Element) { return Math.max(room, length(this)) })
+  vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(function (this: Element) { measured += 1; return Math.max(room, length(this)) })
   vi.spyOn(Element.prototype, 'scrollLeft', 'get').mockImplementation(function (this: Element) { return at.get(this) ?? 0 })
   vi.spyOn(Element.prototype, 'scrollLeft', 'set').mockImplementation(function (this: Element, to: number) { at.set(this, Math.min(Math.max(0, to), Math.max(0, length(this) - room))) })
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
@@ -30,7 +32,13 @@ afterEach(() => {
 })
 
 const options = ['Một', 'Hai', 'Ba', 'Bốn'].map((label) => ({ key: label, label }))
-const show = (value: string) => render(<Tray label="Các phần" options={options} value={value} onChange={() => undefined} />)
+const draw = (value: string) => render(<Tray label="Các phần" options={options} value={value} onChange={() => undefined} />)
+/** Drawn, and reported on once, as a browser does for what it starts to observe. */
+const show = (value: string) => {
+  const drawn = draw(value)
+  act(() => resized())
+  return drawn
+}
 const tray = () => screen.getByRole('group', { name: 'Các phần' })
 
 it('opens with the chosen one in its middle and fades only the edge with more behind it', () => {
@@ -51,4 +59,18 @@ it('follows a new width, but not once a person has moved it', () => {
   room = 340
   act(() => resized())
   expect(tray().scrollLeft).toBe(20)
+})
+
+it('asks for no layout while it is being drawn, and follows a new choice at once', () => {
+  const { rerender } = draw('Hai')
+  expect(measured).toBe(0)
+  act(() => resized())
+  rerender(<Tray label="Các phần" options={options} value="Ba" onChange={() => undefined} />)
+  expect(tray().scrollLeft).toBe(330)
+})
+
+it('measures as it opens where no observer does', () => {
+  vi.stubGlobal('ResizeObserver', undefined)
+  draw('Hai')
+  expect(tray().scrollLeft).toBe(130)
 })

@@ -6,10 +6,6 @@ import { cn } from '../lib/cn'
  * shell's; how they look is here and in styles/elements.css alone.
  */
 
-/** One entry of the menu; the element says which one is in view: `aria-current="page"`. */
-export const menuEntryClass = (folded = false): string =>
-  cn('flex min-h-(--vet-nav-item-h) min-w-0 items-center gap-2.5 rounded-control text-sm text-fg hover:bg-selected hover:no-underline', folded ? 'justify-center' : 'px-3')
-
 /**
  * The bar over the page (`.vet-bar`). On a desk it leaves with the page; on a phone it stays at the top (`sticky top-0 z-20` of
  * the shell), and only there the page is seen through it.

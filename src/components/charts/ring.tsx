@@ -97,6 +97,7 @@ export function RingChart({
   const late = shown.some((part) => part.late?.value)
   const chosen = shown.find((part) => part.key === on)
   const gap = shown.length > 1 ? 0.9 : 0
+  const number = format(chosen?.value ?? total)
   const starts = shown.map((_, index) => shown.slice(0, index).reduce((sum, part) => sum + (part.value / total) * 100, 0))
   const point = (key: string | null) => (event: PointerEvent) => {
     if (event.pointerType !== 'touch') setOn(key)
@@ -144,7 +145,7 @@ export function RingChart({
           })}
         </svg>
         <span className="rc-middle">
-          <b className={cn(alarm && 'text-danger-strong')}>{format(chosen?.value ?? total)}</b>
+          <b className={cn(alarm && 'text-danger-strong', number.length > 9 ? 'rc-longer' : number.length > 7 && 'rc-long')}>{number}</b>
           <span>{chosen ? `${chosen.label}, ${percentOf(chosen.value, total)}` : middle}</span>
         </span>
       </div>

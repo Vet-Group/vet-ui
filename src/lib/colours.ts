@@ -7,9 +7,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { watchPageMarks } from './page-marks'
 
-/** There is one look, so this is always so: it stays until the screens that ask have been changed. */
-export const isGlass = (): boolean => true
-
 /** The kind of step a status tag says. */
 export type Step = 'new' | 'doing' | 'wait' | 'off'
 
@@ -41,22 +38,3 @@ export function setupLook(next: LookRules): void {
 }
 
 export const lookRules = (): LookRules => rules
-
-const PLATFORMS: [RegExp, number][] = [
-  [/amazon/i, 6],
-  [/shopify/i, 2],
-  [/etsy/i, 5],
-  [/tiktok/i, 4],
-  [/ebay/i, 1],
-  [/walmart/i, 3],
-]
-
-/** The series of the platform a text names ("Demo Mugs (Etsy)"); none when it names none. */
-export const platformSeries = (text: string): number | undefined => PLATFORMS.find(([match]) => match.test(text))?.[1]
-
-/** The series of one value of a kind (a product group): the same value always gets the same one. */
-export function kindSeries(value: string): number {
-  let sum = 0
-  for (const letter of value) sum = (sum * 31 + letter.codePointAt(0)!) % 997
-  return (sum % 6) + 1
-}
