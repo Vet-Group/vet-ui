@@ -16,7 +16,7 @@ const LOOKS = new Set(["tabClass", "tabBarClass", "chipClass", "trayItemClass", 
 const ROLES = { tab: "Tabs", tablist: "Tabs", dialog: "Dialog", alertdialog: "Dialog" };
 // A card or a box drawn by hand: round corners with a line of its own, in one class string. A dashed line (an empty place, a place
 // to drop a file) passes.
-const CARD = /^(?!.*(?<![\w-])border-dashed(?![\w-]))(?=.*(?<![\w:-])rounded-(?:card(?![\w-])|(?:sm|md|lg|icon|control)(?![\w-])(?=.*(?<![\w:-])border-(?:line|divider)(?![\w-]))|(?:sm|md|lg|icon|control)(?![\w-])(?<=(?<![\w:-])border-(?:line|divider)(?![\w-]).*)))(?=.*(?<![\w:-])border(?![\w-]))/s;
+const CARD = /^(?!.*(?<![\w-])border-dashed(?![\w-]))(?=.*(?<![\w:-])rounded-(?:card(?![\w-])|(?:sm|md|lg|icon|control)(?![\w-])(?=.*(?<![\w:-])border-(?:line(?:-strong|-control)?|divider)(?![\w-]))|(?:sm|md|lg|icon|control)(?![\w-])(?<=(?<![\w:-])border-(?:line(?:-strong|-control)?|divider)(?![\w-]).*)))(?=.*(?<![\w:-])border(?![\w-]))/s;
 
 const attribute = (node, name) => node.attributes.find((entry) => entry.type === "JSXAttribute" && entry.name.name === name);
 

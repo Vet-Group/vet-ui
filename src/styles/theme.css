@@ -652,6 +652,10 @@ thead th :is(button, .font-medium, .font-semibold):not(.text-xs) {
   background: var(--vet-sunken);
   box-shadow: inset 0 -1px 0 var(--vet-border);
 }
+/* The second row of a head with two stands on the same ground. */
+:is(#main, [role='dialog']) thead tr:not(:first-child) > th {
+  background: var(--vet-sunken);
+}
 /*
  * Three layers inside a table, whatever its screen asks for: the body (frozen cells of the screens go up to 20), the
  * heads over it, and over those the head of a column frozen on the left, known by a plain `left-0` or an inline `left`

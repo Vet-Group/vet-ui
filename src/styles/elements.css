@@ -377,8 +377,8 @@
       padding-inline: 0;
       background: none;
     }
-    /* A plain fact in the shape of a tag: no dot. */
-    &[data-tag='line']::before {
+    /* A plain fact in the shape of a tag has no dot, a tag with a sign of its own not a second mark. */
+    &:is([data-tag='line'], :has(> svg:first-child))::before {
       display: none;
     }
   }
@@ -641,6 +641,11 @@
       background: var(--vet-warning-bg);
       box-shadow: none;
     }
+  }
+  /* In a card it is a pale box, as every box there. */
+  .vet-card .vet-message:not([data-own], [data-inside]) {
+    background: var(--vet-sunken);
+    box-shadow: none;
   }
   .vet-writer {
     border-radius: var(--vet-radius-card);
