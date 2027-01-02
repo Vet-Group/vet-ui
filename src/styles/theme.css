@@ -861,7 +861,7 @@ table[data-wrap] [data-store-badge]:not(.whitespace-normal, :has(> *)) {
   :is(#main, [role='dialog']) :is(select, textarea, input:not([type='checkbox'], [type='radio'], [type='hidden'])) {
     font-size: var(--vet-font-size-input-touch);
   }
-  :is(#main, [role='dialog']) [role='checkbox'] {
+  :is(#main, [role='dialog']) [role='checkbox']:not(.absolute) {
     position: relative;
   }
   :is(#main, [role='dialog']) [role='checkbox']::after {
