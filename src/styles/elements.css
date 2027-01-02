@@ -213,14 +213,14 @@
   /* The pane of a choice, its input at the start. */
   .vet-option {
     border-radius: var(--vet-radius-control);
-    background: var(--vet-sunken);
+    background: var(--vet-option, var(--vet-sunken));
     cursor: pointer;
-    &:has(:checked) {
+    &:is(:has(:checked), [aria-pressed='true'], [aria-checked='true']) {
       background: var(--vet-pick);
       box-shadow: inset calc(var(--vet-space-1) * 0.75) 0 0 var(--vet-mark);
       --vet-text-secondary: var(--vet-text);
     }
-    &:has(:disabled) {
+    &:is(:has(:disabled), :disabled) {
       background: var(--vet-off);
       color: var(--vet-off-text);
       cursor: not-allowed;
@@ -377,8 +377,8 @@
       padding-inline: 0;
       background: none;
     }
-    /* A plain fact in the shape of a tag: no dot. */
-    &[data-tag='line']::before {
+    /* A plain fact in the shape of a tag has no dot, a tag with a sign of its own not a second mark. */
+    &:is([data-tag='line'], :has(> svg:first-child))::before {
       display: none;
     }
   }
@@ -460,6 +460,28 @@
   }
 
   /* ── What opens over the page ────────────────────────────────────────────────────────────────────────── */
+  /* A flat box inside a card or a dialog: a pale ground, no line and no shadow of its own. */
+  .vet-inset {
+    border-radius: var(--vet-radius-control);
+    background: var(--vet-sunken);
+    /* A field or a choice in it stands out again. */
+    --vet-field: var(--vet-surface);
+    --vet-field-hover: var(--vet-surface);
+    --vet-option: var(--vet-surface);
+    & .vet-inset {
+      background: var(--vet-surface);
+    }
+  }
+  /* A button or a chip in it, as pale as the box by day, is white there; by night it is lighter than the box as it is. */
+  :root:not([data-theme='dark']) .vet-inset {
+    --vet-fill: var(--vet-surface);
+  }
+  /* The frame of a picture: a hair at its edge, as a white product on a white ground has none. */
+  .vet-picture {
+    border-radius: var(--vet-radius-control);
+    outline: 1px solid var(--vet-border);
+    outline-offset: -1px;
+  }
   /* The blur is written out at each of the three: Safari 18 leaves out a blur given by a token (WebKit bug 289149). */
   .vet-float {
     border-radius: var(--vet-radius-card);
@@ -547,6 +569,9 @@
     pointer-events: none;
     animation: vet-appear-in var(--vet-transition-fast) linear;
   }
+  .vet-tip[data-rich] {
+    pointer-events: auto;
+  }
 
   /* ── The frame: the menu, the bar over the page, the bar at the foot of a phone ──────────────────────── */
   .vet-bar {
@@ -616,6 +641,11 @@
       background: var(--vet-warning-bg);
       box-shadow: none;
     }
+  }
+  /* In a card it is a pale box, as every box there. */
+  .vet-card .vet-message:not([data-own], [data-inside]) {
+    background: var(--vet-sunken);
+    box-shadow: none;
   }
   .vet-writer {
     border-radius: var(--vet-radius-card);

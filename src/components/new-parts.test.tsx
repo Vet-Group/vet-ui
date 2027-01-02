@@ -1,15 +1,14 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { BottomBar, Count, SideMenu } from '../layout/frame'
+import { BottomBar, Count } from '../layout/frame'
 import { setupPlainGlass } from '../lib/plain-glass'
 import { fadeEdges } from '../lib/tray'
-import { Message, Writer } from './message'
+import { Message } from './message'
 import { Button } from './ui/button'
-import { Card } from './ui/card'
+import { Card, CardContent, CardHeader } from './ui/card'
 import { Figure } from './ui/figure'
-import { Radio } from './ui/radio'
 import { Tooltip } from './ui/tooltip'
 
 afterEach(() => {
@@ -22,7 +21,7 @@ afterEach(() => {
 
 describe('parts of the set', () => {
   it('a card is a pane with its title', () => {
-    render(<Card title="Đơn mới" actions={<Button>Xem</Button>}>Nội dung</Card>)
+    render(<Card><CardHeader title="Đơn mới" aside={<Button>Xem</Button>} /><CardContent>Nội dung</CardContent></Card>)
     expect(screen.getByRole('heading', { name: 'Đơn mới' }).closest('.vet-card')).toBeTruthy()
   })
 
@@ -39,16 +38,29 @@ describe('parts of the set', () => {
     expect(screen.getByRole('link', { name: /Đã trả/ }).getAttribute('href')).toBe('https://example.test/paid')
   })
 
-  it('a round choice is the input of the browser, named by its words', () => {
-    render(<Radio name="a" label="Trả sau" defaultChecked />)
-    expect((screen.getByRole('radio', { name: 'Trả sau' }) as HTMLInputElement).checked).toBe(true)
-  })
-
-  it('a tooltip describes its control, and a browser without a top layer shows no error', () => {
+  it('a tooltip is in the page only while it shows, and describes its control then', () => {
     render(<Tooltip text="Gửi lại cho khách"><Button aria-label="Gửi lại" /></Tooltip>)
     const button = screen.getByRole('button', { name: 'Gửi lại' })
+    expect(screen.queryByText('Gửi lại cho khách')).toBeNull()
+    act(() => button.focus())
     expect(document.getElementById(button.getAttribute('aria-describedby')!)?.textContent).toBe('Gửi lại cho khách')
-    button.focus()
+    act(() => button.blur())
+    expect(screen.queryByText('Gửi lại cho khách')).toBeNull()
+  })
+
+  it('a tooltip that holds a list stays while the pointer reaches it and while it scrolls; the page scrolling closes it', () => {
+    vi.useFakeTimers()
+    render(<Tooltip text={<span>Một danh sách</span>}><Button aria-label="Rủi ro" /></Tooltip>)
+    const button = screen.getByRole('button', { name: 'Rủi ro' })
+    act(() => button.focus())
+    fireEvent.pointerLeave(button.parentElement!)
+    act(() => vi.advanceTimersByTime(100))
+    fireEvent.pointerEnter(button.parentElement!)
+    act(() => vi.advanceTimersByTime(500))
+    fireEvent.scroll(screen.getByText('Một danh sách'))
+    expect(screen.getByText('Một danh sách')).toBeTruthy()
+    fireEvent.scroll(document)
+    expect(screen.queryByText('Một danh sách')).toBeNull()
   })
 
   it('a note of our own says in words that the other side does not see it', () => {
@@ -57,14 +69,9 @@ describe('parts of the set', () => {
     expect(screen.getByText('Chờ kho').hasAttribute('data-inside')).toBe(true)
   })
 
-  it('the box to write in is named', () => {
-    render(<Writer label="Viết trả lời" send={<Button>Gửi</Button>} />)
-    expect(screen.getByRole('textbox', { name: 'Viết trả lời' })).toBeTruthy()
-  })
-
-  it('the menu and the bar at the foot are named, and a count is read with what it counts', () => {
-    render(<><SideMenu label="Menu chính"><Count value={120} of="việc" /></SideMenu><BottomBar aria-label="Thanh dưới"><Count value={0} of="việc" /></BottomBar></>)
-    expect(screen.getByRole('navigation', { name: 'Menu chính' }).textContent).toBe('99+ việc')
+  it('the bar at the foot is named, and a count is read with what it counts', () => {
+    render(<><Count value={120} of="việc" /><BottomBar aria-label="Thanh dưới"><Count value={0} of="việc" /></BottomBar></>)
+    expect(screen.getByText('99+').textContent).toBe('99+ việc')
     expect(screen.getByRole('navigation', { name: 'Thanh dưới' }).textContent).toBe('')
   })
 })

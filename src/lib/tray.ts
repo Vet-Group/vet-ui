@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import { useLayoutEffect, useRef, type RefObject } from 'react'
 
 /** The choice in view, however its element says it. */
 const CHOSEN = '[aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), .vet-tray-on'
@@ -22,10 +22,16 @@ export function fadeEdges(tray: HTMLElement): void {
 export function useTray(ref: RefObject<HTMLElement | null>, chosen: string, entries: number): void {
   /** Where the tray was put. */
   const put = useRef(0)
+  const opened = useRef(false)
   useLayoutEffect(() => {
+    // As it opens the observer puts it: its first report comes before the first picture, once the page is laid out. Measured
+    // here instead, every tray has the browser lay out the whole page in the middle of drawing it.
+    const first = !opened.current
+    opened.current = true
+    if (first && typeof ResizeObserver !== 'undefined') return
     if (ref.current) put.current = showChosen(ref.current)
   }, [ref, chosen, entries])
-  useEffect(() => {
+  useLayoutEffect(() => {
     const tray = ref.current
     if (!tray) return
     const again = () => fadeEdges(tray)

@@ -1,5 +1,5 @@
 import { Inbox, type LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { Button } from './ui/button'
 import { formatClock } from '../lib/format'
 import { cn } from '../lib/cn'
@@ -14,6 +14,11 @@ export function EmptyState({ title, icon: Icon = Inbox, children, action, classN
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   )
+}
+
+/** Nothing in one part of a card or a dialog: one quiet sentence, where the whole `EmptyState` would be too much. */
+export function EmptyLine({ className, ...props }: ComponentProps<'p'>) {
+  return <p className={cn('m-0 text-label text-secondary', className)} {...props} />
 }
 
 /** No row matches the filters (trong_do_loc): one sentence and the button that takes the filters off. */

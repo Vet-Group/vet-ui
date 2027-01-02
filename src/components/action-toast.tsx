@@ -8,6 +8,8 @@ export interface Toast {
   text: string
   /** The label of the button that moves on ("Đơn sau", "Về danh sách"): the person moves when they choose. */
   next?: string
+  /** Several things to do from here, each a button of its own. */
+  actions?: readonly { label: string; run: () => void }[]
 }
 
 /** 44px touch targets on a phone, as the buttons of the Workspace have (`button.tsx`). */
@@ -35,15 +37,20 @@ export function ActionToast({
       {toast ? (
         <div
           key={toast.id}
-          className={cn('vet-dark vet-rise pointer-events-auto flex min-w-0 max-w-[min(520px,100%)] items-center gap-3 px-4 py-2.5 text-sm', toast.next && 'flex-wrap')}
+          className={cn('vet-dark vet-rise pointer-events-auto flex min-w-0 max-w-[min(520px,100%)] items-center gap-3 px-4 py-2.5 text-sm', (toast.next || toast.actions) && 'flex-wrap')}
         >
-          <p className={cn('m-0 min-w-0 flex-1 break-words', toast.next ? 'basis-[240px]' : 'basis-auto')}>{toast.text}</p>
+          <p className={cn('m-0 min-w-0 flex-1 break-words', toast.next || toast.actions ? 'basis-[240px]' : 'basis-auto')}>{toast.text}</p>
           <span className="flex shrink-0 items-center gap-2">
             {toast.next ? (
               <Button size="sm" variant="secondary" className={TOUCH} onClick={onNext}>
                 {toast.next}
               </Button>
             ) : null}
+            {toast.actions?.map(({ label, run }) => (
+              <Button key={label} size="sm" variant="secondary" className={TOUCH} onClick={run}>
+                {label}
+              </Button>
+            ))}
             <button
               type="button"
               title="Đóng"

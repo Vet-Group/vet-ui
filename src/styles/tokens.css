@@ -52,7 +52,6 @@
   --vet-off-text: #55637a;
   /* The mark of what is chosen or in view: the line of a tab, the bar of a row, a filled tick */
   --vet-mark: #2a62b4;
-  --vet-mark-hover: #2054a0;
   --vet-focus: #1769e0;
 
   /* The main action (navy), what finishes or sends out (red), what takes away */
@@ -74,7 +73,6 @@
   --vet-bg-selected: #eaf2fd;
   --vet-row-press: #e1ebfa;
   --vet-bg-chosen: #dce9fd;
-  --vet-row-chosen-hover: #cfe0fb;
   --vet-row-late: #fff4f4;
   --vet-accent-soft: #dce9fd;
 
@@ -110,14 +108,10 @@
   --vet-chart-other: #a9b8cd;
   --vet-chart-none: #66758e;
   --vet-chart-late: #cf2536;
-  --vet-chart-wait: #c77708;
-  --vet-chart-good: #12916f;
   --vet-chart-step-1: #a9c9f5;
   --vet-chart-step-2: #6fa3ea;
   --vet-chart-step-3: #2f74d6;
   --vet-chart-step-4: #17468f;
-  --vet-chart-track: #e4ecf7;
-  --vet-chart-grid: #e8eef7;
 
   /* The menu: a navy lighter than the words of the page, light words, the screen in view as the one red block */
   --vet-sidebar: #2b4467;
@@ -138,7 +132,8 @@
   --vet-shadow-lead: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 2px 6px -1px rgb(31 76 150 / 0.42);
   --vet-shadow-main: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 2px 6px -1px rgb(180 28 44 / 0.4);
   --vet-shadow-field: inset 0 1px 2px rgb(31 68 128 / 0.1);
-  --vet-shadow-card: inset 0 1px 0 #ffffff, 0 1px 2px rgb(31 68 128 / 0.05), 0 8px 20px -12px rgb(31 68 128 / 0.22);
+  /* One soft layer: a second hairline under it halves the scrolling of Safari where no graphics chip draws. */
+  --vet-shadow-card: 0 8px 20px -12px rgb(31 68 128 / 0.26);
   --vet-shadow-pop: inset 0 1px 0 #ffffff, 0 2px 6px rgb(31 68 128 / 0.08), 0 16px 36px -10px rgb(31 68 128 / 0.32);
   --vet-shadow-modal: 0 4px 12px rgb(31 68 128 / 0.1), 0 28px 64px -16px rgb(20 44 88 / 0.42);
   --vet-ink: #1f3352;
@@ -253,6 +248,8 @@
   --vet-font-size-xl: 20px;
   --vet-font-size-page: 28px;
   --vet-font-size-metric: 27px;
+  /* The one clock or timer a screen is about. */
+  --vet-font-size-clock: 48px;
   /* Touch inputs stay 16px so iOS does not zoom on focus. */
   --vet-font-size-input-touch: 16px;
   --vet-font-weight-regular: 400;
@@ -294,7 +291,12 @@
   --vet-page-padding: 24px;
   --vet-content-max: 1440px;
 
+  /* Under a column that stays while the table scrolls sideways, at its left and its right end. */
+  --vet-shadow-stuck-left: 10px 0 8px -6px rgb(0 0 0 / 0.25);
+  --vet-shadow-stuck-right: -10px 0 8px -6px rgb(0 0 0 / 0.25);
   /* Corners: a tag and a button are round, a field and a menu entry soft, a card and a dialog wide */
+  /* A bar of a chart, a swatch, a day of a strip. */
+  --vet-radius-mark: 3px;
   --vet-radius-sm: 6px;
   --vet-radius-md: 10px;
   --vet-radius-lg: 18px;
@@ -338,17 +340,11 @@
   --vet-warn-dot: var(--vet-warning);
   --vet-success-dot: var(--vet-success);
   --vet-chart-mark: var(--vet-chart-late);
-  --vet-chart-radius: var(--vet-radius-sm);
   --vet-series-1: var(--vet-chart-1);
   --vet-navy-50: var(--vet-bg-selected);
   --vet-navy-100: var(--vet-pick);
   --vet-navy-200: var(--vet-pick-hover);
   --vet-navy-300: var(--vet-border-strong);
-  --vet-hover: var(--vet-fill-hover);
-  --vet-press: var(--vet-fill-press);
-  --vet-control-fill: var(--vet-fill);
-  --vet-control-hover: var(--vet-fill-hover);
-  --vet-control-line: var(--vet-border-strong);
   --vet-radius-icon: var(--vet-radius-md);
   --vet-shadow-sm: var(--vet-shadow-card);
   --vet-shadow-md: var(--vet-shadow-card);
@@ -400,7 +396,6 @@
   --vet-off: #253a59;
   --vet-off-text: #a9b9cf;
   --vet-mark: #8fbcff;
-  --vet-mark-hover: #b0d0ff;
   --vet-focus: #ffd166;
 
   --vet-lead: linear-gradient(180deg, #3b74c5, #2f65b3);
@@ -420,7 +415,6 @@
   --vet-bg-selected: #243b5e;
   --vet-row-press: #1a2d4a;
   --vet-bg-chosen: #284a7c;
-  --vet-row-chosen-hover: #2e5389;
   --vet-row-late: #33293f;
   --vet-accent-soft: #284a7c;
 
@@ -452,14 +446,10 @@
   --vet-chart-other: #6f86a8;
   --vet-chart-none: #5e7393;
   --vet-chart-late: #ff7a80;
-  --vet-chart-wait: #eba73f;
-  --vet-chart-good: #3cc79d;
   --vet-chart-step-1: #4568a0;
   --vet-chart-step-2: #5d8fd6;
   --vet-chart-step-3: #94bdf5;
   --vet-chart-step-4: #d6e7ff;
-  --vet-chart-track: #2b4265;
-  --vet-chart-grid: #2b4265;
 
   --vet-sidebar: #0f1d33;
   --vet-sidebar-ground: linear-gradient(180deg, #14263f, #0d1a2e);
@@ -473,6 +463,8 @@
   --vet-gold: #ffb02e;
   --vet-brand-red: #ff6b70;
 
+  --vet-shadow-stuck-left: 10px 0 8px -6px rgb(0 0 0 / 0.5);
+  --vet-shadow-stuck-right: -10px 0 8px -6px rgb(0 0 0 / 0.5);
   --vet-shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.3);
   --vet-shadow-lead: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 2px 6px -1px rgb(0 0 0 / 0.45);
   --vet-shadow-main: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 2px 6px -1px rgb(0 0 0 / 0.45);
@@ -623,7 +615,8 @@
     --vet-float: var(--vet-surface);
   }
 }
-:root[data-plain] {
+/* On what is drawn with them alone: a name changed on <html> would have every element of the page worked out again. */
+:root[data-plain] :is(.vet-bar, .vet-foot, .vet-float, select) {
   --vet-bar: var(--vet-surface);
   --vet-float: var(--vet-surface);
 }

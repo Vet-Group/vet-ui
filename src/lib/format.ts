@@ -13,9 +13,6 @@ export const formatNumber = (value: number): string => number.format(value)
 export const formatVnd = (value: number): string => `${dong.format(value)} ₫`
 /** "$1,234.50", a minus before the sign: "-$12.00" (TN-11.1). */
 export const formatUsd = (value: number): string => `$${cents.format(value)}`.replace('$-', '-$')
-/** An amount with no currency beside it, for a table whose head names the currency once: "1,234.50", dong "1.234.000". */
-export const formatAmount = (value: number, currency: string | null = 'USD'): string =>
-  ((currency || 'USD').toUpperCase() === 'VND' ? dong : cents).format(value)
 
 /** Frappe sends datetimes as naive strings in the site time zone, which is Asia/Ho_Chi_Minh. */
 export function parseServerDatetime(value: string): Date {
@@ -41,17 +38,6 @@ export function formatServerDayTime(value: string): string {
   const parts = dateTimeWithYear.formatToParts(parseServerDatetime(value))
   const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
   return `${part('day')}/${part('month')}/${part('year')} ${part('hour')}:${part('minute')}`
-}
-
-/**
- * A moment as a person reads it (TN-11.6): "vừa xong", "35 phút trước", "3 giờ trước" within the last 24 hours, else
- * "05/10/2026 14:30"; a moment ahead (a deadline) is always written in full. Put the full moment in a `title` beside it.
- */
-export function formatMoment(value: string, now: Date = new Date()): string {
-  const minutes = Math.floor((now.getTime() - parseServerDatetime(value).getTime()) / 60_000)
-  if (minutes < 0 || minutes >= 24 * 60 || Number.isNaN(minutes)) return formatServerDayTime(value)
-  if (minutes < 1) return 'vừa xong'
-  return minutes < 60 ? `${minutes} phút trước` : `${Math.floor(minutes / 60)} giờ trước`
 }
 
 /** Ngày đặt của đơn hiển thị theo giờ US cố định GMT-8 (IANA `Etc/GMT+8` đảo dấu, không theo DST). */
@@ -165,9 +151,6 @@ const oneDecimal = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 0, ma
 
 /** "95,5%" for a percentage the server rounded to one decimal; a dash when there was nothing to measure. */
 export const formatPercent = (value: number | null): string => (value === null ? '—' : `${oneDecimal.format(value)}%`)
-
-/** "2,5 giờ" for hours the server rounded to one decimal; a dash when there is no value. */
-export const formatHours = (value: number | null): string => (value === null ? '—' : `${oneDecimal.format(value)} giờ`)
 
 const decimals = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'negative' })
 

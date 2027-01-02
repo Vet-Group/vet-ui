@@ -1,9 +1,9 @@
 import { AlertTriangle, Bell, CalendarDays, CheckCircle2, Clock, Download, MoreHorizontal, Package, Paperclip, Pencil, Plus, Search, Send, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import {
-  ActionToast, Badge, Button, Card, ChartLegend, Checkbox, chipClass, ColumnChart, Combobox, DateRangePicker, DataTable, Dialog, DialogBody, DialogContent, DialogFooter, DropdownMenu, DropdownMenuContent, DropdownMenuItem,
-  DropdownMenuSeparator, DropdownMenuTrigger, EmptyState, ErrorNotice, Field, FieldRow, Figure, FilterTags, Input, Kbd, Kind, Message, Notice, Option, Popover, PopoverContent, PopoverTrigger, Radio, RankedBars, SearchBox, Select, Skeleton,
-  StackedBar, SuccessToast, Switch, TablePager, Tabs, Textarea, Tooltip, Tray, Writer, type Tone,
+  ActionToast, Badge, Button, Card, CardContent, CardHeader, ChartLegend, Checkbox, chipClass, ColumnChart, Combobox, DateRangePicker, DataTable, Dialog, DialogBody, DialogContent, DialogFooter, DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuSeparator, DropdownMenuTrigger, EmptyState, ErrorNotice, Field, FieldRow, Figure, FilterTags, Input, Kbd, Kind, Message, Notice, Option, Popover, PopoverContent, PopoverTrigger, RankedBars, SearchBox, Select, Skeleton,
+  StackedBar, SuccessToast, Switch, TablePager, Tabs, Textarea, Tick, Tooltip, Tray, type Tone,
 } from '../src'
 import { Face, Foot, Menu, Top, type Theme } from './frame'
 import { ORDERS, useOrderColumns } from './orders'
@@ -18,9 +18,12 @@ const FORCED = [
 
 function Part({ name, note, wide = false, children }: { name: string; note?: string; wide?: boolean; children: ReactNode }) {
   return (
-    <Card title={name} className={wide ? 'col-span-full' : undefined} data-part={name}>
+    <Card className={wide ? 'col-span-full' : undefined} data-part={name}>
+      <CardHeader title={name} />
+      <CardContent>
       {note ? <p className="m-0 mb-3 max-w-prose text-sm text-secondary">{note}</p> : null}
       <div className="flex min-w-0 flex-col gap-4">{children}</div>
+      </CardContent>
     </Card>
   )
 }
@@ -133,9 +136,9 @@ function Choices() {
         </Row>
         <Row>
           <Word>Chọn một</Word>
-          <Radio name="pay" label="Trả sau" defaultChecked />
-          <Radio name="pay" label="Trả trước" />
-          <Radio name="pay" label="Không dùng được" disabled />
+          <label className="inline-flex min-h-8 items-center gap-2 text-sm"><Tick type="radio" name="pay" defaultChecked />Trả sau</label>
+          <label className="inline-flex min-h-8 items-center gap-2 text-sm"><Tick type="radio" name="pay" />Trả trước</label>
+          <label className="inline-flex min-h-8 items-center gap-2 text-sm"><Tick type="radio" name="pay" disabled />Không dùng được</label>
         </Row>
         <Row>
           <Word>Công tắc</Word>
@@ -294,12 +297,13 @@ function Talk() {
         <Message by="Bạn" at="09:12" own>Bạn gửi giúp địa chỉ mới, đơn đang được giữ lại.</Message>
         <Message by="Mẫu Bình" at="09:13" own inside>Kho đã dừng đơn, chờ đến 17:00.</Message>
       </div>
-      <Writer
-        label="Viết trả lời"
-        placeholder="Viết trả lời"
-        tools={<><Button variant="ghost" size="icon" aria-label="Đính kèm"><Paperclip className="size-4" aria-hidden /></Button><Button variant="ghost" size="icon" aria-label="Tìm câu mẫu"><Search className="size-4" aria-hidden /></Button></>}
-        send={<Button variant="primary"><Send className="size-4" aria-hidden />Gửi</Button>}
-      />
+      <div className="vet-writer flex flex-col gap-1 p-2">
+        <Textarea aria-label="Viết trả lời" rows={2} placeholder="Viết trả lời" />
+        <div className="flex flex-wrap items-center gap-1">
+          <Button variant="ghost" size="icon" aria-label="Đính kèm"><Paperclip className="size-4" aria-hidden /></Button><Button variant="ghost" size="icon" aria-label="Tìm câu mẫu"><Search className="size-4" aria-hidden /></Button>
+          <span className="ml-auto flex items-center gap-2"><Button variant="primary"><Send className="size-4" aria-hidden />Gửi</Button></span>
+        </div>
+      </div>
     </Part>
   )
 }

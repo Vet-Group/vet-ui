@@ -1,0 +1,284 @@
+/* The ring of an overview (`ring.tsx`): a file of its own, so only the screens that draw one load it. */
+.rc {
+  margin: 0;
+  display: flex;
+  flex: 1;
+  /* In a narrow card the rows go under the ring, so a name is never broken into letters. */
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--vet-space-3) var(--vet-space-5);
+  min-width: 0;
+}
+/* Alone across a page its numbers stay near their names. */
+.rc-large {
+  max-width: 760px;
+}
+.rc-face {
+  position: relative;
+  flex: none;
+  width: 176px;
+  height: 176px;
+}
+.rc-large .rc-face {
+  width: 224px;
+  height: 224px;
+}
+.rc svg {
+  display: block;
+}
+.rc-face svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+  transition: transform var(--vet-transition-slow) var(--vet-ease), opacity var(--vet-transition-slow) var(--vet-ease);
+}
+.rc circle {
+  fill: none;
+}
+.rc-slice {
+  cursor: pointer;
+  transition: opacity 120ms linear;
+}
+.rc-dim {
+  opacity: 0.28;
+}
+.rc-edge {
+  stroke: var(--vet-chart-mark);
+  pointer-events: none;
+}
+.rc-middle {
+  position: absolute;
+  inset: 21%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.rc-middle .rc-long {
+  font-size: var(--vet-font-size-md);
+  white-space: nowrap;
+}
+.rc-middle .rc-longer {
+  font-size: var(--vet-text-label);
+  white-space: nowrap;
+}
+.rc-middle b {
+  font-size: var(--vet-font-size-metric);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.rc-large .rc-middle b {
+  font-size: calc(var(--vet-font-size-lg) * 2);
+  line-height: 1.2;
+}
+.rc-middle span {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--vet-font-size-xs);
+  line-height: 1.25;
+  color: var(--vet-text-muted);
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.rc-rows {
+  flex: 1 1 190px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A long "Khác", such as every small store, scrolls in its card. */
+.rc-open {
+  max-height: 420px;
+  overflow-y: auto;
+}
+.rc-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 11px minmax(0, 1fr) auto 38px;
+  align-items: center;
+  gap: 0 var(--vet-space-2);
+  min-height: 32px;
+  padding: var(--vet-space-1) var(--vet-space-2);
+  border-radius: var(--vet-radius-sm);
+  font-size: var(--vet-font-size-sm);
+  line-height: 1.35;
+}
+.rc-has-late .rc-row {
+  grid-template-columns: 11px minmax(0, 1fr) auto minmax(36px, auto) 38px;
+  min-height: 38px;
+}
+.rc-row:hover,
+.rc-on {
+  background: var(--vet-bg-selected);
+}
+.rc-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: var(--vet-radius-mark);
+}
+.rc-name {
+  overflow-wrap: anywhere;
+}
+.rc-name small {
+  color: var(--vet-text-muted);
+  font-size: var(--vet-font-size-xs);
+}
+.rc-name :is(a, button) {
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.rc-name :is(a, button)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--vet-radius-sm);
+}
+.rc-name :is(a, button):focus-visible {
+  outline: 0;
+}
+.rc-name :is(a, button):focus-visible::after {
+  outline: 2px solid var(--vet-focus);
+  outline-offset: -2px;
+}
+.rc-name svg {
+  display: inline-block;
+  vertical-align: -2px;
+  color: var(--vet-text-muted);
+}
+.rc-name [aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.rc-row b {
+  font-weight: 600;
+  text-align: right;
+}
+.rc-share {
+  color: var(--vet-text-muted);
+  text-align: right;
+}
+.rc-late {
+  position: relative;
+  z-index: 1;
+  padding: var(--vet-space-1) var(--vet-space-2);
+  border-radius: var(--vet-radius-sm);
+  background: var(--vet-error-bg);
+  color: var(--vet-error-text);
+  font-size: var(--vet-font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rc-late:hover {
+  color: var(--vet-error-text);
+  text-decoration: underline;
+}
+.rc-inner {
+  min-height: 28px;
+}
+.rc-inner b {
+  font-weight: 500;
+}
+.rc-late-fill {
+  background: var(--vet-chart-mark);
+}
+.rc-late-line {
+  stroke: var(--vet-chart-mark);
+}
+.rc-step-1 {
+  --step: var(--vet-chart-step-1);
+}
+.rc-step-2 {
+  --step: var(--vet-chart-step-2);
+}
+.rc-step-3 {
+  --step: var(--vet-chart-step-3);
+}
+.rc-step-4 {
+  --step: var(--vet-chart-step-4);
+}
+.rc-step {
+  background: var(--step);
+}
+circle[class*='rc-step-'] {
+  stroke: var(--step);
+}
+@starting-style {
+  .rc-face svg {
+    opacity: 0;
+    transform: rotate(-150deg);
+  }
+}
+@media (max-width: 1400px) {
+  .rc {
+    gap: var(--vet-space-4);
+  }
+  .rc-face {
+    width: 140px;
+    height: 140px;
+  }
+  .rc-large .rc-face {
+    width: 190px;
+    height: 190px;
+  }
+}
+/* A phone: the large ring stands over its rows, a small one beside them. */
+@media (max-width: 820px) {
+  .rc {
+    gap: var(--vet-space-2);
+  }
+  .rc-large {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .rc-face {
+    width: 118px;
+    height: 118px;
+  }
+  .rc-large .rc-face {
+    width: 200px;
+    height: 200px;
+    margin: 0 auto var(--vet-space-1);
+  }
+  .rc-row,
+  .rc-has-late .rc-row {
+    min-height: 44px;
+  }
+  .rc:not(.rc-large) .rc-row {
+    grid-template-columns: 10px minmax(0, 1fr) auto 32px;
+    padding: 0 var(--vet-space-1);
+  }
+  .rc:not(.rc-large) .rc-middle b:not(.rc-long, .rc-longer) {
+    font-size: var(--vet-font-size-lg);
+  }
+  /* A long total has long amounts in its rows: they go under the ring, so the names keep their width. */
+  .rc-amounts:not(.rc-large) {
+    justify-content: center;
+  }
+  .rc-amounts:not(.rc-large) .rc-face {
+    width: 140px;
+    height: 140px;
+  }
+  .rc-amounts:not(.rc-large) .rc-rows {
+    flex-basis: 240px;
+  }
+  .rc:not(.rc-large) .rc-middle span {
+    line-height: 1.1;
+  }
+  .rc-late {
+    padding: var(--vet-space-3) var(--vet-space-2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-face svg,
+  .rc-slice {
+    transition: none;
+  }
+}

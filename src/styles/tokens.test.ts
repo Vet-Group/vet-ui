@@ -52,7 +52,7 @@ const PAIRS: [string, string][] = [
   ['heading', 'field-wrong'],
   ['error-text', 'field-wrong'],
   // A row under the pointer, pressed, chosen, late.
-  ...['bg-selected', 'row-press', 'bg-chosen', 'row-chosen-hover', 'row-late'].flatMap((ground): [string, string][] => [['heading', ground], ['text', ground], ['link-row', ground]]),
+  ...['bg-selected', 'row-press', 'bg-chosen', 'row-late'].flatMap((ground): [string, string][] => [['heading', ground], ['text', ground], ['link-row', ground]]),
   ['error-text', 'row-late'],
   ['error-text', 'bg-chosen'],
   ['attention', 'bg-chosen'],
@@ -225,9 +225,15 @@ describe('design tokens', () => {
   })
 })
 
+describe('a weak machine', () => {
+  it('changes no name on the page itself, which would work out every element again', () => {
+    expect(tokensCss).not.toMatch(/\[data-plain\] \{/)
+  })
+})
+
 describe('chart series', () => {
   it('are marks of 3:1 on a card in both themes', () => {
-    const marks = ['1', '2', '3', '4', '5', '6', 'late', 'wait', 'good'].map((name): [string, string] => [`chart-${name}`, 'surface'])
+    const marks = ['1', '2', '3', '4', '5', '6', 'late'].map((name): [string, string] => [`chart-${name}`, 'surface'])
     for (const tokens of [LIGHT, DARK]) expect(under(marks, 3, tokens)).toEqual([])
   })
 
@@ -404,4 +410,11 @@ describe('names of 0.1.16', () => {
       expect(themeCss).toContain(`--${name}: var(--vet-${token});`)
     }
   })
+})
+
+it('reads no token that is not there: a name with a slip gives no colour at all, without an error', () => {
+  const files = [...sources(join(root, 'src'))].filter((file) => !/\.test\.tsx?$/.test(file)).map((file) => readFileSync(file, 'utf8'))
+  const set = new Set(files.flatMap((text) => [...text.matchAll(/(--vet-[\w-]+)['"]?\s*[:\]]/g), ...text.matchAll(/setProperty\(['"](--vet-[\w-]+)/g)].map((match) => match[1])))
+  const read = new Set(files.flatMap((text) => [...text.matchAll(/(?:var\(|-\()(--vet-[\w-]+)(?![\w$-])/g)].map((match) => match[1]!)))
+  expect([...read].filter((name) => !set.has(name) && !name.endsWith('-'))).toEqual([])
 })

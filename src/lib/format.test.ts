@@ -5,8 +5,6 @@ import {
   formatAge,
   formatClock,
   formatDate,
-  formatHours,
-  formatAmount,
   formatMoney,
   formatPercent,
   fromDatetimeLocal,
@@ -16,7 +14,6 @@ import {
   formatPlacedAt,
   formatPlacedAtShort,
   lateText,
-  formatMoment,
   formatServerDatetime,
   formatUsd,
   formatVnd,
@@ -40,22 +37,6 @@ describe('server datetimes are Vietnam time', () => {
   it('prints the day with its year, a 24 hour clock and says it is Vietnam time', () => {
     expect(formatServerDatetime('2026-10-05 14:30:00')).toBe('05/10/2026 14:30 giờ VN')
     expect(formatServerDatetime('2026-10-05 00:05:00')).toBe('05/10/2026 00:05 giờ VN')
-  })
-})
-
-describe('formatMoment (TN-11.6)', () => {
-  const NOW = new Date('2026-12-22T08:00:00Z') // 15:00 in Vietnam
-
-  it('says how long ago within 24 hours', () => {
-    expect(formatMoment('2026-12-22 14:59:40', NOW)).toBe('vừa xong')
-    expect(formatMoment('2026-12-22 14:25:00', NOW)).toBe('35 phút trước')
-    expect(formatMoment('2026-12-22 11:30:00', NOW)).toBe('3 giờ trước')
-    expect(formatMoment('2026-12-21 15:01:00', NOW)).toBe('23 giờ trước')
-  })
-
-  it('writes the full moment from 24 hours on, and for anything still to come', () => {
-    expect(formatMoment('2026-12-21 15:00:00', NOW)).toBe('21/12/2026 15:00')
-    expect(formatMoment('2026-12-22 17:00:00', NOW)).toBe('22/12/2026 17:00')
   })
 })
 
@@ -128,8 +109,6 @@ describe('dates and numbers', () => {
     expect(formatUsd(-0.001)).toBe('$0.00')
     expect(formatVnd(1234000.4)).toBe('1.234.000 ₫')
     expect(formatVnd(-0.2)).toBe('0 ₫')
-    expect(formatAmount(1234.5)).toBe('1,234.50')
-    expect(formatAmount(1234000, 'VND')).toBe('1.234.000')
   })
 
   it('says how many lines in how many orders (UX-05)', () => {
@@ -158,12 +137,10 @@ describe('greeting and initials', () => {
 })
 
 describe('numbers of the Overview and Orders', () => {
-  it('prints percentages and hours with one decimal in Vietnamese, and a dash for nothing', () => {
+  it('prints percentages with one decimal in Vietnamese, and a dash for nothing', () => {
     expect(formatPercent(95.5)).toBe('95,5%')
     expect(formatPercent(100)).toBe('100%')
     expect(formatPercent(null)).toBe('—')
-    expect(formatHours(2.5)).toBe('2,5 giờ')
-    expect(formatHours(null)).toBe('—')
   })
 
   it('prints order money by its currency, and says so when nobody recorded one', () => {
